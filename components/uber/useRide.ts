@@ -53,10 +53,14 @@ export function useRide() {
   const [survey, setSurvey] = useState(0);
   /** The chapter of the idea page on show beside the phone. */
   const [ideaStep, setIdeaStep] = useState(0);
+  /** The idea plays through its chapters by itself, like a film. The phone can pause it, restart it or jump to a chapter. */
+  const [ideaPlay, setIdeaPlay] = useState(false);
   /** A ride started from a Home tile: when the car gets there, that place's details open by themselves. */
   const [arrive, setArrive] = useState<TripId | null>(null);
   /** Counts those rides, so the same place can be driven to twice. */
   const [driveNo, setDriveNo] = useState(0);
+  /** A ride asked for from a tile is requested and confirmed by itself, then waits for "Start the ride" before the car moves. */
+  const [waiting, setWaiting] = useState(false);
   /** The drive that has reached its end, and the drive the visitor asked to skip, each by its key. */
   const [driveDone, setDriveDone] = useState('');
   const [driveSkip, setDriveSkip] = useState('');
@@ -132,6 +136,7 @@ export function useRide() {
   const ride = useCallback(
     (id: TripId) => {
       step();
+      setWaiting(false);
       setMode('quick');
       setSheet(null);
       setProject(null);
@@ -143,6 +148,7 @@ export function useRide() {
         setLookState(null);
         setSurvey(0);
         setIdeaStep(0);
+        setIdeaPlay(true);
         setStack((st) => [...st.filter((sc) => sc.s === 'tab' || sc.s === 'search').slice(0, 2), { s: 'idea' }]);
         return;
       }
@@ -165,6 +171,7 @@ export function useRide() {
       setPeek(null);
       setLookState({ trip: id });
       setArrive(id);
+      setWaiting(true);
       setDriveNo((n) => n + 1);
       setStack((st) => [...st.filter((sc) => sc.s === 'tab' || sc.s === 'search').slice(0, 2), { s: 'finding', trip: id, mode: 'quick' }]);
     },
@@ -177,11 +184,23 @@ export function useRide() {
     setArrivedAt(id);
   }, []);
 
+  /** The visitor pressed "Start the ride": the trip opens and the car sets off. */
+  const startRide = () => {
+    if (screen.s !== 'finding') return;
+    const { trip, mode: m } = screen;
+    step();
+    setWaiting(false);
+    setStack((st) => [...st.slice(0, -1), { s: 'details', trip, mode: m }]);
+  };
+  /** True while a ride on screen will wait for the button once it is confirmed. */
+  const rideWaiting = waiting && screen.s === 'finding';
+
   /** Skip a ride that is being requested: straight to the trip, and to what Ram did there if the ride was heading for a place. */
   const skipRide = () => {
     if (screen.s !== 'finding') return;
     const { trip, mode: m } = screen;
     step();
+    setWaiting(false);
     setStack((st) => [...st.slice(0, -1), { s: 'details', trip, mode: m }]);
     if (arrive === trip) landed(trip);
   };
@@ -195,6 +214,21 @@ export function useRide() {
       const f = forward({ ...j, [end]: id });
       return swapped ? flip(f) : f;
     });
+
+  // the film beside the phone follows these: play or pause, and a jump to a chapter (-1 is the very start)
+  const [ideaSeek, setIdeaSeek] = useState({ n: 0, chapter: -1 });
+  /** Start the film again from the beginning. */
+  const replayIdea = () => {
+    setIdeaStep(0);
+    setIdeaSeek((k) => ({ n: k.n + 1, chapter: -1 }));
+    setIdeaPlay(true);
+  };
+  /** Jump to a chapter and play from there. */
+  const goIdea = (i: number) => {
+    setIdeaStep(i);
+    setIdeaSeek((k) => ({ n: k.n + 1, chapter: i }));
+    setIdeaPlay(true);
+  };
 
   // what the panel beside the phone should show for this moment
   const onTrip = screen.s === 'choose' || screen.s === 'finding' || screen.s === 'details' ? getTrip(screen.trip) : null;
@@ -212,7 +246,7 @@ export function useRide() {
   const skipDrive = () => driveKey && setDriveSkip(driveKey);
 
   return {
-    driveKey, driveDone, setDriveDone, driveSkip, skipDrive, story, setStory,
+    driveKey, driveDone, setDriveDone, driveSkip, skipDrive, story, setStory, rideWaiting, startRide, ideaPlay, setIdeaPlay, replayIdea, goIdea, ideaSeek,
     stack, setStack, screen, homeTab, setHomeTab, sheet, mode, setMode, journey, setJourney, setEnd, swapEnds, hot, setHot, look, setLook, peek, setPeek, project, setProject, arrivedAt, survey, setSurvey, ideaStep, setIdeaStep, facet, setFacet, moves, step,
     push, back, goTab, openSheet, closeSheet, ride, driveTo, landed, skipRide, arrive, driveNo,
     where, onTrip, onJourney, journeyTrip, route, tripMode,

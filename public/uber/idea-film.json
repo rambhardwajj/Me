@@ -1,0 +1,15 @@
+{
+  "seconds": 121.92,
+  "voice": "kokoro:am_michael",
+  "starts": {
+    "intro": 0.0,
+    "idle": 7.68,
+    "tablet": 22.84,
+    "split": 46.13,
+    "month": 63.68,
+    "scale": 82.0,
+    "pilot": 93.82,
+    "risks": 106.7,
+    "outro": 111.73
+  }
+}

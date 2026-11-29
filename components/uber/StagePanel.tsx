@@ -8,7 +8,6 @@ import {
   EXPERIENCE,
   EXPLAIN,
   HERO_FACTS,
-  IDEA,
   LOGO,
   INBOX,
   LOST_PARTS,
@@ -34,11 +33,11 @@ import {
 } from '@/lib/uber';
 import { PORTRAIT, stopPhoto, stopStory, tripPhotos, type Photo } from '@/lib/uber-photos';
 import { routeBetween } from './LifeMap';
-import { Icon, Pict } from './icons';
+import { Icon, Pict, Solid } from './icons';
 import Mark from './Mark';
-import { IdeaGraphic } from './IdeaGraphics';
 import StreetMap from './StreetMap';
 import { useRideStep } from './useRideStep';
+import IdeaFilm from './IdeaFilm';
 import { GEO_HOME, PLACE_GEO, rideTo } from '@/lib/uber-geo';
 import type { Ride } from './useRide';
 
@@ -104,14 +103,15 @@ function Brief({ label, bar, photo, meta, name, text, big, rows = [], children }
 
 /** The stops a full story visits: the trip's own, in the order they happened. */
 /** A ride being requested, the way a ride app plays it: finding a driver, connecting, confirmed. */
-function PreRide({ step, name }: { step: number; name: string }) {
+function PreRide({ step, name, waiting }: { step: number; name: string; waiting?: boolean }) {
   const s = RIDE.steps[step];
   const last = RIDE.steps.length - 1;
   return (
     <div className={`ub-pre ${step === last ? 'ok' : ''}`} aria-live="polite">
       <p className="ub-kicker">{step === last ? 'Ride confirmed' : 'Requesting your ride'}</p>
       <h3 key={step}>{s.title}</h3>
-      <p className="ub-pre-line">{s.line.replace('{name}', name)}</p>
+      {/* confirmed and waiting: the phone holds the button, this side only says so */}
+      <p className="ub-pre-line">{waiting && step === last ? RIDE.ready.panel : s.line.replace('{name}', name)}</p>
       <span className="ub-bar" aria-hidden="true">
         <i style={{ width: `${Math.round(((step + 1) / RIDE.steps.length) * 100)}%` }} />
       </span>
@@ -257,7 +257,7 @@ export default function StagePanel({ app, persona, reducedMotion }: Props) {
     const requesting = screen.s === 'finding' && !!onTrip;
     const legEvents = leg && onTrip ? STOPS.filter((x) => x.type === 'dot' && x.trip === onTrip.id) : [];
     if (requesting) {
-      side = <PreRide step={rideStep} name={onTrip!.name} />;
+      side = <PreRide step={rideStep} name={onTrip!.name} waiting={app.rideWaiting} />;
     } else if (leg && quick && !arrived && passing && legEvents.some((x) => x.id === passing.id)) {
       // on a real road, driving: the event the car has just passed
       const n = legEvents.findIndex((x) => x.id === passing.id) + 1;
@@ -359,7 +359,7 @@ export default function StagePanel({ app, persona, reducedMotion }: Props) {
   } else if (where === 'home') {
     /* ---------------------------------------------------------------- nothing tapped yet: the arrival, Ram, and three results */
     body = (
-      <div className="ub-home">
+      <div className="ub-home trip">
         <div className="ub-home-copy">
           <p className="ub-status sm">
             <Icon name="check" size={24} w={2.6} />
@@ -367,28 +367,48 @@ export default function StagePanel({ app, persona, reducedMotion }: Props) {
           </p>
           <h3>{STAGE.headline}</h3>
           <p>{STAGE.body}</p>
-          <div className="ub-how" aria-label={STAGE.howTitle}>
-            <p className="ub-kicker">{STAGE.howTitle}</p>
-            <ol>
-              {STAGE.how.map((x, i) => (
-                <li key={x.title} style={{ ['--i' as string]: i }}>
-                  <i aria-hidden="true">{i + 1}</i>
-                  <span>
-                    <b>{x.title}</b>
-                    <small>{x.text}</small>
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </div>
           <p className="ub-home-cue">
             <span className="ub-hand" aria-hidden="true" />
             {STAGE.cue}
           </p>
         </div>
-        <span className="ub-face">
-          <Shot photo={PORTRAIT} />
-        </span>
+        {/* where the portrait stood: the trip, drawn the way a ride is, with nothing to press */}
+        <aside className="ub-how ub-trip" aria-label={STAGE.howTitle}>
+          <div className="ub-trip-road" aria-hidden="true">
+            <span className="a">
+              <i />
+              {STAGE.road[0]}
+            </span>
+            <span className="line">
+              <Solid name="car" size={30} />
+            </span>
+            <span className="b">
+              <i />
+              {STAGE.road[1]}
+            </span>
+          </div>
+          <p className="ub-kicker">{STAGE.howTitle}</p>
+          <ol>
+            {STAGE.how.map((x, i) => (
+              <li key={x.title} style={{ ['--i' as string]: i }}>
+                <i aria-hidden="true">{i + 1}</i>
+                <span>
+                  <b>{x.title}</b>
+                  <small>{x.text}</small>
+                </span>
+              </li>
+            ))}
+          </ol>
+          <p className="ub-trip-drv">
+            <span className="ub-trip-plate" aria-hidden="true">
+              PM
+            </span>
+            <span>
+              <b>{PROFILE.name}</b>
+              <small>{STAGE.driver}</small>
+            </span>
+          </p>
+        </aside>
         <dl className="ub-proofs">
           {HERO_FACTS.map((f) => (
             <div key={f.trip}>
@@ -402,39 +422,11 @@ export default function StagePanel({ app, persona, reducedMotion }: Props) {
       </div>
     );
   } else if (where === 'idea') {
-    /* ---------------------------------------------------------------- the idea for Uber: one chapter at a time, one graphic each */
-    const scenes = IDEA.scenes;
-    const at = Math.max(0, Math.min(scenes.length - 1, app.ideaStep));
-    const sc = scenes[at];
-    body = (
-      <div className="ub-idea">
-        <ol className="ub-idea-tabs" aria-label="Chapters of the idea">
-          {scenes.map((x, i) => (
-            <li key={x.id} aria-current={i === at ? 'step' : undefined} className={`it ${i === at ? 'on' : i < at ? 'seen' : ''}`}>
-              <i aria-hidden="true">{i + 1}</i>
-              {x.tab}
-            </li>
-          ))}
-        </ol>
-        {/* inert: the tablet is tried in the phone, and this one mirrors it */}
-        <div className="ub-idea-stage" key={sc.id} inert>
-          <IdeaGraphic id={sc.id} survey={app.survey} onSurvey={app.setSurvey} />
-        </div>
-        <div className="ub-idea-foot" key={`t-${sc.id}`}>
-          <div>
-            <p className="ub-kicker">
-              {at + 1} of {scenes.length} · {IDEA.kicker}
-            </p>
-            <h3>{sc.title}</h3>
-            <p className="ub-idea-p">{sc.text}</p>
-            {sc.note && <p className="ub-idea-note">{sc.note}</p>}
-          </div>
-        </div>
-      </div>
-    );
+    /* ---------------------------------------------------------------- the idea for Uber: a narrated film; the phone is its remote */
+    body = <IdeaFilm playing={app.ideaPlay} seek={app.ideaSeek} onChapter={app.setIdeaStep} onPlaying={app.setIdeaPlay} />;
   } else if (where === 'reserve') {
     body = (
-      <div className="ub-home">
+      <div className="ub-home one">
         <div className="ub-home-copy">
           <h3>{RESERVE.title}</h3>
           <p>{RESERVE.line}</p>
@@ -444,9 +436,6 @@ export default function StagePanel({ app, persona, reducedMotion }: Props) {
             Email, LinkedIn and copy are in the phone.
           </p>
         </div>
-        <span className="ub-face">
-          <Shot photo={PORTRAIT} />
-        </span>
       </div>
     );
   } else if (where === 'account') {

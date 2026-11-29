@@ -1,6 +1,6 @@
 'use client';
 
-import { forwardRef, useEffect, useImperativeHandle, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { PROFILE } from '@/lib/data';
 import {
@@ -48,6 +48,8 @@ import Mark from './Mark';
 import { IdeaGraphic } from './IdeaGraphics';
 import StreetMap from './StreetMap';
 import { requestMs, useRideStep } from './useRideStep';
+import { setGuideSeen, useGuideSeen } from './guide';
+import { FILM_CAPTIONS, FILM_POSTER, FILM_SRC } from './IdeaFilm';
 
 /** The parts of the written teardown that the chapters do not already cover. */
 const IDEA_MORE = ['What I saw', 'Why me', 'What exists already'];
@@ -75,30 +77,6 @@ type Props = {
   desk: boolean;
 };
 
-/* The guide is shown once. Whether it has been seen is kept in the browser, with a plain variable for browsers that refuse storage. */
-const GUIDE_KEY = 'uber-guide-seen';
-const GUIDE_EVENT = 'uber-guide-change';
-let guideSeenHere = false;
-const guideSeen = () => {
-  try {
-    return guideSeenHere || localStorage.getItem(GUIDE_KEY) === '1';
-  } catch {
-    return guideSeenHere;
-  }
-};
-const setGuideSeen = (seen: boolean) => {
-  guideSeenHere = seen;
-  try {
-    if (seen) localStorage.setItem(GUIDE_KEY, '1');
-    else localStorage.removeItem(GUIDE_KEY);
-  } catch {}
-  window.dispatchEvent(new Event(GUIDE_EVENT));
-};
-const watchGuide = (notify: () => void) => {
-  window.addEventListener(GUIDE_EVENT, notify);
-  return () => window.removeEventListener(GUIDE_EVENT, notify);
-};
-
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'home', label: 'Home', icon: 'home' },
   { id: 'services', label: 'Services', icon: 'grid' },
@@ -106,10 +84,69 @@ const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'account', label: 'Account', icon: 'user' },
 ];
 
+/** How much of a lowered sheet stays in view: the handle and its title. */
+const SHEET_PEEK = 84;
+
 /**
- * The not-affiliated line, on every screen. It also carries a small "Reserve Ram" link,
- * so the one action that counts is never more than a tap away.
+ * The handle at the top of a sheet. Drag it down to lower the sheet and see the map, drag it up to raise it again;
+ * a tap switches between the two. While the finger is down the sheet follows it directly; on release it settles
+ * once it has been pulled far enough to mean it. On a pop-up sheet, lowering it closes it.
  */
+function Grab({ low, onLow }: { low: boolean; onLow: (low: boolean) => void }) {
+  const drag = useRef<{ y: number; base: number; max: number; at: number; moved: boolean; k: number } | null>(null);
+  const sheetOf = (el: HTMLElement) => el.closest<HTMLElement>('.rp-sheet');
+  const end = (el: HTMLElement, cancel = false) => {
+    const d = drag.current;
+    const sheet = sheetOf(el);
+    drag.current = null;
+    if (!d || !sheet) return;
+    sheet.classList.remove('dragging');
+    sheet.style.removeProperty('--drag');
+    if (cancel) return;
+    // a pull of about a thumb's width in either direction is enough to switch
+    onLow(d.moved ? (low ? d.at > d.max - 56 : d.at > 56) : !low);
+  };
+  return (
+    <button
+      type="button"
+      className="rp-grab-btn"
+      aria-label={low ? 'Raise this sheet' : 'Lower this sheet'}
+      aria-expanded={!low}
+      onPointerDown={(e) => {
+        const sheet = sheetOf(e.currentTarget);
+        if (!sheet || e.button > 0) return;
+        const k = sheet.getBoundingClientRect().width / (sheet.offsetWidth || 1) || 1;
+        const max = Math.max(0, sheet.offsetHeight - SHEET_PEEK);
+        const base = low ? max : 0;
+        drag.current = { y: e.clientY, base, max, at: base, moved: false, k };
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {}
+        sheet.classList.add('dragging');
+      }}
+      onPointerMove={(e) => {
+        const d = drag.current;
+        const sheet = sheetOf(e.currentTarget);
+        if (!d || !sheet) return;
+        const dy = (e.clientY - d.y) / d.k;
+        if (Math.abs(dy) > 4) d.moved = true;
+        d.at = Math.max(0, Math.min(d.max, d.base + dy));
+        sheet.style.setProperty('--drag', `${d.at}px`);
+      }}
+      onPointerUp={(e) => end(e.currentTarget)}
+      onPointerCancel={(e) => end(e.currentTarget, true)}
+      // a mouse or finger is handled above; the keyboard gets the same switch from Enter and Space
+      onKeyDown={(e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        onLow(!low);
+      }}
+    >
+      <span className="rp-grab" aria-hidden="true" />
+    </button>
+  );
+}
+
 function Tribute({ className = 'rp-tribute', onReserve }: { className?: string; onReserve?: () => void }) {
   return (
     <p className={className}>
@@ -207,6 +244,50 @@ function StopList({ from, to, full, onOpen, onHot }: { from: StopId; to: StopId;
   );
 }
 
+/**
+ * The three views at the top of Home. One underline slides from the old tab to the new one.
+ * The line is placed from the active button's own position, so it stays right at every width.
+ */
+function TopTabs({ active, onPick }: { active: HomeTab; onPick: (t: HomeTab) => void }) {
+  const nav = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = nav.current;
+    if (!el) return;
+    const place = () => {
+      const on = el.querySelector<HTMLElement>('button.on');
+      if (!on) return;
+      el.style.setProperty('--tab-x', `${on.offsetLeft}px`);
+      el.style.setProperty('--tab-w', `${on.offsetWidth}px`);
+    };
+    place();
+    if (!el.hasAttribute('data-slide')) el.setAttribute('data-slide', '');
+    // the first placement must not slide in from the corner
+    const raf = requestAnimationFrame(() => el.setAttribute('data-slide', 'on'));
+    const ro = new ResizeObserver(place);
+    ro.observe(el);
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+    };
+  }, [active]);
+  return (
+    <nav className="rp-toptabs" aria-label="Views" ref={nav}>
+      {(
+        [
+          ['ram', 'car'],
+          ['shipped', 'box'],
+          ['journey', 'road'],
+        ] as [HomeTab, string][]
+      ).map(([id, icon]) => (
+        <button key={id} type="button" className={active === id ? 'on' : ''} aria-current={active === id ? 'true' : undefined} onClick={() => onPick(id)}>
+          <Solid name={icon} size={26} />
+          <span>{HOME.tabs[id]}</span>
+        </button>
+      ))}
+    </nav>
+  );
+}
+
 const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onPersona, dark, onDark, app, reducedMotion, live, desk }, ref) {
   const { stack, setStack, screen, homeTab, setHomeTab, sheet, mode, setMode, journey, setJourney, setEnd, swapEnds, moves, step, push, back, goTab, closeSheet, ride } = app;
   const [query, setQuery] = useState('');
@@ -225,10 +306,11 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
 
   const root = useRef<HTMLDivElement>(null);
 
-  // the guide: which step it is on, and the screen move it started at (any move after that means the visitor has got it)
-  const seenGuide = useSyncExternalStore(watchGuide, guideSeen, () => true);
-  const [guideAt, setGuideAt] = useState(0);
-  const guideFrom = useRef(0);
+  // the tutorial: which Home step it is on. It ends only when the visitor skips or finishes it
+  const seenGuide = useGuideSeen();
+  const [guideStep, setGuideAt] = useState(0);
+  // after a first ride, Home's tutorial carries on from its second step: the first one (tap a logo) is done
+  const guideAt = app.driveNo > 0 ? Math.max(guideStep, 1) : guideStep;
 
   const who = PERSONAS.find((p) => p.id === persona)!;
 
@@ -250,9 +332,12 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
   useImperativeHandle(ref, () => ({ focus: () => root.current?.querySelector<HTMLElement>('[data-first]')?.focus({ preventScroll: true }) }), []);
 
   // the request: finding a driver, connecting, confirmed. Then the trip opens and the car sets off
+  const waiting = app.rideWaiting;
   const rideStep = useRideStep(screen.s === 'finding' ? `${screen.trip}:${app.driveNo}` : null, reducedMotion);
+  /** Confirmed, and waiting for the visitor to start the car. */
+  const ready = waiting && screen.s === 'finding' && rideStep === RIDE.steps.length - 1;
   useEffect(() => {
-    if (screen.s !== 'finding') return;
+    if (screen.s !== 'finding' || waiting) return;
     const { trip, mode: m } = screen;
     const t = setTimeout(() => {
       step();
@@ -260,17 +345,18 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
     }, requestMs(reducedMotion));
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [screen]);
+  }, [screen, waiting]);
 
   // after a screen change the keyboard continues from the new screen's first control
   const key = screen.s === 'tab' ? `tab-${screen.tab}` : screen.s === 'search' || screen.s === 'inbox' || screen.s === 'idea' ? screen.s : `${screen.s}-${screen.trip}`;
+  /** A ride sheet the visitor has dragged down, remembered for that screen only. */
+  const [lowered, setLowered] = useState('');
+  const low = lowered === key;
+  const setLow = (v: boolean) => setLowered(v ? key : '');
   useEffect(() => {
     if (moves) root.current?.querySelector<HTMLElement>('.rp-screen [data-first]')?.focus({ preventScroll: true });
   }, [moves]);
 
-  useEffect(() => {
-    if (moves > guideFrom.current && !guideSeen()) setGuideSeen(true);
-  }, [moves]);
 
   useEffect(() => {
     if (sheet) root.current?.querySelector<HTMLElement>('.rp-sheet.modal [data-first]')?.focus({ preventScroll: true });
@@ -525,6 +611,20 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
   /** The guide is up: first visit, the phone in front of the visitor, Home as it opens, nothing over it. */
   const guiding = live && !seenGuide && screen.s === 'tab' && screen.tab === 'home' && homeTab === 'ram' && !sheet;
   const guide = GUIDE.steps[Math.min(guideAt, GUIDE.steps.length - 1)];
+  /** The tutorial during a ride: which moment it is, and so which card and which finger show. */
+  const coachAt: 'finding' | 'start' | 'driving' | 'arrived' | null =
+    !live || seenGuide || sheet
+      ? null
+      : screen.s === 'finding'
+        ? ready
+          ? 'start'
+          : 'finding'
+        : screen.s === 'details' && screen.mode === 'quick'
+          ? app.driveKey && app.driveDone !== app.driveKey
+            ? 'driving'
+            : 'arrived'
+          : null;
+  const coach = coachAt ? GUIDE.ride[coachAt] : null;
   const guideTo = (n: number) => {
     setGuideAt(n);
     // bring the part it points to to the middle of the phone's own scroll area. Only that area moves, never the page;
@@ -554,21 +654,8 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
           Inbox
         </button>
       </div>
-      <nav className="rp-toptabs" aria-label="Views">
-        {(
-          [
-            ['ram', 'car'],
-            ['shipped', 'box'],
-            ['journey', 'road'],
-          ] as [HomeTab, string][]
-        ).map(([id, icon]) => (
-          <button key={id} type="button" className={homeTab === id ? 'on' : ''} aria-current={homeTab === id ? 'true' : undefined} onClick={() => setHomeTab(id)}>
-            <Solid name={icon} size={26} />
-            <span>{HOME.tabs[id]}</span>
-          </button>
-        ))}
-      </nav>
-      <div className={`rp-scroll ${homeTab === 'journey' ? 'flush' : ''}`}>{homeTab === 'ram' ? homeRam : homeTab === 'shipped' ? homeShipped : homeJourney}</div>
+      <TopTabs active={homeTab} onPick={setHomeTab} />
+      <div className={`rp-scroll swap ${homeTab === 'journey' ? 'flush' : ''}`} key={homeTab}>{homeTab === 'ram' ? homeRam : homeTab === 'shipped' ? homeShipped : homeJourney}</div>
       {strip && !guiding && homeTab === 'ram' && (
         <div className="rp-strip">
           <i aria-hidden="true" />
@@ -673,11 +760,29 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
   /* ---------------------------------------------------------------- the ride flow */
 
   /** A ride from "Ram, today" to one place takes the real road straight there; the full story is told along Ram's whole road. */
-  const rideMap = (t: Trip, covered: number, top = 76, full = false) => (
-    <div className="rp-map">
-      <StreetMap ride={full ? null : t} from={t.from} to={t.to} pad={{ top, bottom: covered }} hot={app.hot} searching={screen.s === 'finding' && rideStep === 0} zoomOnCar={screen.s === 'finding' && rideStep === 2} reducedMotion={reducedMotion} />
-    </div>
-  );
+  const rideMap = (t: Trip, covered: number, top = 76, full = false) => {
+    // the car drives in the phone too, on the same clock as the map beside it
+    const key = screen.s === 'details' && !full ? app.driveKey : null;
+    return (
+      <div className="rp-map">
+        <StreetMap
+          ride={full ? null : t}
+          from={t.from}
+          to={t.to}
+          pad={{ top, bottom: covered }}
+          hot={app.hot}
+          movable
+          controls
+          drive={key}
+          skip={app.driveSkip}
+          onDone={() => key && app.setDriveDone(key)}
+          searching={screen.s === 'finding' && rideStep === 0}
+          zoomOnCar={(screen.s === 'finding' && rideStep === 2) || (!!key && app.driveDone !== key)}
+          reducedMotion={reducedMotion}
+        />
+      </div>
+    );
+  };
 
   const choose = (t: Trip) => (
     <>
@@ -695,8 +800,8 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
         </span>
         <b>{t.to === 'you' ? t.name : t.name}</b>
       </div>
-      <section className="rp-sheet choose" aria-labelledby="rp-choose-h">
-        <span className="rp-grab" aria-hidden="true" />
+      <section className={`rp-sheet choose ${low ? 'low' : ''}`} aria-labelledby="rp-choose-h">
+        <Grab low={low} onLow={setLow} />
         <h1 id="rp-choose-h" className="rp-sheet-h">
           {RIDE.choose}
         </h1>
@@ -726,14 +831,16 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
         <button type="button" className="rp-btn pill primary" onClick={() => confirm(t.id)}>
           Choose {RIDE[mode].name}
         </button>
-        <Tribute className="rp-tribute in" onReserve={reserveHere} />
+        <Tribute className="rp-tribute in" />
       </section>
     </>
   );
 
-  const finding = (t: Trip, m: Mode) => (
+  const finding = (t: Trip, m: Mode) => {
+    const confirmed = rideStep === RIDE.steps.length - 1;
+    return (
     <>
-      {rideMap(t, 284)}
+      {rideMap(t, confirmed ? 440 : 300)}
       <button type="button" className="rp-float back" aria-label="Cancel and go back" data-first onClick={back}>
         <Icon name="chevDown" size={22} w={2.2} />
       </button>
@@ -744,58 +851,103 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
         <Icon name="pin" size={18} />
         Share
       </button>
-      <section className="rp-sheet finding" aria-labelledby="rp-finding-h">
-        <span className="rp-grab" aria-hidden="true" />
+      <section className={`rp-sheet finding ${low ? 'low' : ''}`} aria-labelledby="rp-finding-h">
+        <Grab low={low} onLow={setLow} />
         <h1 id="rp-finding-h" className="rp-sheet-h big" key={rideStep} aria-live="polite">
           {RIDE.steps[rideStep].title}
         </h1>
-        <p className="rp-finding-line">{RIDE.steps[rideStep].line.replace('{name}', t.name)}</p>
-        <div className="rp-progress" role="progressbar" aria-label={RIDE.requested}>
-          <span style={{ animationDuration: `${requestMs(reducedMotion)}ms` }} />
-        </div>
-        <ol className="rp-steps">
-          {RIDE.steps.map((x, i) => (
-            <li key={x.short} className={i < rideStep || (i === rideStep && i === RIDE.steps.length - 1) ? 'done' : i === rideStep ? 'now' : ''}>
-              <i aria-hidden="true">{i < rideStep || (i === rideStep && i === RIDE.steps.length - 1) ? <Icon name="check" size={13} w={3.2} /> : i + 1}</i>
-              {x.short}
-            </li>
-          ))}
-        </ol>
+        <p className="rp-finding-line">{(ready ? RIDE.ready.line : RIDE.steps[rideStep].line).replace('{name}', t.name)}</p>
+        {confirmed ? (
+          <>
+            {/* confirmed: a blue row, then the driver, the way a ride app shows who is coming */}
+            <div className="rp-fare">
+              <span>
+                <Icon name="check" size={16} w={3} />
+                {RIDE.fare.label}
+              </span>
+              <b>{RIDE.fare.value}</b>
+            </div>
+            <div className="rp-rider">
+              <div className="rp-rider-top">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={PORTRAIT.src} alt="" width={56} height={56} decoding="async" />
+                <span className="rp-rider-car" aria-hidden="true">
+                  <Pict name="car" />
+                </span>
+                <span className="rp-rider-id">
+                  <b>{RIDE.driver.name}</b>
+                  <small>{t.pickup}</small>
+                  <small>{RIDE.driver.role}</small>
+                </span>
+              </div>
+              {/* the car moves only when this is pressed */}
+              {ready && (
+                <button type="button" className="rp-btn pill primary rp-start" onClick={app.startRide}>
+                  {RIDE.start}
+                  <Icon name="arrow" size={18} w={2.4} />
+                </button>
+              )}
+            </div>
+          </>
+        ) : (
+          <div className={`rp-progress step-${rideStep}`} role="progressbar" aria-label={RIDE.requested}>
+            <span />
+          </div>
+        )}
+        {/* once the driver card is up it carries the same line, and the map needs the room */}
+        {!confirmed && (
+          <div className="rp-pickup">
+            <small>{RIDE[m].name} details</small>
+            <b>Meet Ram at the pickup point: {t.pickup}</b>
+            <span>
+              <span className="rp-tag green">{RIDE.freeRide}</span>
+            </span>
+          </div>
+        )}
         <button type="button" className="rp-skip" onClick={app.skipRide}>
           {RIDE.skip}
           <Icon name="arrow" size={16} w={2.4} />
         </button>
-        <div className="rp-pickup">
-          <small>{RIDE[m].name} details</small>
-          <b>Meet Ram at the pickup point: {t.pickup}</b>
-          <span>
-            <span className="rp-tag green">{RIDE.freeRide}</span>
-          </span>
-        </div>
-        <Tribute className="rp-tribute in" onReserve={reserveHere} />
+        <Tribute className="rp-tribute in" />
       </section>
     </>
-  );
+    );
+  };
 
   const details = (t: Trip, m: Mode) => {
     const min = minutesOf(t);
     const full = m === 'full';
-    // on a laptop the car drives on the map beside the phone, and the phone drives the car
-    const driving = desk && !!app.driveKey && app.driveDone !== app.driveKey;
+    // while the car is on the road the sheet stays low, so the map and the car are what the phone shows
+    const driving = !full && !!app.driveKey && app.driveDone !== app.driveKey;
     const tale = full ? ownStops(t) : [];
     const taleAt = app.story.trip === t.id ? Math.min(app.story.i, tale.length) : 0;
     const taleGo = (n: number) => app.setStory({ trip: t.id, i: Math.max(0, Math.min(tale.length, n)) });
     const receipt = [...(t.receipt ?? []), ...(min && t.id !== 'idle-minutes' ? [{ label: t.id === 'story' ? 'The whole road' : 'Distance from today', value: min }] : [])];
     return (
       <>
-        {rideMap(t, 592, 0, full)}
+        {rideMap(t, driving ? 196 : 592, 0, full)}
         <button type="button" className="rp-float back" aria-label="Back" onClick={back}>
           <Icon name="back" size={22} w={2.2} />
         </button>
         <button type="button" className="rp-float home" aria-label="Home" onClick={() => goTab('home', 'ram')}>
           <Solid name="home" size={20} />
         </button>
-        <section className="rp-sheet details" aria-labelledby="rp-details-h">
+        <section className={`rp-sheet details ${driving ? 'driving' : ''} ${driving && low ? 'low' : ''}`} aria-labelledby="rp-details-h">
+          {driving && (
+            <div className="rp-onway" aria-live="polite">
+              <Grab low={low} onLow={setLow} />
+              <p className="rp-onway-k">
+                <i aria-hidden="true" />
+                {RIDE.onWay.kicker}
+              </p>
+              <b>{RIDE.onWay.title.replace('{name}', t.name)}</b>
+              <small>{RIDE.onWay.line}</small>
+              <button type="button" className="rp-skip" onClick={app.skipDrive}>
+                {RIDE.skip}
+                <Icon name="arrow" size={16} w={2.4} />
+              </button>
+            </div>
+          )}
           <div className="rp-details-top">
             <h1 id="rp-details-h" className="rp-details-h" tabIndex={-1} data-first>
               {RIDE.details}
@@ -805,12 +957,6 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
             </button>
           </div>
           <div className="rp-details-body">
-            {driving && (
-              <button type="button" className="rp-skip" onClick={app.skipDrive}>
-                {RIDE.skip}
-                <Icon name="arrow" size={16} w={2.4} />
-              </button>
-            )}
             {desk && tale.length > 0 && (
               <div className="rp-stepper" aria-live="polite">
                 <span>
@@ -1067,6 +1213,8 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
   /* ---------------------------------------------------------------- The 20 idle minutes: a page of its own */
 
   const ideaPhoto = tripPhotos('idle-minutes')[0];
+  /** The film has reached its last chapter and stopped. */
+  const filmEnded = !app.ideaPlay && app.ideaStep === IDEA.scenes.length - 1;
   const idea = (
     <>
       <Tribute onReserve={reserveHere} />
@@ -1084,10 +1232,41 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
         <h2>{IDEA.line}</h2>
         <p className="rp-prog-p">{IDEA.pitch}</p>
 
+        {/* at phone size there is no screen beside the app, so the film plays here, with the browser's own controls */}
+        {!desk && (
+          <figure className="rp-filmbox">
+            <video src={FILM_SRC} poster={FILM_POSTER} controls playsInline preload="none">
+              <track kind="captions" src={FILM_CAPTIONS} srcLang="en" label="English" default />
+            </video>
+            <figcaption>{IDEA.film.note}</figcaption>
+          </figure>
+        )}
+        {/* the film plays beside the phone; the phone is its remote */}
+        {desk && (
+          <div className="rp-film">
+            <button
+              type="button"
+              className="rp-film-play"
+              aria-label={app.ideaPlay ? IDEA.film.pause : filmEnded ? IDEA.film.replay : IDEA.film.play}
+              onClick={() => (app.ideaPlay ? app.setIdeaPlay(false) : filmEnded ? app.replayIdea() : app.setIdeaPlay(true))}
+            >
+              <Icon name={app.ideaPlay ? 'pause' : filmEnded ? 'again' : 'play'} size={22} w={2.4} />
+            </button>
+            <span>
+              <small>{app.ideaPlay ? IDEA.film.playing : filmEnded ? IDEA.film.ended : IDEA.film.paused}</small>
+              <b>
+                {app.ideaStep + 1} of {IDEA.scenes.length} · {IDEA.scenes[app.ideaStep].tab}
+              </b>
+            </span>
+            <button type="button" className="rp-film-again" onClick={app.replayIdea}>
+              {IDEA.film.restart}
+            </button>
+          </div>
+        )}
         <ol className="rp-chaps">
           {IDEA.scenes.map((sc, i) => (
             <li key={sc.id} className={`c-${sc.id} ${i === app.ideaStep ? 'on' : ''}`}>
-              <button type="button" className="rp-chap" aria-current={i === app.ideaStep ? 'step' : undefined} onClick={() => app.setIdeaStep(i)}>
+              <button type="button" className="rp-chap" aria-current={i === app.ideaStep ? 'step' : undefined} onClick={() => app.goIdea(i)}>
                 <i aria-hidden="true">{i + 1}</i>
                 <span>
                   <small>{sc.tab}</small>
@@ -1289,8 +1468,6 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
           type="button"
           className="rp-arow"
           onClick={() => {
-            // going Home is one move; the guide counts moves from after it
-            guideFrom.current = moves + 1;
             setGuideAt(0);
             setGuideSeen(false);
             goTab('home', 'ram');
@@ -1408,7 +1585,7 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
               : details(getTrip(screen.trip), screen.mode);
 
   return (
-    <div className="rp" ref={root} onKeyDown={onKeyDown} data-guide={guiding ? guide.at : undefined}>
+    <div className="rp" ref={root} onKeyDown={onKeyDown} data-guide={guiding ? guide.at : undefined} data-coach={coach ? coachAt : undefined}>
       <div className={`rp-screen s-${screen.s}`} key={key} inert={sheet ? true : undefined}>
         {body}
       </div>
@@ -1416,7 +1593,7 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
         <>
           <div className="rp-scrim" onClick={closeSheet} aria-hidden="true" />
           <section className={`rp-sheet modal ${sheet}`} role="dialog" aria-labelledby="rp-sheet-h">
-            <span className="rp-grab" aria-hidden="true" />
+            <Grab low={false} onLow={(v) => v && closeSheet()} />
             {sheets[sheet]}
             <Tribute className="rp-tribute in" onReserve={sheet === 'reserve' ? undefined : reserveHere} />
           </section>
@@ -1449,6 +1626,16 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
               </button>
             )}
           </div>
+        </section>
+      )}
+      {coach && screen.s !== 'tab' && (
+        <section className={`rp-guide coach at-${coachAt}`} role="status" aria-label={GUIDE.title}>
+          <p className="rp-guide-n">{GUIDE.kicker}</p>
+          <b>{coach.title}</b>
+          <p>{coach.text.replace('{name}', 'trip' in screen ? getTrip(screen.trip).name : '')}</p>
+          <button type="button" className="rp-guide-end" onClick={() => setGuideSeen(true)}>
+            {GUIDE.end}
+          </button>
         </section>
       )}
       <p className="rp-toast" role="status">

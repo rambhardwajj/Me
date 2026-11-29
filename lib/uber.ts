@@ -558,6 +558,18 @@ export const TEARDOWN: { title: string; parts: { heading: string; text: string; 
  * NOT SHOWN: the "Uber policy" risk from his answers. It belonged to the independent version, and Uber runs this one.
  */
 export const IDEA = {
+  /** The idea is a narrated film beside the phone. The phone holds its controls. */
+  film: {
+    playing: 'Playing beside the phone',
+    paused: 'Paused',
+    ended: 'Finished',
+    play: 'Play',
+    pause: 'Pause',
+    restart: 'Restart',
+    replay: 'Play again',
+    watch: 'Watch the idea, with sound',
+    note: 'Narrated by an AI voice. Every number is an estimate or an illustration, and says so.',
+  },
   kicker: 'A concept by Ram. Not an Uber programme.',
   title: 'The 20 idle minutes',
   line: 'Let riders top up their driver’s earnings.',
@@ -705,6 +717,9 @@ export const STAGE = {
     { title: 'Read what I did there', text: 'Then reserve me from the phone.' },
   ],
   cue: 'Start with the phone',
+  /** The two ends of the little road drawn above the steps. */
+  road: ['This phone', 'My work'],
+  driver: 'Your driver. Product Manager',
 };
 
 /* ------------------------------------------------------------------ personas: "Choose a Ram" and "Riding with" */
@@ -778,6 +793,16 @@ export const GUIDE = {
     { at: 'cards', title: 'See my idea for Uber', text: 'Open it and try the back-seat tablet yourself.' },
     { at: 'tabs', title: 'More in these tabs', text: 'Services, Experience and About Ram.' },
   ],
+  /** The tutorial keeps going through a ride: one card for each moment of it. `{name}` is the destination. */
+  kicker: 'Tutorial',
+  end: 'End tutorial',
+  ride: {
+    finding: { title: 'Finding your driver', text: 'This takes a few seconds. Nothing to tap yet.' },
+    start: { title: 'Tap Start the ride', text: 'The car then drives to {name}.' },
+    driving: { title: 'The car is on its way', text: 'Drag the map to look around. A card opens when it arrives.' },
+    arrived: { title: 'Now go back Home', text: 'Tap the home button, top right, to explore more.' },
+    card: 'Tutorial: read the highlights, then press Done to go back to the phone.',
+  },
 };
 
 /* ------------------------------------------------------------------ Search */
@@ -812,14 +837,22 @@ export const RIDE = {
   reserve: 'Reserve Ram',
   /** Shown wherever a ride is being requested or driven: the ride is a skin, never a gate. */
   skip: 'Skip the ride',
+  /** Once the ride is confirmed, the car waits for this button. `{name}` is the destination. */
+  start: 'Start the ride',
+  ready: { line: 'Tap Start the ride and the car drives to {name}.', panel: 'Press Start the ride in the phone.' },
+  /** In the phone while the car is on the road. */
+  onWay: { kicker: 'On the way', title: 'Driving to {name}', line: 'Drag the map to look around. Pinch or scroll to zoom.' },
   /** Milliseconds on the "Finding your experience" screen: the first time, and after that. Skipped for reduced motion. */
   findingMs: { first: 1000, later: 450 },
   /** A ride request, the way a ride app plays it before the car moves. `{name}` is the destination. */
   steps: [
-    { short: 'Finding your driver', title: 'Finding your driver', line: 'Looking for a product manager near you', ms: 1500 },
-    { short: 'Connecting you to Ram', title: 'Connecting you to Ram', line: 'Ram is the closest match', ms: 1300 },
-    { short: 'Ride confirmed', title: 'Your ride is confirmed', line: 'Ram is on the way to {name}', ms: 1400 },
+    { short: 'Ride requested', title: 'Ride requested', line: 'Finding product managers nearby', ms: 1700 },
+    { short: 'Locating your driver', title: 'Locating your driver', line: 'Connecting you with Ram', ms: 1500 },
+    { short: 'Ride confirmed', title: 'Pick-up in 2 min', line: 'Ram is on the way to {name}', ms: 1400 },
   ],
+  /** The blue row and the driver card once the ride is confirmed. No rating and no number plate: nothing is made up. */
+  fare: { label: 'Your fare', value: 'Free' },
+  driver: { name: 'Ram Bhardwaj', role: 'Your driver' },
 };
 
 /* ------------------------------------------------------------------ Services */

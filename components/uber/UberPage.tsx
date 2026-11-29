@@ -3,10 +3,11 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { PROFILE } from '@/lib/data';
-import { BILLBOARD, RESERVE, THEME_KEY, TRIBUTE_LONG, type PersonaId } from '@/lib/uber';
+import { BILLBOARD, GUIDE, RESERVE, THEME_KEY, TRIBUTE_LONG, type PersonaId } from '@/lib/uber';
 import { PROPOSAL_HREF, WORK_HREF, caseHref } from '@/lib/uber-cases';
 import PhoneApp, { type PhoneHandle } from './PhoneApp';
 import ProjectDialog from './ProjectDialog';
+import { useGuideSeen } from './guide';
 import StagePanel from './StagePanel';
 import HoverTip from './HoverTip';
 import { Icon } from './icons';
@@ -118,14 +119,17 @@ export default function UberPage({ fonts, children }: { fonts: string; children?
   }, [desk, reduced]);
 
   // at phone size there is no map beside the app to drive on: the trip opens, then the place's details
+  const guideOver = useGuideSeen();
   const { arrive, landed } = ride;
   const onDetails = ride.screen.s === 'details';
   useEffect(() => {
     // the request plays first (finding, connecting, confirmed); the details follow once the trip has opened
     if (desk || !arrive || !onDetails) return;
-    const t = window.setTimeout(() => landed(arrive), reduced ? 0 : 900);
+    // the car drives in the phone first; what Ram did there opens once it has arrived
+    if (ride.driveKey && ride.driveDone !== ride.driveKey) return;
+    const t = window.setTimeout(() => landed(arrive), reduced ? 0 : 500);
     return () => window.clearTimeout(t);
-  }, [desk, arrive, landed, reduced, onDetails]);
+  }, [desk, arrive, landed, reduced, onDetails, ride.driveKey, ride.driveDone]);
 
   /** Bring the phone into view, then run something in it. */
   const toPhone = useCallback(
@@ -281,6 +285,7 @@ export default function UberPage({ fonts, children }: { fonts: string; children?
       <ProjectDialog
         id={ride.project}
         arrived={!!ride.project && ride.arrivedAt === ride.project}
+        coach={guideOver ? undefined : GUIDE.ride.card}
         onClose={() => ride.setProject(null)}
         onRide={(id) => {
           ride.setProject(null);

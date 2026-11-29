@@ -1850,3 +1850,362 @@ html:has(.ub[data-theme='light']) { background: #f7f4ec; }
 .ub-tip-text em { margin-top: 3px; font-style: normal; font-size: 14px; font-weight: 700; }
 .ub-tip-text em i { font-style: normal; font-weight: 500; color: var(--u-text-2); }
 @keyframes ub-tip { from { opacity: 0; transform: translateX(-6px); } }
+
+/* ---------- motion, round 2: sheets rise from the edge, the route draws after the sheet lands, lists load as skeletons, tabs slide.
+   Every keyframe below only describes where a thing comes from, so with motion switched off everything simply sits in its final place. ---------- */
+.ub { --u-ease: cubic-bezier(0.2, 0.8, 0.2, 1); --u-spring: cubic-bezier(0.3, 1.3, 0.5, 1); }
+@keyframes rp-sheet-up { from { transform: translateY(100%); } }
+@keyframes rp-page-up { from { transform: translateY(72px); opacity: 0; } }
+@keyframes rp-up { from { transform: translateY(12px); opacity: 0; } }
+@keyframes rp-drop { from { transform: translateY(-14px); opacity: 0; } }
+@keyframes rp-pop { from { transform: scale(0.6); opacity: 0; } }
+@keyframes rp-skel { from, 70% { opacity: 1; } }
+@keyframes rp-shimmer { from { background-position: -160% 0, 0 0, 82px calc(50% - 14px), 82px calc(50% + 10px), 0 0; } to { background-position: 260% 0, 0 0, 82px calc(50% - 14px), 82px calc(50% + 10px), 0 0; } }
+@keyframes rp-sweep { 0% { transform: scaleX(0); opacity: 1; } 75% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes rp-tab-pop { 40% { transform: scale(0.86); } }
+
+/* sheets come up from the bottom edge and settle, with no fade */
+.rp-sheet.choose, .rp-sheet.modal { animation: rp-sheet-up 0.42s var(--u-ease) backwards; }
+.rp-scrim { animation-duration: 0.3s; }
+/* the search page rises like a sheet over Home */
+.rp-screen.s-search { animation: rp-page-up 0.34s var(--u-ease) backwards; }
+
+/* choosing a ride: the buttons drop in, the sheet lands, then the route draws and the pins pop */
+.rp-screen.s-choose .rp-float { animation: rp-drop 0.32s 0.12s var(--u-ease) backwards; }
+.rp-screen.s-choose .rm-route-case, .rp-screen.s-choose .rm-route { stroke-dasharray: 1; animation: lm-draw 0.75s 0.4s cubic-bezier(0.4, 0, 0.2, 1) backwards; }
+.rp-screen.s-choose .rm-pin > * { animation: rp-pop 0.34s 1s var(--u-spring) backwards; }
+/* a line sweeps under the title while the two options load as skeleton rows */
+.rp-sheet.choose .rp-sheet-h { position: relative; }
+.rp-sheet.choose .rp-sheet-h::after { content: ''; position: absolute; left: -16px; right: -16px; bottom: -9px; height: 2px; background: var(--u-accent); transform-origin: left; opacity: 0; animation: rp-sweep 0.8s 0.2s ease-out backwards; }
+.rp-option, .rp-job-card { position: relative; }
+.rp-sheet.choose .rp-option::after, .rp-scroll.activity .rp-job-card::after {
+  content: ''; position: absolute; z-index: 1; inset: -2px; border-radius: inherit; pointer-events: none; opacity: 0;
+  background:
+    linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--u-bg) 55%, transparent) 50%, transparent 70%) 0 0 / 60% 100% no-repeat,
+    radial-gradient(circle at 40px 50%, var(--u-surface) 24px, transparent 25px),
+    linear-gradient(var(--u-surface), var(--u-surface)) 82px calc(50% - 14px) / 44% 12px no-repeat,
+    linear-gradient(var(--u-surface), var(--u-surface)) 82px calc(50% + 10px) / 62% 10px no-repeat,
+    var(--u-bg);
+  animation: rp-skel 0.62s ease-out backwards, rp-shimmer 0.62s linear;
+}
+.rp-sheet.choose .rp-option:nth-child(2)::after { animation-duration: 0.74s; }
+.rp-scroll.activity .rp-job-card::after {
+  background:
+    linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--u-bg) 55%, transparent) 50%, transparent 70%) 0 0 / 60% 100% no-repeat,
+    linear-gradient(var(--u-surface), var(--u-surface)) 12px 12px / 52px 52px no-repeat,
+    linear-gradient(var(--u-surface), var(--u-surface)) 76px 18px / 46% 14px no-repeat,
+    linear-gradient(var(--u-surface), var(--u-surface)) 76px 42px / 62% 10px no-repeat,
+    linear-gradient(var(--u-surface), var(--u-surface)) 12px 84px / 70% 12px no-repeat,
+    linear-gradient(var(--u-surface), var(--u-surface)) 12px 108px / 40% 10px no-repeat,
+    var(--u-bg);
+}
+@keyframes rp-shimmer-b { from { background-position: -160% 0, 12px 12px, 76px 18px, 76px 42px, 12px 84px, 12px 108px, 0 0; } to { background-position: 260% 0, 12px 12px, 76px 18px, 76px 42px, 12px 84px, 12px 108px, 0 0; } }
+.rp-scroll.activity .rp-job-card::after { animation-name: rp-skel, rp-shimmer-b; }
+.rp-scroll.activity .rp-job:nth-child(2) .rp-job-card::after { animation-duration: 0.7s; }
+.rp-scroll.activity .rp-job:nth-child(n + 3) .rp-job-card::after { animation-duration: 0.78s; }
+
+/* Home's three views: one underline slides between them, and the page under it fades over */
+.rp-toptabs { position: relative; }
+.rp-toptabs[data-slide] button.on { border-bottom-color: transparent; }
+.rp-toptabs[data-slide]::after { content: ''; position: absolute; left: 0; bottom: 0; height: 3px; width: var(--tab-w, 0); transform: translateX(var(--tab-x, 0)); background: var(--u-text); border-radius: 2px 2px 0 0; }
+.rp-toptabs[data-slide='on']::after { transition: transform 0.32s var(--u-ease), width 0.32s var(--u-ease); }
+.rp-toptabs button { transition: color 0.2s; }
+.rp-scroll.swap { animation: rp-in 0.26s ease-out; }
+/* each block of a page arrives just after the one above it; off while the guide is pointing, which measures and dims these blocks */
+.rp:not([data-guide]) .rp-scroll > * { animation: rp-up 0.36s var(--u-ease) backwards; }
+.rp:not([data-guide]) .rp-scroll > :nth-child(2) { animation-delay: 0.04s; }
+.rp:not([data-guide]) .rp-scroll > :nth-child(3) { animation-delay: 0.08s; }
+.rp:not([data-guide]) .rp-scroll > :nth-child(4) { animation-delay: 0.12s; }
+.rp:not([data-guide]) .rp-scroll > :nth-child(5) { animation-delay: 0.16s; }
+.rp:not([data-guide]) .rp-scroll > :nth-child(n + 6) { animation-delay: 0.2s; }
+
+/* the bottom bar: the chosen tab's pill fades in and its icon dips, like a press */
+.rp-tabbar button { transition: background-color 0.22s, color 0.22s; }
+.rp-tabbar button.on > svg, .rp-tabbar button.on > .ui { animation: rp-tab-pop 0.3s var(--u-ease); }
+
+/* pressed states: the thing under the finger sinks and darkens */
+.rp-tile-art, .rp-option, .rp-recent, .rp-card, .rp-btn, .rp-where, .rp-job-card.tap, .rp-services button { transition: transform 0.16s var(--u-ease), background-color 0.16s, border-color 0.2s, filter 0.16s, opacity 0.16s; }
+.rp-tile:active .rp-tile-art { transform: scale(0.92); background: var(--u-track); }
+.rp-option:active, .rp-recent:active, .rp-card:active, .rp-job-card.tap:active, .rp-services button:active { transform: scale(0.975); }
+.rp-where:has(.rp-where-go:active) { transform: scale(0.985); background: var(--u-track); }
+.rp-btn:active { transform: scale(0.975); }
+.rp-tabbar button:active { transform: scale(0.94); }
+
+/* ---------- beside the phone, before anything is tapped: no portrait. The trip is drawn the way a ride is. ---------- */
+.ub-home.trip { grid-template-columns: minmax(0, 1fr) 404px; column-gap: 32px; }
+.ub-home.one { grid-template-columns: minmax(0, 1fr); }
+.ub-home.trip .ub-home-copy { gap: 18px; }
+.ub-panel-body.w-home .ub-home.trip .ub-home-copy h3 { font-size: 84px; }
+.ub-how.ub-trip { align-self: center; max-width: none; margin: 0 0 12px; padding: 18px 20px 16px; border-radius: 24px; box-shadow: var(--u-float); animation: ub-pop 0.5s 0.1s var(--u-ease) backwards; }
+.ub[data-theme='light'] .ub-how.ub-trip { background: var(--u-bg); border: 1px solid var(--u-line); }
+.ub-trip-road { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; margin: 0 0 16px; padding: 14px 14px; border-radius: 16px; background: color-mix(in srgb, var(--u-accent) 9%, var(--u-surface)); font-size: 13.5px; font-weight: 700; letter-spacing: -0.005em; }
+.ub-trip-road .a, .ub-trip-road .b { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.ub-trip-road .a i { width: 10px; height: 10px; border-radius: 50%; background: var(--u-accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--u-accent) 25%, transparent); }
+.ub-trip-road .b i { width: 10px; height: 10px; border-radius: 2px; background: var(--u-text); }
+.ub-trip-road .line { position: relative; height: 30px; }
+.ub-trip-road .line::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 3px; margin-top: -1.5px; border-radius: 2px; background: repeating-linear-gradient(90deg, var(--u-track) 0 8px, transparent 8px 14px); }
+.ub-trip-road .line::after { content: ''; position: absolute; left: 0; top: 50%; height: 3px; margin-top: -1.5px; width: 100%; border-radius: 2px; background: var(--u-accent); transform-origin: left; transform: scaleX(0.5); animation: ub-trip-line 3.6s var(--u-ease) infinite; }
+.ub-trip-road .line svg { position: absolute; z-index: 1; top: 0; left: 50%; margin-left: -15px; color: var(--u-text); animation: ub-trip-car 3.6s var(--u-ease) infinite; }
+@keyframes ub-trip-car { 0% { left: 15px; } 70%, 100% { left: calc(100% - 15px); } }
+@keyframes ub-trip-line { 0% { transform: scaleX(0); } 70%, 100% { transform: scaleX(1); } }
+.ub-trip-drv { display: flex; align-items: center; gap: 12px; margin: 8px 0 0; padding-top: 14px; border-top: 1px solid var(--u-line); }
+.ub-trip-drv > span:last-child { display: flex; flex-direction: column; }
+.ub-trip-drv b { font-size: 16px; line-height: 21px; letter-spacing: -0.01em; }
+.ub-trip-drv small { font-size: 13.5px; line-height: 18px; color: var(--u-text-2); }
+.ub-trip-plate { flex: none; height: 34px; padding: 0 12px; display: flex; align-items: center; border-radius: 8px; background: var(--u-primary); color: var(--u-on-primary); font-family: var(--u-display); font-size: 17px; font-weight: 800; letter-spacing: 0.06em; }
+/* the three numbers count for more now that the portrait is gone */
+.ub-home.trip .ub-proofs > div { padding-top: 18px; animation: ub-rise 0.5s calc(var(--n, 0) * 90ms + 250ms) var(--u-ease) backwards; }
+.ub-home.trip .ub-proofs > div:nth-child(2) { --n: 1; }
+.ub-home.trip .ub-proofs > div:nth-child(3) { --n: 2; }
+
+/* ---------- the tooltip beside the phone: who I was there, and one or two highlights ---------- */
+.ub-tip { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px; border-radius: 18px; }
+.ub-tip-top { display: flex; align-items: center; gap: 12px; }
+.ub-tip img { width: 56px; height: 56px; border-radius: 12px; }
+.ub-tip-role { align-self: flex-start; margin: 2px 0 1px; padding: 2px 8px; border-radius: 6px; background: color-mix(in srgb, var(--acc) 16%, var(--u-surface)); font-size: 12.5px; line-height: 17px; font-weight: 700; color: var(--u-text); }
+.ub-tip-marks { list-style: none; margin: 0; padding: 10px 2px 0; border-top: 1px solid var(--u-line); display: flex; flex-direction: column; gap: 6px; }
+.ub-tip-marks li { position: relative; padding-left: 14px; font-size: 13.5px; line-height: 18px; color: var(--u-body); }
+.ub-tip-marks li::before { content: ''; position: absolute; left: 0; top: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--acc); }
+.ub-tip-marks b { margin-right: 6px; font-weight: 800; color: var(--u-text); }
+/* a logo tapped on Home goes straight to "Finding your driver", so that screen opens the same way: sheet up, buttons down, then the route */
+.rp-sheet.finding { animation: rp-sheet-up 0.42s var(--u-ease) backwards; }
+.rp-screen.s-finding .rp-float { animation: rp-drop 0.32s 0.12s var(--u-ease) backwards; }
+.rp-screen.s-finding .rm-route-case, .rp-screen.s-finding .rm-route { stroke-dasharray: 1; animation: lm-draw 0.75s 0.4s cubic-bezier(0.4, 0, 0.2, 1) backwards; }
+.rp-screen.s-finding .rm-pin > * { animation: rp-pop 0.34s 1s var(--u-spring) backwards; }
+.rp-sheet.finding .rp-steps li { animation: rp-up 0.32s calc(0.3s + var(--n, 0) * 70ms) var(--u-ease) backwards; }
+.rp-sheet.finding .rp-steps li:nth-child(2) { --n: 1; }
+.rp-sheet.finding .rp-steps li:nth-child(3) { --n: 2; }
+
+/* ---------- the guide card is blue in both themes, so it never blends into the phone behind it ---------- */
+.rp-guide { background: #276ef1; color: #ffffff; border: 0; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18) inset, 0 18px 44px rgba(0, 0, 0, 0.5), 0 0 0 6px rgba(39, 110, 241, 0.22); }
+.rp-guide::after { background: #276ef1; border-color: transparent; }
+.rp-guide > p:not(.rp-guide-n) { color: rgba(255, 255, 255, 0.92); }
+.rp-guide-n i { background: rgba(255, 255, 255, 0.35); }
+.rp-guide-n i.seen { background: rgba(255, 255, 255, 0.65); }
+.rp-guide-n i.on { background: #ffffff; }
+.rp-guide-acts button { color: #ffffff; }
+.rp-guide-acts button.go { background: #ffffff; color: #0b0b0b; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22); }
+.rp-guide :focus-visible { outline-color: #ffffff; }
+
+/* ---------- the arrival, redesigned: the place's name set large, one lead photo with two beside it, one number, a ruled list.
+   No black band, no tick circle, no boxes around everything. ---------- */
+.ub-arv-head { flex: none; position: relative; display: flex; align-items: flex-end; gap: 20px; padding: 26px 28px 22px; border-bottom: 1px solid var(--u-line); background: linear-gradient(180deg, color-mix(in srgb, var(--acc) 16%, var(--u-bg)), var(--u-bg)); }
+.ub-arv-head > div { flex: 1; min-width: 0; }
+.ub-arv-logo { flex: none; width: 76px; height: 76px; border-radius: 20px; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--acc) 26%, var(--u-surface)); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28); animation: rp-pop 0.45s 0.1s var(--u-spring) backwards; }
+.ub-arv-logo.logo { background: #ffffff; overflow: hidden; }
+.ub-arv-logo.logo .ub-logo { border-radius: 0; }
+.ub-arv-k { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--u-text-2); }
+.ub-arv-k i { width: 8px; height: 8px; border-radius: 50%; background: #2ecc71; box-shadow: 0 0 0 4px rgba(46, 204, 113, 0.22); }
+.ub-arv-head h2 { margin-top: 2px; font-family: var(--u-display); font-size: 68px; line-height: 0.92; font-weight: 900; letter-spacing: -0.035em; font-stretch: 75%; word-spacing: 0.06em; }
+.ub-arv-role { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 15.5px; line-height: 21px; }
+.ub-arv-role b { font-weight: 600; }
+.ub-arv-role span { font-size: 13.5px; font-variant-numeric: tabular-nums; color: var(--u-text-2); padding-left: 12px; border-left: 1px solid var(--u-line); }
+.ub-arv-head .ub-dialog-x { position: absolute; top: 18px; right: 18px; }
+
+.ub-arv { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 32px; padding: 24px 28px 26px; }
+.ub-arv.solo { grid-template-columns: minmax(0, 1fr); }
+
+/* the lead photo, with the other two stacked beside it */
+.ub-arv-gallery { align-self: start; display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); grid-template-rows: 1fr 1fr; gap: 10px; height: 340px; }
+.ub-arv-gallery figure { position: relative; margin: 0; border-radius: 16px; overflow: hidden; background: color-mix(in srgb, var(--acc) 22%, var(--u-surface)); animation: rp-up 0.45s var(--u-ease) backwards; }
+.ub-arv-gallery figure:first-child { grid-row: 1 / -1; border-radius: 20px; }
+.ub-arv-gallery figure:nth-child(2) { animation-delay: 0.07s; }
+.ub-arv-gallery figure:nth-child(3) { animation-delay: 0.14s; }
+.ub-arv-gallery.n1 { grid-template-columns: minmax(0, 1fr); }
+.ub-arv-gallery.n2 figure:nth-child(2) { grid-row: 1 / -1; }
+.ub-arv-gallery .ub-shot { transition: transform 0.5s var(--u-ease); }
+.ub-arv-gallery figure:hover .ub-shot { transform: scale(1.04); }
+.ub-arv-gallery figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 12px 9px; font-size: 12px; line-height: 16px; font-weight: 600; color: #ffffff; background: linear-gradient(to top, rgba(0, 0, 0, 0.78), transparent); }
+.ub-arv-gallery figure:first-child figcaption { padding: 40px 16px 13px; font-size: 14px; line-height: 19px; }
+
+.ub-arv-side { display: flex; flex-direction: column; min-width: 0; }
+.ub-arv-stat { display: flex; flex-direction: column; gap: 4px; padding-left: 16px; border-left: 4px solid var(--acc); animation: rp-up 0.45s 0.1s var(--u-ease) backwards; }
+.ub-arv-stat b { font-family: var(--u-display); font-size: 76px; line-height: 0.9; font-weight: 900; letter-spacing: -0.04em; font-stretch: 75%; color: color-mix(in srgb, var(--acc) 62%, var(--u-text)); }
+.ub-arv-stat span { font-size: 14.5px; line-height: 20px; font-weight: 500; color: var(--u-body); }
+.ub-arv-blurb { margin-top: 18px; font-size: 15.5px; line-height: 23px; color: var(--u-body); }
+.ub-arv-list { list-style: none; margin: 16px 0 0; padding: 0; counter-reset: arv; border-top: 1px solid var(--u-text); }
+.ub-arv-list li { counter-increment: arv; display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--u-line); font-size: 16px; line-height: 22px; font-weight: 500; color: var(--u-text); animation: rp-up 0.4s calc(0.18s + var(--n, 0) * 70ms) var(--u-ease) backwards; }
+.ub-arv-list li:nth-child(2) { --n: 1; }
+.ub-arv-list li:nth-child(3) { --n: 2; }
+.ub-arv-list li:nth-child(n + 4) { --n: 3; }
+.ub-arv-list li::before { content: counter(arv, decimal-leading-zero); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--acc) 62%, var(--u-text)); }
+.ub-arv-proof { margin-top: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 14.5px; line-height: 20px; }
+.ub-arv-proof span { height: 24px; line-height: 24px; padding: 0 9px; border-radius: 6px; background: var(--u-positive); color: #fefefe; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+.ub[data-theme='dark'] .ub-arv-proof span { background: #0e8345; }
+.ub-arv-proof b { font-weight: 600; }
+.ub-arv-proof small { flex-basis: 100%; font-size: 13.5px; color: var(--u-text-2); }
+.ub-dialog:has(.ub-arv) { width: min(980px, calc(100vw - 32px)); }
+.ub-dialog:has(.ub-arv) .ub-dialog-foot { align-items: center; }
+@media (max-width: 760px) {
+  .ub-arv-head { align-items: flex-start; gap: 14px; padding: 18px 60px 16px 16px; }
+  .ub-arv-logo { width: 52px; height: 52px; border-radius: 14px; }
+  .ub-arv-logo .ub-logo, .ub-arv-logo img { width: 100%; height: 100%; }
+  .ub-arv-head h2 { font-size: 40px; }
+  .ub-arv-head .ub-dialog-x { top: 12px; right: 12px; }
+  .ub-arv { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 16px; }
+  .ub-arv-gallery { height: 220px; }
+  .ub-arv-stat b { font-size: 56px; }
+}
+/* room for the whole arrival on a laptop without scrolling */
+.ub-dialog:has(.ub-arv) { max-height: min(93vh, 860px); }
+.ub-arv-head { padding: 22px 28px 18px; }
+.ub-arv-head h2 { font-size: 62px; }
+.ub-arv { padding: 20px 28px 20px; }
+.ub-arv-gallery { height: 320px; }
+.ub-arv-stat b { font-size: 66px; }
+.ub-arv-blurb { margin-top: 14px; font-size: 15px; line-height: 22px; }
+.ub-arv-list { margin-top: 14px; }
+.ub-arv-list li { padding: 10px 0; font-size: 15.5px; }
+.ub-arv-proof { margin-top: 14px; }
+@media (max-width: 760px) {
+  .ub-arv-head { padding: 18px 60px 16px 16px; }
+  .ub-arv-head h2 { font-size: 40px; }
+  .ub-arv { padding: 16px; }
+  .ub-arv-gallery { height: 220px; }
+  .ub-arv-stat b { font-size: 54px; }
+}
+
+/* ---------- a tapped logo waits for "Start the ride" ---------- */
+.rp-ready-k { margin-top: 16px; text-align: center; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--u-text-2); }
+.rp-sheet-h.big.ready { margin-top: 4px; font-size: 24px !important; letter-spacing: -0.02em; }
+.rp-start { margin: 14px 0 2px; height: 58px; border-radius: 29px; font-size: 18px; box-shadow: 0 10px 26px color-mix(in srgb, var(--u-accent) 35%, transparent); animation: rp-up 0.4s 0.1s var(--u-ease) backwards; }
+.rp-start .ui { transition: transform 0.2s var(--u-ease); }
+.rp-start:hover .ui { transform: translateX(4px); }
+/* the arrival's footer on phones: one row, not a stack */
+@media (max-width: 760px) {
+  .ub-dialog:has(.ub-arv) .ub-dialog-foot { flex-direction: row; flex-wrap: wrap; justify-content: space-between; gap: 8px 12px; padding: 12px 16px; }
+  .ub-dialog:has(.ub-arv) .ub-dialog-foot .ub-link { order: 3; flex-basis: 100%; text-align: center; }
+}
+
+/* ---------- the phone's map can be moved by hand, and the car drives in it ---------- */
+.rm.movable { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.rm.movable:active { cursor: grabbing; }
+.rp-map .lm-ctl { top: auto; right: 12px; bottom: calc(var(--rm-b, 0px) + 14px); transition: bottom 0.4s var(--u-ease); }
+.rp-map .lm-ctl button { width: 40px; height: 40px; border-radius: 50%; }
+/* while the car is on the road the sheet stays low */
+.rp-sheet.details { transition: height 0.45s var(--u-ease); }
+.rp-sheet.details.driving { height: 212px; }
+.rp-sheet.details.driving .rp-details-top { display: none; }
+.rp-onway { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0 16px 6px; text-align: center; }
+.rp-onway .rp-grab { margin-bottom: 10px; }
+.rp-onway-k { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--u-accent); }
+.rp-onway-k i { width: 8px; height: 8px; border-radius: 50%; background: var(--u-accent); animation: ub-pre-beat 0.9s ease-in-out infinite; }
+.rp-onway b { font-size: 21px; line-height: 27px; letter-spacing: -0.02em; }
+.rp-onway small { font-size: 13.5px; line-height: 19px; color: var(--u-text-2); }
+.rp-sheet.details.driving { height: 196px; }
+.rp-sheet.details.driving .rp-details-body, .rp-sheet.details.driving .rp-details-foot { display: none; }
+.rp-onway .rp-skip { margin: 12px auto 0; }
+
+/* ---------- the handle on a sheet really drags: down to see the map, up to bring the sheet back ---------- */
+.rp-sheet { transform: translateY(var(--drag, 0px)); transition: transform 0.36s var(--u-ease), height 0.45s var(--u-ease); }
+.rp-sheet.low { --drag: calc(100% - 84px); }
+.rp-sheet.dragging { transition: none; }
+.rp-sheet.low > :not(.rp-grab-btn):not(.rp-sheet-h):not(.rp-onway) { visibility: hidden; }
+.rp-grab-btn { flex: none; align-self: stretch; height: 28px; margin: 0 -16px -16px; display: flex; justify-content: center; cursor: grab; touch-action: none; }
+.rp-grab-btn:active { cursor: grabbing; }
+.rp-grab-btn .rp-grab { margin-top: 8px; width: 44px; height: 5px; border-radius: 3px; transition: width 0.2s, background-color 0.2s; }
+.rp-grab-btn:hover .rp-grab { width: 56px; background: var(--u-text-2); }
+.rp-onway .rp-grab-btn { margin: 0 0 -6px; }
+.rp-sheet.modal .rp-grab-btn { margin-bottom: -12px; }
+
+/* ---------- the ride request, laid out the way a ride app does it: one title, one line, a thin bar, then cards ---------- */
+.rp-sheet.finding { gap: 0; }
+.rp-sheet.finding .rp-sheet-h.big { margin-top: 20px; font-size: 21px !important; letter-spacing: -0.02em; animation: rp-up 0.3s var(--u-ease) backwards; }
+.rp-finding-line { margin-top: 3px; font-size: 14.5px; }
+/* the bar is short and slides along, further for each step, instead of filling once */
+.rp-progress { height: 3px; margin: 16px -16px 16px; border-radius: 0; background: var(--u-track); }
+.rp-progress span { width: 34%; transform: none; animation: rp-seek 1.25s ease-in-out infinite alternate; }
+.rp-progress.step-1 span { width: 62%; }
+@keyframes rp-seek { from { margin-left: 0; } to { margin-left: 66%; } }
+.rp-progress.step-1 span { animation-name: rp-seek-b; }
+@keyframes rp-seek-b { from { margin-left: 0; } to { margin-left: 38%; } }
+.rp-sheet.finding .rp-pickup { margin-top: 0; border-radius: 14px; }
+.rp-sheet.finding .rp-pickup b { font-size: 18px; line-height: 23px; }
+.rp-sheet.finding .rp-skip { margin: 12px auto 2px; }
+/* confirmed */
+.rp-fare { flex: none; margin: 16px -16px 0; height: 54px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; background: var(--u-accent); color: #ffffff; animation: rp-up 0.35s 0.05s var(--u-ease) backwards; }
+.rp-fare span { display: flex; align-items: center; gap: 10px; font-size: 15.5px; font-weight: 600; }
+.rp-fare b { font-family: var(--u-display); font-size: 26px; font-weight: 800; letter-spacing: 0.01em; }
+.rp-rider { flex: none; margin: 12px 0; padding: 14px; border-radius: 14px; border: 1px solid var(--u-line); display: flex; flex-direction: column; gap: 12px; animation: rp-up 0.35s 0.12s var(--u-ease) backwards; }
+.rp-rider-top { display: flex; align-items: center; }
+.rp-rider-top img { flex: none; position: relative; z-index: 1; width: 56px; height: 56px; border-radius: 50%; object-fit: cover; object-position: top; background: var(--u-surface); border: 2px solid var(--u-bg); }
+.rp-rider-car { flex: none; width: 56px; height: 56px; margin-left: -14px; border-radius: 50%; background: var(--u-surface); display: flex; align-items: center; justify-content: center; }
+.rp-rider-car .pict { width: 36px; height: 36px; }
+.rp-rider-id { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
+.rp-rider-id b { font-size: 18px; line-height: 23px; font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; }
+.rp-rider-id small { font-size: 13px; line-height: 18px; color: var(--u-text-2); }
+.rp-rider .rp-start { margin: 0; }
+/* cars near the pickup while a driver is found */
+.rm-near rect { fill: var(--u-text); stroke: var(--u-bg); stroke-width: 2; }
+.rm-near { animation: rm-near 3.6s ease-in-out infinite alternate; }
+@keyframes rm-near { to { translate: var(--nx) var(--ny); } }
+
+/* ---------- the tutorial carries on through a ride: a card for each moment, and a finger where there is something to tap ---------- */
+.rp-guide.coach { top: 112px; bottom: auto; left: 16px; right: 16px; padding: 12px 14px 12px; }
+.rp-guide.coach::after { display: none; }
+.rp-guide.coach .rp-guide-n { font-size: 11.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.85; }
+.rp-guide.coach > b { margin-top: 4px; font-size: 17px; line-height: 22px; padding-right: 96px; }
+.rp-guide.coach > p:not(.rp-guide-n) { font-size: 14px; line-height: 19px; }
+.rp-guide-end { position: absolute; top: 8px; right: 8px; height: 32px; padding: 0 12px; border-radius: 16px; background: rgba(255, 255, 255, 0.18); color: #ffffff; font-size: 12.5px; font-weight: 600; }
+.rp-guide-end:hover { background: rgba(255, 255, 255, 0.28); }
+.rp-guide.coach.at-arrived { top: 112px; }
+/* the finger, on the one thing to tap */
+.rp[data-coach='start'] .rp-start, .rp[data-coach='arrived'] .rp-float.home { outline: 3px solid var(--u-accent); outline-offset: 4px; }
+.rp[data-coach='start'] .rp-start { position: relative; }
+.rp[data-coach='start'] .rp-start::after, .rp[data-coach='arrived'] .rp-float.home::after { content: ''; position: absolute; z-index: 4; left: 50%; top: 50%; width: 46px; height: 54px; margin: -4px 0 0 -17px; background: var(--u-hand) no-repeat center / contain; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.4)); pointer-events: none; animation: rp-tap 1.6s ease-in-out infinite; }
+.rp[data-coach='start'] .rp-start::after { left: 72%; }
+.rp[data-coach='arrived'] .rp-float.home { z-index: 6; }
+/* in the arrival card */
+.ub-dialog-coach { margin-right: auto; padding: 8px 12px; border-radius: 10px; background: #276ef1; color: #ffffff; font-size: 13.5px; line-height: 18px; font-weight: 600; max-width: 340px; }
+
+/* ---------- the idea as a short film: a strip of bars, the one on show filling as its chapter plays ---------- */
+.ub-film { flex: none; list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.ub-film li { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.ub-film-bar { height: 5px; border-radius: 3px; background: var(--u-track); overflow: hidden; }
+.ub-film-bar i { display: block; height: 100%; border-radius: 3px; background: var(--u-text); transform-origin: left; transform: scaleX(0); }
+.ub-film li.seen .ub-film-bar i { transform: scaleX(1); }
+.ub-film li.on .ub-film-bar i { background: var(--u-accent); animation: ub-film var(--film-ms) linear forwards; animation-play-state: paused; }
+.ub-film.playing li.on .ub-film-bar i { animation-play-state: running; }
+@keyframes ub-film { to { transform: scaleX(1); } }
+.ub-film small { font-size: 12.5px; line-height: 16px; font-weight: 600; color: var(--u-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 0.2s; }
+.ub-film li.on small { color: var(--u-text); }
+/* the remote, in the phone */
+.rp-film { margin-top: 16px; padding: 10px 12px 10px 10px; border-radius: 18px; background: var(--u-surface); display: flex; align-items: center; gap: 12px; }
+.rp-film-play { flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--u-primary); color: var(--u-on-primary); display: flex; align-items: center; justify-content: center; transition: transform 0.16s var(--u-ease); }
+.rp-film-play:active { transform: scale(0.92); }
+.rp-film > span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.rp-film small { font-size: 12.5px; line-height: 17px; color: var(--u-text-2); }
+.rp-film b { font-size: 15.5px; line-height: 21px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rp-film-again { flex: none; height: 44px; padding: 0 14px; border-radius: 22px; background: var(--u-bg); font-size: 14px; font-weight: 600; }
+
+/* ---------- one frame of the idea's film (app/uber/film): 1280 × 720, recorded at 1.5× for a 1080p video ---------- */
+.ub-filmframe { position: fixed; inset: 0; width: 1280px; height: 720px; padding: 28px 44px 32px; display: flex; flex-direction: column; gap: 18px; background: radial-gradient(120% 90% at 20% 0%, #121a33 0%, #07080c 62%); color: var(--u-text); font-family: var(--u-ui); overflow: hidden; }
+.ub-filmframe > header { flex: none; display: flex; align-items: baseline; gap: 16px; }
+.ub-filmframe > header b { font-family: var(--u-display); font-size: 30px; font-weight: 800; letter-spacing: -0.02em; }
+.ub-filmframe > header small { font-size: 12.5px; color: var(--u-text-2); }
+.ub-filmframe > header span { margin-left: auto; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--u-text-2); }
+.ub-filmframe .ub-idea-stage { flex: 1; min-height: 0; }
+.ub-filmframe > footer { flex: none; min-height: 132px; }
+.ub-filmframe > footer h1 { font-family: var(--u-display); font-size: 46px; line-height: 0.98; font-weight: 900; letter-spacing: -0.03em; font-stretch: 75%; word-spacing: 0.08em; }
+.ub-filmframe > footer p { margin-top: 10px; max-width: 900px; font-size: 17px; line-height: 25px; color: var(--u-body); }
+.ub-filmcard { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+.ub-filmcard h1 { font-family: var(--u-display); font-size: 124px; line-height: 0.92; font-weight: 900; letter-spacing: -0.035em; font-stretch: 75%; word-spacing: 0.08em; }
+.ub-filmcard p:not(.ub-kicker) { font-size: 30px; line-height: 38px; color: var(--u-body); max-width: 900px; }
+.ub-filmcard .ub-kicker { font-size: 15px; }
+/* the framework's own development badge must not be in the recording */
+body:has(.ub-filmframe) nextjs-portal { display: none !important; }
+
+/* ---------- the idea as a narrated film ---------- */
+.ub-idea.film { gap: 12px; }
+.ub-idea.film .ub-film-bar i { transition: transform 0.25s linear; animation: none; background: var(--u-text); }
+.ub-idea.film .ub-film li.on .ub-film-bar i { background: var(--u-accent); animation: none; }
+.ub-film-screen { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; border-radius: 22px; overflow: hidden; background: #07080c; box-shadow: var(--u-float); }
+.ub-film-screen video { display: block; width: 100%; height: 100%; object-fit: contain; background: #07080c; }
+.ub-film-screen video::cue { font-family: var(--u-ui); font-size: 17px; line-height: 1.35; color: #ffffff; background: rgba(0, 0, 0, 0.72); }
+.ub-film-note { flex: none; font-size: 12.5px; line-height: 18px; color: var(--u-text-2); }
+.rp-filmbox { margin: 16px 0 0; }
+.rp-filmbox video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; background: #07080c; }
+.rp-filmbox figcaption { margin-top: 6px; font-size: 12px; line-height: 17px; color: var(--u-text-2); }
+/* four large numbers in two columns: a size that never runs one into the next */
+.ig-fleet .ig-nums dd:not(.ig-why) { font-size: 30px; }
+.ub-filmframe .ig-fleet { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }

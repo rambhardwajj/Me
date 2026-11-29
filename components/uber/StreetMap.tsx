@@ -29,6 +29,13 @@ const TILE = 512;
 const FAR_XY = merc(FAR);
 /** South of this line (about 50 km below Delhi) a point is on the way to Mathura. Mercator y grows southwards. */
 const DELHI_SOUTH = merc({ lng: 77, lat: 28.2 }).y;
+/** Cars shown near the pickup while a driver is being found: where each starts, which way it drifts, and how it is turned. */
+const NEARBY = [
+  { x: -78, y: -42, dx: 34, dy: 18, r: 28 },
+  { x: 66, y: -70, dx: -22, dy: 30, r: 125 },
+  { x: 92, y: 36, dx: -36, dy: -10, r: 195 },
+  { x: -54, y: 74, dx: 26, dy: -30, r: -48 },
+];
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const ease = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
@@ -95,6 +102,8 @@ type Props = {
   detail?: boolean;
   /** Zoom buttons. */
   controls?: boolean;
+  /** The visitor can drag the map and zoom it with the wheel or two fingers. */
+  movable?: boolean;
   /** Only looking: frame the places around Delhi, whatever the route. */
   browse?: boolean;
   hot?: StopId | null;
@@ -119,14 +128,14 @@ type Props = {
   reducedMotion?: boolean;
 };
 
-export default function StreetMap({ ride = null, from, to, pad = {}, detail, controls, browse, hot = null, onHot, onPick, hoverCard, dock, drive = null, paused, skip, onPass, onDone, carAt = null, searching, zoomOnCar, reducedMotion }: Props) {
+export default function StreetMap({ ride = null, from, to, pad = {}, detail, controls, movable, browse, hot = null, onHot, onPick, hoverCard, dock, drive = null, paused, skip, onPass, onDone, carAt = null, searching, zoomOnCar, reducedMotion }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const glBox = useRef<HTMLDivElement>(null);
   const map = useRef<GlMap | null>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [ready, setReady] = useState(false);
   /** The visitor's own zoom on top of the fitted view, and whether they are looking at the far pin. */
-  const [mine, setMine] = useState({ key: '', z: 0, far: false });
+  const [mine, setMine] = useState({ key: '', z: 0, far: false, dx: 0, dy: 0 });
   const theme = useTheme(box);
 
   useLayoutEffect(() => {
@@ -191,7 +200,7 @@ export default function StreetMap({ ride = null, from, to, pad = {}, detail, con
 
   /* ------------------------------------------------------------ the camera */
   const viewKey = `${ride?.id ?? ''}:${from}:${to}:${browse ? 'b' : ''}`;
-  const own = mine.key === viewKey ? mine : { key: viewKey, z: 0, far: false };
+  const own = mine.key === viewKey ? mine : { key: viewKey, z: 0, far: false, dx: 0, dy: 0 };
   // Mathura is far south of everything else. A road that runs on from it into Delhi is framed around Delhi, where
   // the places are, and the stretch down to Mathura runs off the edge (a chip points to it, and a drive follows the car)
   const nearDelhi = pts.filter((q) => q.y < DELHI_SOUTH);
@@ -222,6 +231,8 @@ export default function StreetMap({ ride = null, from, to, pad = {}, detail, con
     zoom = lerp(zoom, followZoom + own.z, near);
     mid = { x: lerp(mid.x, c.x, near), y: lerp(mid.y, c.y, near) };
   }
+  // the visitor's own drag sits on top of whatever the camera is doing, so it holds while the car drives
+  mid = { x: mid.x + own.dx, y: mid.y + own.dy };
   const world = TILE * 2 ** zoom;
   const cx = mid.x - off.x / world;
   const cy = mid.y - off.y / world;
@@ -322,10 +333,91 @@ export default function StreetMap({ ride = null, from, to, pad = {}, detail, con
   const beyond = sized && !own.far ? places.filter((s) => !inBox(posOf(s), 0) && s.type !== 'you') : [];
   // zoomed in on one stretch, most places are off the map: chips are for the one or two that lie beyond a full view
   const offMap = beyond.length <= 2 ? beyond : [];
-  const zoomBy = (d: number) => setMine({ key: viewKey, z: Math.max(-2, Math.min(4, own.z + d)), far: own.far });
+  const mineNow = (m: typeof mine) => (m.key === viewKey ? m : { key: viewKey, z: 0, far: false, dx: 0, dy: 0 });
+  const zoomBy = (d: number) =>
+    setMine((m) => {
+      const o = mineNow(m);
+      return { ...o, z: Math.max(-2, Math.min(5, o.z + d)) };
+    });
+
+  /* ------------------------------------------------------------ moving the map by hand: drag, wheel, two fingers */
+  const touches = useRef(new Map<number, { x: number; y: number }>());
+  const dragged = useRef(false);
+  /** The phone is drawn scaled down, so a pixel on screen is more than a pixel of map. */
+  const scaleOf = (el: HTMLElement) => el.getBoundingClientRect().width / (el.offsetWidth || 1) || 1;
+  const down = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!movable || e.button > 0) return;
+    touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (touches.current.size === 1) dragged.current = false;
+  };
+  const move = (e: React.PointerEvent<HTMLDivElement>) => {
+    const was = touches.current.get(e.pointerId);
+    if (!movable || !was) return;
+    const k = scaleOf(e.currentTarget);
+    if (touches.current.size >= 2) {
+      // two fingers: the change in the gap between them is the zoom
+      const [a, b] = [...touches.current.values()];
+      const before = Math.hypot(a.x - b.x, a.y - b.y);
+      touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const [c, d] = [...touches.current.values()];
+      const after = Math.hypot(c.x - d.x, c.y - d.y);
+      dragged.current = true;
+      if (before > 0 && after > 0) zoomBy(Math.log2(after / before));
+      return;
+    }
+    const ddx = (e.clientX - was.x) / k;
+    const ddy = (e.clientY - was.y) / k;
+    // a small wobble is still a tap on a pin, not a drag
+    if (!dragged.current && Math.hypot(ddx, ddy) < 5) return;
+    if (!dragged.current) {
+      // keeps the drag alive when the finger leaves the map; not every pointer can be captured, and the drag works without it
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {}
+    }
+    dragged.current = true;
+    touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    setMine((m) => {
+      const o = mineNow(m);
+      return { ...o, dx: o.dx - ddx / world, dy: o.dy - ddy / world };
+    });
+  };
+  const up = (e: React.PointerEvent<HTMLDivElement>) => {
+    touches.current.delete(e.pointerId);
+  };
+  // the wheel must be able to stop the page scrolling, which React's own wheel handler cannot
+  const wheelZoom = useRef(zoomBy);
+  useEffect(() => {
+    wheelZoom.current = zoomBy;
+  });
+  useEffect(() => {
+    const el = box.current;
+    if (!el || !movable) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      wheelZoom.current(-e.deltaY * (e.ctrlKey ? 0.02 : 0.004));
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, [movable]);
 
   return (
-    <div className={`rm ${ready ? 'ready' : ''} ${detail ? 'detail' : ''}`} ref={box} style={{ '--rm-b': `${pad.bottom ?? 0}px` } as CSSProperties}>
+    <div
+      className={`rm ${ready ? 'ready' : ''} ${detail ? 'detail' : ''} ${movable ? 'movable' : ''}`}
+      ref={box}
+      style={{ '--rm-b': `${pad.bottom ?? 0}px` } as CSSProperties}
+      onPointerDown={down}
+      onPointerMove={move}
+      onPointerUp={up}
+      onPointerCancel={up}
+      onClickCapture={(e) => {
+        // the end of a drag is not a tap on whatever lay under the finger
+        if (!dragged.current) return;
+        dragged.current = false;
+        e.stopPropagation();
+        e.preventDefault();
+      }}
+    >
       <div className="rm-gl" ref={glBox} />
       {sized && (
         <>
@@ -342,8 +434,8 @@ export default function StreetMap({ ride = null, from, to, pad = {}, detail, con
           >
             {total > 0 && !own.far && (
               <>
-                <path className="rm-route-case" d={line(1)} />
-                <path className="rm-route" d={line(1)} />
+                <path className="rm-route-case" d={line(1)} pathLength={1} />
+                <path className="rm-route" d={line(1)} pathLength={1} />
                 {drive && p > 0 && <path className="rm-driven" d={line(p)} />}
               </>
             )}
@@ -369,6 +461,13 @@ export default function StreetMap({ ride = null, from, to, pad = {}, detail, con
               return (
                 <>
                   {searching && [0, 1, 2].map((i) => <circle key={i} className="rm-radar" cx={sx(q)} cy={sy(q)} r={64} style={{ animationDelay: `${i * 0.5}s` }} />)}
+                  {/* while a driver is being found, a few cars circle near the pickup point */}
+                  {searching &&
+                    NEARBY.map((c, i) => (
+                      <g key={`n${i}`} className="rm-near" transform={`translate(${sx(q) + c.x} ${sy(q) + c.y})`} style={{ animationDelay: `${i * -0.9}s`, ['--nx' as string]: `${c.dx}px`, ['--ny' as string]: `${c.dy}px` }}>
+                        <rect x={-9} y={-5} width={18} height={10} rx={3.5} transform={`rotate(${c.r})`} />
+                      </g>
+                    ))}
                   <circle className="lm-you-halo" cx={sx(q)} cy={sy(q)} r={20} />
                   <circle className="lm-you" cx={sx(q)} cy={sy(q)} r={8} />
                 </>
@@ -497,7 +596,7 @@ export default function StreetMap({ ride = null, from, to, pad = {}, detail, con
                 </span>
               )}
               {!path.ride && onPick && (
-                <button type="button" className={`rm-chip ${own.far ? 'on' : ''}`} onClick={() => setMine({ key: viewKey, z: 0, far: !own.far })} aria-pressed={own.far}>
+                <button type="button" className={`rm-chip ${own.far ? 'on' : ''}`} onClick={() => setMine({ key: viewKey, z: 0, far: !own.far, dx: 0, dy: 0 })} aria-pressed={own.far}>
                   <Icon name={own.far ? 'back' : 'arrow'} size={13} w={2.6} />
                   {own.far ? 'Back to Delhi' : `${stop(FAR.stop).name} · ${FAR.city}`}
                 </button>
@@ -526,7 +625,7 @@ export default function StreetMap({ ride = null, from, to, pad = {}, detail, con
           <button type="button" onClick={() => zoomBy(-0.75)} aria-label="Zoom out">
             <Icon name="minus" size={18} w={2.4} />
           </button>
-          <button type="button" onClick={() => setMine({ key: viewKey, z: 0, far: false })} aria-label="Fit the route" disabled={!own.z && !own.far}>
+          <button type="button" onClick={() => setMine({ key: viewKey, z: 0, far: false, dx: 0, dy: 0 })} aria-label="Fit the route" disabled={!own.z && !own.far && !own.dx && !own.dy}>
             <Icon name="fit" size={18} w={2.2} />
           </button>
         </div>

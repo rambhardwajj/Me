@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { PROJECTS } from "@/lib/data";
 import {
   ACCENT,
@@ -9,16 +9,14 @@ import {
   LOGO,
   STOPS,
   minLabel,
-  stop,
   trip as getTrip,
   tripMinutes,
   type TripId,
 } from "@/lib/uber";
 import { caseHref, hasCase } from "@/lib/uber-cases";
-import { GEO_HOME, PLACE_GEO, rideTo } from "@/lib/uber-geo";
-import { PORTRAIT, stopStory, tripPhotos } from "@/lib/uber-photos";
+import { stopStory, tripPhotos } from "@/lib/uber-photos";
 import { Shot } from "./StagePanel";
-import { Icon, Solid } from "./icons";
+import { Icon } from "./icons";
 import Mark from "./Mark";
 
 /** Which entry of the site's project list each trip is, for its live link and skill tags. Synappses is left out: only its role and dates are confirmed. */
@@ -30,20 +28,19 @@ const SITE_PROJECT: Partial<Record<TripId, string>> = {
 
 type Props = {
   id: TripId | null;
-  /** The car has just driven here: the modal opens as the end of a ride, with the trip, the driver and a receipt. */
+  /** The car has just driven here: the modal opens as the arrival, with the highlights only. */
   arrived?: boolean;
   onClose: () => void;
   onRide: (id: TripId) => void;
   onReserve: () => void;
+  /** The tutorial is still running: one line that says what to do next. */
+  coach?: string;
 };
-
-/** What a rider says after the stars. No rating is stored or shown to anyone: it is a moment of the ride, not data. */
-const AFTER_STARS = "Thanks for riding. Tips are not accepted. A call back is.";
 
 /**
  * Everything about one project, in a modal: photos, what it was, the problem, what Ram did, what came of it.
- * When the car has just driven there it is the end of a ride, the way a ride app ends one: you have arrived, the trip
- * you took, your driver, and a receipt.
+ * When the car has just driven there it opens as the arrival, and shows only the highlights of that place:
+ * what Ram was there, the photos, the headline number and what he did. No trip strip, driver row, receipt or stars.
  */
 export default function ProjectDialog({
   id,
@@ -51,11 +48,8 @@ export default function ProjectDialog({
   onClose,
   onRide,
   onReserve,
+  coach,
 }: Props) {
-  const [stars, setStars] = useState<{ id: TripId | null; n: number }>({
-    id: null,
-    n: 0,
-  });
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const el = ref.current;
@@ -69,14 +63,20 @@ export default function ProjectDialog({
   const photos = id ? tripPhotos(id) : [];
   const min = t ? tripMinutes(t) : null;
   const job = id ? EXPERIENCE.find((j) => j.trip === id) : undefined;
-  const placeId = t ? rideTo(t) : null;
-  const place = placeId ? PLACE_GEO[placeId] : null;
-  const institute = placeId ? stop(placeId) : null;
-  const passed = id
-    ? STOPS.filter((x) => x.type === "dot" && x.trip === id).length
-    : 0;
-  const rated = stars.id === id ? stars.n : 0;
   const role = job?.roles[0];
+  /** After a ride the modal says only what Ram did here: his own list for the stop, or its proof lines when there is no list. */
+  const fromProof = !!t && !t.did && !!t.proof;
+  const marks = t
+    ? (t.did ??
+      (t.proof
+        ? [
+            t.proof.badge
+              ? `${t.proof.title} · ${t.proof.badge}`
+              : t.proof.title,
+            t.proof.note,
+          ].filter((x): x is string => !!x)
+        : []))
+    : [];
   const events = id
     ? STOPS.filter((x) => x.type !== "you" && x.trip === id)
         .map((x) => ({ x, story: stopStory(x.id) }))
@@ -95,84 +95,30 @@ export default function ProjectDialog({
       {t && (
         <div className="ub-dialog-in">
           {arrived && (
-            <header className="ub-arr">
-              <div className="ub-arr-top">
-                <span className="ub-arr-tick" aria-hidden="true">
-                  <Icon name="check" size={22} w={3.2} />
-                </span>
-                <div>
-                  <p className="ub-arr-k">Trip complete</p>
-                  <h2 id="ub-dialog-h">You have arrived at {t.name}.</h2>
-                  <p className="ub-arr-sub">
-                    Hope the ride was smooth. Here is what Ram did at this stop.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  className="ub-dialog-x"
-                  onClick={onClose}
-                  aria-label="Close"
-                >
-                  <Icon name="x" size={20} />
-                </button>
+            <header className="ub-arv-head">
+              <span className={`ub-arv-logo ${LOGO[t.id] ? "logo" : ""}`}>
+                <Mark id={t.id} size={LOGO[t.id] ? 64 : 40} />
+              </span>
+              <div>
+                <p className="ub-arv-k">
+                  <i aria-hidden="true" />
+                  You have arrived at
+                </p>
+                <h2 id="ub-dialog-h">{t.name}</h2>
+                <p className="ub-arv-role">
+                  <b>{role ? role.title : t.sub}</b>
+                  {role && <span>{role.when}</span>}
+                </p>
               </div>
-              <div
-                className="ub-arr-trip"
-                role="img"
-                aria-label={`The trip: from Ram today, in ${GEO_HOME.city}, to ${t.name}${place ? `, in ${place.city}` : ""}.`}
+              <button
+                type="button"
+                className="ub-dialog-x"
+                onClick={onClose}
+                aria-label="Close"
               >
-                <span className="ub-arr-end">
-                  <i className="dot" aria-hidden="true" />
-                  <span>
-                    <small>Pickup</small>
-                    <b>Ram, today</b>
-                    <em>{GEO_HOME.city}</em>
-                  </span>
-                </span>
-                <span className="ub-arr-line" aria-hidden="true">
-                  <i>
-                    <Solid name="car" size={18} />
-                  </i>
-                  <small>
-                    {passed
-                      ? `${passed} ${passed === 1 ? "stop" : "stops"} on the way`
-                      : "Straight there"}
-                  </small>
-                </span>
-                <span className="ub-arr-end">
-                  <i className="sq" aria-hidden="true" />
-                  <span>
-                    <small>Drop-off</small>
-                    <b>{t.name}</b>
-                    <em>
-                      {institute && institute.name !== t.name
-                        ? `at ${institute.name}${place ? `, ${place.city}` : ""}`
-                        : (place?.city ?? t.sub)}
-                    </em>
-                  </span>
-                </span>
-              </div>
+                <Icon name="x" size={20} />
+              </button>
             </header>
-          )}
-          {arrived && (
-            <div className="ub-drv">
-              <span className="ub-drv-face">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={PORTRAIT.src} alt="" width={56} height={56} loading="lazy" decoding="async" />
-              </span>
-              <p>
-                <small>Your driver</small>
-                <b>Ram Bhardwaj</b>
-                <span>{role ? role.title : t.sub}</span>
-              </p>
-              <span
-                className="ub-drv-plate"
-                aria-label={role ? `When: ${role.when}` : undefined}
-              >
-                <Mark id={t.id} size={22} />
-                {role ? role.when : (institute?.name ?? t.name)}
-              </span>
-            </div>
           )}
           {!arrived && (
             <header className="ub-dialog-head">
@@ -194,6 +140,44 @@ export default function ProjectDialog({
             </header>
           )}
 
+          {arrived && (
+            <div className={`ub-arv ${photos.length ? "" : "solo"}`}>
+              {photos.length > 0 && (
+                <div className={`ub-arv-gallery n${Math.min(photos.length, 3)}`}>
+                  {photos.slice(0, 3).map((ph) => (
+                    <figure key={ph.src}>
+                      <Shot photo={ph} eager />
+                      <figcaption>{ph.caption}</figcaption>
+                    </figure>
+                  ))}
+                </div>
+              )}
+              <div className="ub-arv-side">
+                {t.result && (
+                  <p className="ub-arv-stat">
+                    <b>{t.result.value}</b>
+                    <span>{t.result.sub}</span>
+                  </p>
+                )}
+                <p className="ub-arv-blurb">{t.blurb}</p>
+                {marks.length > 0 && (
+                  <ol className="ub-arv-list" aria-label="Highlights">
+                    {marks.map((x) => (
+                      <li key={x}>{x}</li>
+                    ))}
+                  </ol>
+                )}
+                {t.proof && !fromProof && (
+                  <p className="ub-arv-proof">
+                    {t.proof.badge && <span>{t.proof.badge}</span>}
+                    <b>{t.proof.title}</b>
+                    {t.proof.note && <small>{t.proof.note}</small>}
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
+          {!arrived && (
           <div className="ub-dialog-body">
             {photos.length > 0 && (
               <div
@@ -269,18 +253,11 @@ export default function ProjectDialog({
                     {t.proof.note && <small>{t.proof.note}</small>}
                   </p>
                 )}
-                {arrived && <h3 className="ub-rcpt-h">Your receipt</h3>}
                 <dl className="ub-receipt">
                   {[
                     ...(t.receipt ?? []),
                     ...(min !== null
                       ? [{ label: "Distance from today", value: minLabel(min) }]
-                      : []),
-                    ...(arrived
-                      ? [
-                          { label: "Fare", value: "Free" },
-                          { label: "Paid with", value: "Your time" },
-                        ]
                       : []),
                   ].map((r) => (
                     <div key={r.label}>
@@ -312,27 +289,10 @@ export default function ProjectDialog({
             </div>
           </div>
 
+          )}
+
           <footer className={`ub-dialog-foot ${arrived ? "arr" : ""}`}>
-            {arrived && (
-              <div className="ub-rate">
-                <b>{rated ? AFTER_STARS : "How was the ride?"}</b>
-                <span role="radiogroup" aria-label="Rate this ride">
-                  {[1, 2, 3, 4, 5].map((n) => (
-                    <button
-                      key={n}
-                      type="button"
-                      role="radio"
-                      aria-checked={rated === n}
-                      aria-label={`${n} ${n === 1 ? "star" : "stars"}`}
-                      className={n <= rated ? "on" : ""}
-                      onClick={() => setStars({ id, n })}
-                    >
-                      <Icon name="star" size={22} w={2} />
-                    </button>
-                  ))}
-                </span>
-              </div>
-            )}
+            {arrived && coach && <p className="ub-dialog-coach">{coach}</p>}
             {arrived ? (
               <button type="button" className="ub-btn line" onClick={onClose}>
                 Done
