@@ -63,6 +63,7 @@ const INSTITUTE: Partial<Record<TripId, PlaceId>> = {
   'super-30': 'super-30',
   newral: 'newral',
   synappses: 'newral',
+  sortifystays: 'masters-union',
   trucost: 'trucost',
   'masters-union': 'masters-union',
   leetcase: 'masters-union',

@@ -3,8 +3,9 @@
 import { useSyncExternalStore } from 'react';
 
 /*
- * Whether the tutorial is over. It runs on every visit, hard refreshes included, so this lives only as long as the page:
- * nothing is kept in the browser. It ends when the visitor skips it or finishes it, never by itself.
+ * Whether the tutorial is over. It runs on every visit, reloads included (Ram, 5 Dec 2026: "har reload pe tutorial aana
+ * chahiye"), so this lives only as long as the page: nothing is kept in the browser. It ends when the visitor skips it
+ * or finishes it, never by itself.
  */
 const GUIDE_EVENT = 'uber-guide-change';
 let guideSeenHere = false;

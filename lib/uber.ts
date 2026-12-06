@@ -9,12 +9,13 @@
  * and the idea for Uber.
  *
  * STILL OWED BY RAM (search for "OWED" below to find the spot each one fills):
- *  1. Inbox quotes: a real quote, name and date from his manager at Newral, the TruCost founder and his manager at Ciena.
+ *  1. Inbox quotes: done on 4 Dec 2026 with three LinkedIn recommendations. A quote from the TruCost founder is still welcome.
  *  2. "Lost and found": what did not work, and what he learned.
  *  3. The promo code and the hidden story it unlocks (the Chicago dance battle). Not built until both exist.
  *  4. unBothrrd: the months it ran, so it can become its own stop on the map (it hangs on Masters' Union for now).
- *  5. Synappses: settled by the resume (24 Nov 2026). A product of Newral; Ram was its Product Manager, Oct 2025 to May 2026.
- *     5K to 70K users and $3K to $10K MRR in 4 months are Synappses' numbers. Never call him its Co-Founder.
+ *  5. Synappses: settled by the resume in this folder (4 Dec 2026), which Ram named the source of truth. A project inside
+ *     Newral; the resume lists him as its Co-Founder, leading a 20-member team. Newral's figure is $0 to $6K MRR.
+ *     The earlier "5K to 70K users" and "$3K to $10K in 4 months" are not on this resume and are no longer shown.
  *  6. Netflix Fraternity: the month, so it can become its own stop (shown inside the Masters' Union trip for now).
  *  7. Exact months for stops placed by year only: 10+ dance wins, the world dance battle, President of the dance society,
  *     rank 1 coder, the EDST award and the CienaGPT hackathon. Their "min" figures come from the approved map.
@@ -31,8 +32,8 @@ export const THEME_KEY = 'uber-theme';
 /* ------------------------------------------------------------------ time */
 
 /** "Today" on the map. One minute on the map is one month before this. */
-export const NOW = '2026-11';
-export const NOW_LABEL = 'November 2026';
+export const NOW = '2026-12';
+export const NOW_LABEL = 'December 2026';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -74,7 +75,7 @@ export const ROAD: Pt[] = [
 export type StopId =
   | 'st-dominics' | 'ramjas' | 'amity' | 'ciena' | 'newral' | 'trucost' | 'masters-union' | 'you'
   | 'dance-wins' | 'world-battle' | 'choreography' | 'rank-1' | 'full-time' | 'edst' | 'cienagpt'
-  | 'super-30' | 'tech-lead' | 'wingathon' | 'product-manager' | 'leetcase' | 'ingenious';
+  | 'super-30' | 'tech-lead' | 'wingathon' | 'product-manager' | 'leetcase' | 'ingenious' | 'sortifystays';
 
 export type Stop = {
   id: StopId;
@@ -100,7 +101,7 @@ export type Stop = {
 export const STOPS: Stop[] = [
   { id: 'st-dominics', type: 'place', name: 'St. Dominic’s School', note: 'Mathura. Class 12, 91%', when: '2019-04', monthAssumed: true, at: { x: 150, y: 220 }, tag: { x: 240, y: 150 }, trip: 'st-dominics' },
   { id: 'ramjas', type: 'place', name: 'Ramjas College', note: 'Delhi. BSc Physical Sciences', when: '2019-08', at: { x: 343, y: 220 }, tag: { x: 447, y: 300 }, trip: 'ramjas' },
-  { id: 'dance-wins', type: 'dot', name: '10+ dance wins', when: '2020-06', monthAssumed: true, at: { x: 700, y: 344 }, trip: 'dance', win: true },
+  { id: 'dance-wins', type: 'dot', name: '10 college dance wins', when: '2020-06', monthAssumed: true, at: { x: 700, y: 344 }, trip: 'dance', win: true },
   { id: 'world-battle', type: 'dot', name: 'World dance battle, Top 16', when: '2021-06', monthAssumed: true, at: { x: 330, y: 551 }, trip: 'dance', win: true },
   { id: 'choreography', type: 'dot', name: 'President, Ramjas Dance Society', when: '2021-09', monthAssumed: true, at: { x: 330, y: 696 }, trip: 'dance' },
   { id: 'amity', type: 'place', name: 'Amity University', note: 'Noida. MCA', when: '2022-08', at: { x: 855, y: 700 }, tag: { x: 737, y: 776 }, trip: 'amity' },
@@ -112,9 +113,10 @@ export const STOPS: Stop[] = [
   { id: 'cienagpt', type: 'dot', name: 'Top 10, CienaGPT AI hackathon', when: '2024-12', monthAssumed: true, at: { x: 1543, y: 620 }, trip: 'ciena', win: true },
   { id: 'super-30', type: 'place', name: 'Super 30 Hacker House', note: '100xSchool. 1 of 30 builders', when: '2025-07', at: { x: 1604, y: 960 }, tag: { x: 1478, y: 866 }, trip: 'super-30' },
   { id: 'newral', type: 'place', name: 'Newral', note: 'Noida. Engineer, then product', when: '2025-10', at: { x: 1556, y: 960 }, tag: { x: 1658, y: 1040 }, trip: 'newral' },
-  { id: 'tech-lead', type: 'dot', name: 'Tech Lead and Best Employee', when: '2025-12', at: { x: 1459, y: 960 }, trip: 'newral', win: true },
+  { id: 'tech-lead', type: 'dot', name: 'Tech Lead and Employee of the Year', when: '2025-12', at: { x: 1459, y: 960 }, trip: 'newral', win: true },
+  { id: 'sortifystays', type: 'dot', name: 'SortifyStays, Product Lead', note: 'Gurugram. PG and hostel discovery', when: '2025-12', at: { x: 1363, y: 960 }, trip: 'sortifystays' },
   { id: 'wingathon', type: 'dot', name: 'YC VibeCon Wingathon winner', when: '2026-04', at: { x: 1267, y: 960 }, trip: 'newral', win: true },
-  { id: 'product-manager', type: 'dot', name: 'Product Manager', when: '2026-05', at: { x: 1219, y: 960 }, trip: 'newral' },
+  { id: 'product-manager', type: 'dot', name: 'Product Lead', when: '2026-05', at: { x: 1219, y: 960 }, trip: 'newral' },
   { id: 'trucost', type: 'place', name: 'TruCost', note: 'Ride-hailing app, built and sold', when: '2026-06', at: { x: 1171, y: 960 }, tag: { x: 1312, y: 1076 }, trip: 'trucost' },
   { id: 'masters-union', type: 'place', name: 'Masters’ Union', note: 'Gurugram. PGP, now', when: '2026-07', at: { x: 1123, y: 960 }, tag: { x: 880, y: 1060 }, trip: 'masters-union' },
   { id: 'leetcase', type: 'dot', name: 'LeetCase launched', when: '2026-08', at: { x: 1100, y: 886 }, trip: 'leetcase' },
@@ -122,13 +124,70 @@ export const STOPS: Stop[] = [
 ];
 
 export const stop = (id: StopId): Stop => STOPS.find((s) => s.id === id)!;
+
+/**
+ * What each stop is called while riding past it: one short line that says what happened there.
+ * Ram asked for these on 5 Dec 2026 ("Joined Ciena", "Joined Super 30 Hacker House"). Each one restates its stop above.
+ */
+export const STOP_TITLE: Record<StopId, string> = {
+  'st-dominics': 'Finished school at St. Dominic’s',
+  ramjas: 'Joined Ramjas College',
+  'dance-wins': 'Won 10 college dance titles',
+  'world-battle': 'Reached a world dance Top 16',
+  choreography: 'Led the Ramjas Dance Society',
+  amity: 'Joined Amity for an MCA',
+  'rank-1': 'Ranked 1 of 400+ coders',
+  ingenious: 'Interned at Ingenious Research',
+  ciena: 'Joined Ciena',
+  'full-time': 'Went full-time at Ciena',
+  edst: 'Won Ciena’s EDST award',
+  cienagpt: 'Top 10 at the CienaGPT hackathon',
+  'super-30': 'Joined Super 30 Hacker House',
+  newral: 'Joined Newral',
+  'tech-lead': 'Became Tech Lead at Newral',
+  sortifystays: 'Led product at SortifyStays',
+  wingathon: 'Won the YC VibeCon Wingathon',
+  'product-manager': 'Became Product Lead',
+  trucost: 'Built and sold TruCost',
+  'masters-union': 'Joined Masters’ Union',
+  leetcase: 'Launched LeetCase',
+  you: 'Today',
+};
+/**
+ * What Ram did at each stop, in one line. It hangs under that stop's picture on the gallery walls, below the title above.
+ * Every number is the resume's; stops the resume does not cover say only what their map label already says.
+ */
+export const STOP_LINE: Record<StopId, string> = {
+  'st-dominics': 'Scored 91% in Class 12, in Mathura.',
+  ramjas: 'Started a BSc at Delhi University.',
+  'dance-wins': 'Competed across colleges and won 10 times.',
+  'world-battle': 'Represented India at Chicago Footworkology.',
+  choreography: 'Choreographed, and ran 10+ outstation fests.',
+  amity: 'Moved to software. Finished with an 8.04 CGPA.',
+  'rank-1': 'Top coder of the batch, with a Day-0 placement.',
+  ingenious: 'Worked as a research intern in Noida.',
+  ciena: 'As an intern, saved 180 people 3+ hours a day.',
+  'full-time': 'Cut SLA breaches 35% and $30K+ in software costs.',
+  edst: 'First new grad to win it. 4 of 14,000 employees.',
+  cienagpt: 'Won among 800 employees at an AI agent hackathon.',
+  'super-30': 'Picked as 1 of 30 builders in India.',
+  newral: 'Built an AI learning platform and a voice agent platform.',
+  'tech-lead': 'Raised sprint efficiency 20%. Employee of the Year.',
+  sortifystays: 'Led product for PG and hostel discovery.',
+  wingathon: 'Built and pitched the best product in 24 hours.',
+  'product-manager': `Grew the business from ${FIG.mrr} MRR with the Founder.`,
+  trucost: `Sold a ride-hailing app for ${FIG.sold}. ${FIG.drivers} drivers at launch.`,
+  'masters-union': `Built unBothrrd to ${FIG.sales} revenue on a ₹50K budget.`,
+  leetcase: `Onboarded ${FIG.leetUsers} users at 70% activation.`,
+  you: 'Studying at Masters’ Union and building LeetCase.',
+};
 /** The eight places with square pins, plus "You are here". */
 export const PLACES = STOPS.filter((s) => s.type !== 'dot');
 
 /* ------------------------------------------------------------------ trips */
 
 export type TripId =
-  | 'trucost' | 'newral' | 'ciena' | 'leetcase' | 'unbothrrd' | 'synappses' | 'super-30' | 'dance'
+  | 'trucost' | 'newral' | 'ciena' | 'leetcase' | 'unbothrrd' | 'synappses' | 'sortifystays' | 'super-30' | 'dance'
   | 'st-dominics' | 'ramjas' | 'amity' | 'masters-union' | 'ingenious'
   | 'idle-minutes' | 'story';
 
@@ -159,6 +218,8 @@ export type Trip = {
   problem?: string;
   /** What Ram did. Also the three ticks in "Now showing". */
   did?: string[];
+  /** What Ram learned here, in his own words. Never drafted for him: the arrival sheet leaves the section out until he writes it. */
+  learned?: string[];
   /** Ruled receipt rows. "Distance from today" is added automatically when the minutes are known. */
   receipt?: { label: string; value: string }[];
   /** Activity tab: the grey line above the name, and the date tile. */
@@ -195,24 +256,25 @@ export const TRIPS: Trip[] = [
   {
     id: 'newral',
     name: 'Newral',
-    sub: `Synappses: ${FIG.mrr} MRR in 4 months`,
+    sub: `${FIG.mrr} MRR, as Product Lead`,
     icon: 'chart',
     from: 'you',
     to: 'newral',
-    pickup: 'Product Manager, 2025',
-    blurb: 'The product studio behind Synappses, an AI-powered SaaS LMS. Ram joined as a software engineer and became its Product Manager.',
+    pickup: 'Product Lead, 2025',
+    blurb: 'A product studio in Noida. Ram joined as a Software Engineer, became Tech Lead, then Product Lead, and led Synappses, its AI SaaS LMS for coaching centres.',
     leg: [
-      { title: 'Joined as a software engineer', when: 'October 2025' },
-      { title: 'Product Manager, Synappses', when: 'May 2026' },
+      { title: 'Joined as a Software Engineer', when: 'October 2025' },
+      { title: 'Product Lead', when: 'To May 2026' },
     ],
-    result: { sub: `MRR, up from ${FIG.mrrFrom} in 4 months`, value: `${FIG.mrrTo}` },
-    proof: { title: `Scaled Synappses from ${FIG.users} users`, badge: 'Doubled DAU', note: 'Retention up 18%, cloud costs down 30%' },
-    did: ['Owned positioning, pricing and segments for Synappses', 'Doubled DAU with A/B-tested feature launches, and raised retention 18%', 'Cut cloud costs 30% by moving AWS and GCP to ACE Cloud with zero downtime'],
+    result: { sub: `MRR, up from ${FIG.mrrFrom}`, value: `${FIG.mrrTo}` },
+    proof: { title: 'Cut cloud costs by 50% with zero downtime', badge: 'Employee of the Year, 2025', note: `Led a ${FIG.team}-member team on Synappses` },
+    did: [`Scaled the business from ${FIG.mrr} MRR: GTM, pricing, customer acquisition and monetisation`, 'Doubled user engagement with in-product campaigns, and grew platform traffic 25%', 'Cut cloud costs 50% with zero downtime by moving AWS and GCP to ACE Cloud'],
     receipt: [
-      { label: 'MRR, in 4 months', value: `${FIG.mrr}` },
-      { label: 'Users', value: `${FIG.users}` },
+      { label: 'MRR', value: `${FIG.mrr}` },
+      { label: 'Cloud costs', value: 'Down 50%' },
+      { label: 'Manual work saved', value: '90+ hrs a month' },
     ],
-    activity: { role: 'Product Manager', when: '2026-05', line: `${FIG.users} users, ${FIG.mrr} MRR` },
+    activity: { role: 'Product Lead', when: '2026-05', line: `${FIG.mrr} MRR, cloud costs down 50%` },
     chapter: true,
   },
   {
@@ -222,11 +284,11 @@ export const TRIPS: Trip[] = [
     icon: 'building',
     from: 'you',
     to: 'ciena',
-    pickup: 'Solutions Engineer, 2024',
+    pickup: 'IT Applications Analyst, 2024',
     blurb: 'A NYSE-listed networking company. Ram ran enterprise automation and tool adoption, and won its annual award as a new grad.',
     leg: [
       { title: 'Joined as an IT/Ops intern', when: 'January 2024' },
-      { title: 'IT Applications Solutions Engineer', when: 'July 2024 to October 2025' },
+      { title: 'IT Applications Analyst, Communications and Collaborations', when: 'July 2024 to October 2025' },
     ],
     result: { sub: 'Annual award winners, of 14,000', value: '4' },
     proof: { title: 'Cut $30K+ in yearly software spend', badge: '35% fewer SLA breaches', note: 'First new grad to win the EDST Customer’s First Award' },
@@ -235,7 +297,7 @@ export const TRIPS: Trip[] = [
       { label: 'Annual award', value: '4 of 14,000' },
       { label: 'CienaGPT AI hackathon', value: 'Top 10 of 800' },
     ],
-    activity: { role: 'Solutions Engineer', when: '2024-01', line: '4 of 14,000 won the annual award' },
+    activity: { role: 'IT Applications Analyst', when: '2024-01', line: '4 of 14,000 won the annual award' },
     chapter: true,
   },
   {
@@ -266,58 +328,78 @@ export const TRIPS: Trip[] = [
     pickup: 'Founder, 2026',
     blurb: 'An AI-graded practice platform for consulting cases and guesstimates, taken from a PRD to a live product.',
     leg: [
-      { title: 'Started, from a PRD to an MVP', when: 'August 2026' },
-      { title: `${FIG.leetUsers} users across Masters’ Union communities`, when: 'September 2026' },
+      { title: 'Started, from a PRD to an MVP', when: '2026' },
+      { title: `${FIG.leetUsers} users onboarded, at 70% activation`, when: 'To date' },
     ],
-    result: { sub: 'Users, across Masters’ Union communities', value: `${FIG.leetUsers}` },
-    proof: { title: 'Owned the product from PRD to MVP', badge: 'AI Interviews, Flow Chart', note: 'Grown with feedback loops and A/B tests' },
+    result: { sub: 'Users onboarded, at 70% activation', value: `${FIG.leetUsers}` },
+    proof: { title: 'Owned the product from PRD to MVP launch and roadmap', badge: '70% activation', note: 'Hints and a guided solve flow, shipped via A/B tests' },
     problem: 'Case and guesstimate prep is scattered across PDFs and group chats, with no structured way to practise, get hints or track progress.',
-    did: ['Ran research with MBA aspirants to define the vision and roadmap', 'Shipped AI Interviews and Flow Chart, tracking activation, retention and DAU', 'Led go-to-market and growth with user feedback loops and A/B tests'],
+    did: ['Owned the full product lifecycle, from PRD to MVP launch and roadmap', 'Shipped hints and a guided solve flow via A/B testing and consumer surveys', 'Lifted activation, retention and DAU'],
     receipt: [
       { label: 'Users', value: `${FIG.leetUsers}` },
-      { label: 'Built', value: 'Aug to Sep 2026' },
+      { label: 'Activation', value: '70%' },
     ],
-    activity: { role: 'Founder', when: '2026-08', line: `${FIG.leetUsers} users across Masters’ Union` },
+    activity: { role: 'Founder', when: '2026-08', line: `${FIG.leetUsers} users, 70% activation` },
     chapter: true,
   },
   {
     id: 'unbothrrd',
     name: 'unBothrrd',
-    sub: `D2C lifestyle brand, ${FIG.sales} in sales`,
+    sub: `D2C brand, ${FIG.sales} in revenue`,
     icon: 'bag',
     from: 'you',
     to: 'masters-union', // it has no stop of its own: it is a Masters' Union venture
     noMinutes: true,
-    pickup: 'Co-Founder, 2026',
-    blurb: 'A D2C lifestyle brand with daily drops in apparel and decor, run from October to November 2026.',
-    result: { sub: 'Sales in 2 months', value: `${FIG.sales}` },
-    proof: { title: 'Stalls at 6 community events', note: 'With a 9-member team' },
-    did: ['Ran dropshipping campaigns, and managed sourcing, suppliers and pricing', 'Set up stalls at 6 community events with a 9-member team, to test products and pricing', 'Tracked campaign ROI and ad spend on Meta ads, with Excel models to monitor sales'],
+    pickup: 'Founder, 2026',
+    blurb: 'A D2C brand sold through offline pop-up stalls and an online storefront, at Masters’ Union.',
+    result: { sub: 'Revenue, on a ₹50K ads and stalls budget', value: `${FIG.sales}` },
+    proof: { title: 'Ran the brand’s P&L end to end', note: 'Fulfilment, inventory and support automated' },
+    did: [`Generated ${FIG.sales} revenue on a ₹50K ads and stalls budget`, 'Tested products and pricing face to face at stalls, then iterated storefront creatives on conversion data', 'Automated fulfilment, inventory and support workflows'],
     receipt: [
-      { label: 'Sales, in 2 months', value: `${FIG.sales}` },
-      { label: 'Community events', value: '6' },
+      { label: 'Revenue', value: `${FIG.sales}` },
+      { label: 'Ads and stalls budget', value: '₹50K' },
     ],
   },
   {
     id: 'synappses',
     name: 'Synappses',
-    sub: `Newral’s AI LMS: ${FIG.users} users`,
+    sub: 'AI SaaS LMS for coaching centres, at Newral',
     icon: 'cap',
     from: 'you',
-    to: 'newral', // it has no stop of its own on the map: it was built inside Newral
-    pickup: 'Product Manager, 2025',
-    // Title and dates as on Ram's resume (24 Nov 2026): Product Manager, Synappses, at Newral, Oct 2025 to May 2026. Never "Co-Founder".
-    blurb: 'An AI-powered SaaS LMS, built at Newral. Ram was its Product Manager.',
+    to: 'newral', // it has no stop of its own on the map: it was a project inside Newral
+    pickup: 'Co-Founder, 2025',
+    // As on Ram's resume (4 Dec 2026): Synappses, Co-Founder. He describes it as a project inside Newral, so it is shown inside the Newral case, not as a product of its own.
+    blurb: 'An AI SaaS LMS that helps B2B coaching centres take their teaching online. A project inside Newral.',
     leg: [
       { title: 'Joined Newral', when: 'October 2025' },
-      { title: 'Product Manager, Synappses', when: 'May 2026' },
+      { title: 'Co-Founder, Synappses', when: 'To May 2026' },
     ],
-    result: { sub: 'Users, up from 5K', value: `${FIG.usersTo}` },
-    proof: { title: `${FIG.mrr} MRR in 4 months`, badge: 'Doubled DAU', note: 'Led a 20-member cross-functional team' },
-    did: ['Owned positioning, pricing and segments', 'Raised retention 18% with gamification and daily engagement', 'Improved CSAT by 21% with an automated customer feedback system'],
+    result: { sub: 'People in the cross-functional team Ram led', value: `${FIG.team}` },
+    proof: { title: 'Designed the investor pitch deck', note: 'Product vision, market opportunity and growth strategy' },
+    did: [`Led a ${FIG.team}-member cross-functional team across product, operations and GTM`, 'Designed the investor pitch deck: product vision, market opportunity and growth strategy'],
+    receipt: [{ label: 'Team led', value: `${FIG.team} people` }],
+  },
+  {
+    // Not on the resume of 4 Dec 2026. The title, place and dates (Product Lead, Gurugram, Dec 2025 to Mar 2026) and
+    // every line are from ResumeProd.pdf; Ram asked for it on the Projects tab, with its own stop, on 5 Dec 2026.
+    id: 'sortifystays',
+    name: 'SortifyStays',
+    sub: 'A discovery website for PGs and hostels',
+    icon: 'building',
+    from: 'you',
+    to: 'sortifystays',
+    pickup: 'Product Lead, Dec 2025',
+    leg: [
+      { title: 'Joined as Product Lead, Gurugram', when: 'Dec 2025' },
+      { title: 'Last month as Product Lead', when: 'Mar 2026' },
+    ],
+    blurb: 'A discovery website for PGs and hostels.',
+    result: { sub: 'Unique listings, from 187 properties onboarded', value: '110' },
+    did: ['Shipped the complete PG and hostel discovery website: design, development and cross-functional coordination', 'Grew inventory to 110 unique listings by onboarding 187 PG and hostel properties', 'Created 2 revenue models, flatmate and co-sharing, by evaluating subscriptions and revenue streams'],
     receipt: [
-      { label: 'Users', value: `${FIG.users}` },
-      { label: 'MRR, in 4 months', value: `${FIG.mrr}` },
+      { label: 'Unique listings', value: '110' },
+      { label: 'Properties onboarded', value: '187' },
+      { label: 'Revenue models', value: '2' },
     ],
   },
   {
@@ -484,6 +566,25 @@ export function tripMinutes(t: Trip): number | null {
  * The whole road counts every stop, "Ram, today" included, so its story and its ride show the same total.
  */
 export const ownStops = (t: Trip): Stop[] => (t.id === 'idle-minutes' ? [] : t.id === 'story' ? STOPS : STOPS.filter((x) => x.type !== 'you' && x.trip === t.id));
+
+/**
+ * A destination's route, for the "Route to …" sheet on Home: where that chapter starts, the stops on the way in the
+ * order they happened, and the destination itself. Every stop is one of the Journey's own stops, so the count here
+ * and the count on the Journey tab come from the same list and cannot disagree.
+ * Two chapters also take stops that the Journey files under another trip but that happened there (approved by Ram, 2 Dec 2026):
+ * Ramjas takes the three dance stops, and Masters' Union takes the LeetCase launch.
+ */
+const ROUTE_ALSO: Partial<Record<TripId, StopId[]>> = {
+  ramjas: ['dance-wins', 'world-battle', 'choreography'],
+  'masters-union': ['leetcase'],
+};
+export function routeOf(t: Trip): { pickup: Stop | null; stops: Stop[] } {
+  const ids = new Set<StopId>(ROUTE_ALSO[t.id] ?? []);
+  const all = STOPS.filter((x) => x.type !== 'you' && (x.trip === t.id || ids.has(x.id))).sort((a, b) => a.when.localeCompare(b.when));
+  // the chapter starts at its place (joining it); with no place of its own, at its first stop
+  const pickup = all.find((x) => x.type === 'place') ?? all[0] ?? null;
+  return { pickup, stops: all.filter((x) => x !== pickup) };
+}
 
 /** Where the road turns: shown as "Rerouted" in the story ride. The stop named is the first one after the turn. */
 export const REROUTES: { before: StopId; text: string }[] = [
@@ -694,7 +795,9 @@ export const BILLBOARD = {
   proof: { value: FIG.drivers, label: 'drivers onboarded at TruCost' },
   /** The four things a visitor can reach in one tap, with no ride in between. */
   caseStudy: 'See the TruCost case study',
-  proposal: 'My Uber proposal',
+  proposal: 'How I think: my Uber proposal',
+  /** Who Ram is, in one line under the headline: a hiring manager reads this before anything else. Numbers come from HERO_FACTS. */
+  who: 'Product Manager.',
   resume: 'Resume',
   /** "Reserve Ram" is the page's name for getting in touch; on the first screen it says how. */
   contact: 'Reserve Ram by email',
@@ -706,17 +809,21 @@ export const BILLBOARD = {
 
 export const STAGE = {
   status: 'Ram accepted your request',
-  headline: 'Your product manager has arrived.',
+  headline: 'Here is the work I bring.',
   body: 'This phone is my portfolio. Tap anything in it. Every screen is a part of my story.',
   nowShowing: 'Now showing from the phone',
   /** How the page works, in three steps, shown beside the phone before anything is tapped. Words only: nothing here is pressed. */
   howTitle: 'How this works',
   how: [
     { title: 'Tap a logo in the phone', text: 'A company, a college or a project.' },
-    { title: 'The car drives there', text: 'On this side, on a real street map.' },
+    { title: 'The car drives there', text: 'On this side, past my stops on the walls.' },
     { title: 'Read what I did there', text: 'Then reserve me from the phone.' },
   ],
-  cue: 'Start with the phone',
+  cue: 'Tap a card, or its logo in the phone',
+  boardOpen: 'Open in the phone',
+  boardTitle: 'Case studies',
+  boardAll: 'All work',
+  saidTitle: 'From my LinkedIn recommendations',
   /** The two ends of the little road drawn above the steps. */
   road: ['This phone', 'My work'],
   driver: 'Your driver. Product Manager',
@@ -740,7 +847,7 @@ export type Persona = {
 };
 
 export const PERSONAS: Persona[] = [
-  { id: 'pm', label: 'Ram, Product Manager', proof: 'Newral, TruCost, LeetCase', icon: 'chart', card: { name: 'Ram PM', time: '2 min', line: `Scaled Synappses from ${FIG.users} users` }, lead: 'ciena', first: [] },
+  { id: 'pm', label: 'Ram, Product Manager', proof: 'Newral, TruCost, LeetCase', icon: 'chart', card: { name: 'Ram PM', time: '2 min', line: `Scaled Newral from ${FIG.mrr} MRR` }, lead: 'ciena', first: [] },
   { id: 'engineer', label: 'Ram, Engineer', proof: 'Ciena, Super 30, rank 1 coder', icon: 'code', card: { name: 'Ram Engineer', time: '2 min', line: `Built TruCost for iOS and Android; ${FIG.drivers} drivers onboarded` }, lead: 'ciena', first: ['ciena', 'super-30'] },
   { id: 'founder', label: 'Ram, Founder', proof: 'unBothrrd, LeetCase', icon: 'bag', card: { name: 'Ram Growth', time: '2 min', line: `Built a D2C brand to ${FIG.sales} in sales` }, lead: 'unbothrrd', first: ['unbothrrd', 'leetcase'] },
   { id: 'dancer', label: 'Ram, Dancer', proof: 'India at a world final', icon: 'music', card: { name: 'Ram Performer', time: '2 min', line: 'Represented India at a world dance battle' }, lead: 'dance', first: ['dance'] },
@@ -769,11 +876,13 @@ export const HOME = {
   elevate: 'Elevate your team',
   cards: ['idle-minutes', 'story'] as TripId[],
   availability: 'Open to PM roles',
-  tabs: { ram: 'Ram', shipped: 'Shipped', journey: 'Journey' },
+  tabs: { ram: 'Ram', shipped: 'Projects', journey: 'Journey' },
 };
 
 /** The Shipped tab: products Ram built or led, newest first. */
-export const SHIPPED: TripId[] = ['leetcase', 'trucost', 'unbothrrd', 'newral', 'synappses'];
+/** Synappses is not a row of its own: it was a project inside Newral, and is told there. */
+// Ram's list (5 Dec 2026): the projects he founded. TruCost and Newral are jobs, and live on the home screen.
+export const SHIPPED: TripId[] = ['leetcase', 'unbothrrd', 'synappses', 'sortifystays'];
 
 /* ------------------------------------------------------------------ the guide on the phone */
 
@@ -785,10 +894,10 @@ export const GUIDE = {
   title: 'How this app works',
   next: 'Next',
   done: 'Got it',
-  skip: 'Skip',
+  skip: 'Skip tutorial',
   again: { title: 'How this app works', line: 'Play the guide again' },
   steps: [
-    { at: 'tiles', title: 'Tap any logo to start', text: 'Try TruCost. The car drives there, then shows what I did.' },
+    { at: 'tiles', title: 'Tap any logo to start', text: 'Try Ciena. The car drives there, then shows what I did.' },
     { at: 'where', title: 'Or search for a place', text: 'Every company, college and win, in one list.' },
     { at: 'cards', title: 'See my idea for Uber', text: 'Open it and try the back-seat tablet yourself.' },
     { at: 'tabs', title: 'More in these tabs', text: 'Services, Experience and About Ram.' },
@@ -801,7 +910,7 @@ export const GUIDE = {
     start: { title: 'Tap Start the ride', text: 'The car then drives to {name}.' },
     driving: { title: 'The car is on its way', text: 'Drag the map to look around. A card opens when it arrives.' },
     arrived: { title: 'Now go back Home', text: 'Tap the home button, top right, to explore more.' },
-    card: 'Tutorial: read the highlights, then press Done to go back to the phone.',
+    card: 'Tutorial: read this, then press Done to go back to the phone.',
   },
 };
 
@@ -837,6 +946,8 @@ export const RIDE = {
   reserve: 'Reserve Ram',
   /** Shown wherever a ride is being requested or driven: the ride is a skin, never a gate. */
   skip: 'Skip the ride',
+  /** The sheet a Home logo opens before any ride: the chapter as a route. `{name}` is the destination, `{n}` a number. */
+  route: { title: 'Route to {name}', pickup: 'Pickup', drop: 'Drop', direct: 'Direct route', one: '1 stop on the way', many: '{n} stops on the way', open: 'Open {name}', details: 'Skip the ride, show the details', back: 'Back to Home' },
   /** Once the ride is confirmed, the car waits for this button. `{name}` is the destination. */
   start: 'Start the ride',
   ready: { line: 'Tap Start the ride and the car drives to {name}.', panel: 'Press Start the ride in the phone.' },
@@ -862,9 +973,9 @@ export const SERVICES = {
   book: 'Book Ram for',
   main: [
     { name: '0 to 1 launches', line: 'TruCost, LeetCase', icon: 'car', trip: 'trucost' },
-    { name: 'Go to market', line: `Synappses, ${FIG.mrr} MRR`, icon: 'chart', trip: 'newral' },
+    { name: 'Go to market', line: `Newral, ${FIG.mrr} MRR`, icon: 'chart', trip: 'newral' },
     { name: 'Pricing', line: 'Fares and offers at TruCost', icon: 'bag', trip: 'trucost' },
-    { name: 'Growth', line: `${FIG.users} users at Synappses`, icon: 'doc', trip: 'newral' },
+    { name: 'Growth', line: 'Engagement doubled, traffic up 25% at Newral', icon: 'doc', trip: 'newral' },
   ] as { name: string; line: string; icon: Pictogram; trip: TripId }[],
   also: 'Also on board',
   more: [
@@ -901,16 +1012,49 @@ export const ACTIVITY = {
 
 /* ------------------------------------------------------------------ Inbox */
 
-export type Message = { from: string; when: string; text: string };
+export type Message = {
+  from: string;
+  when: string;
+  text: string;
+  /** For a recommendation: who the writer is, and how they worked with Ram, as LinkedIn states it. */
+  who?: string;
+  /** The writer's LinkedIn photo, cropped from the screenshot Ram supplied. */
+  face?: string;
+};
 
 /**
- * OWED 1. Only real messages are listed, so no placeholder can reach the page. Never fill a quote with invented words.
- * TODO(Ram): add one row each, with the real name, date and words, once they arrive:
- *   - his manager at Newral
- *   - the TruCost founder
- *   - his manager at Ciena
+ * Ram's own note, then the recommendations on his LinkedIn profile, which he supplied as screenshots on 4 Dec 2026.
+ * Each one is word for word as written there, with its writer's name, headline, date and working relationship.
+ * Never fill a quote with invented words, and never tidy the wording of a real one.
+ * Yash's LinkedIn headline is a tagline, not a job title, so only his relationship to Ram is shown.
  */
-export const INBOX: Message[] = [{ from: 'Ram', when: 'Now', text: 'Hi Uber. I built and sold a ride-hailing app. I would like to build yours next.' }];
+export const INBOX: Message[] = [
+  { from: 'Ram', when: 'Now', text: 'Hi Uber. I built and sold a ride-hailing app. I would like to build yours next.' },
+  {
+    from: 'Nishant Puri',
+    face: '/images/people/nishant-puri.png',
+    who: 'Director of Security at Ciena. Senior to Ram, not his manager',
+    when: 'Jul 2026',
+    text: 'Ram is exceptionally talented individual who brings unparalleled energy and innovation to the table. He helped us build a unique solution integrating multiple internal tools working in silos, which helped in reducing our turn around times and made our processes more efficient.',
+  },
+  {
+    from: 'Sahiljeet Singh Kalsi',
+    face: '/images/people/sahiljeet-singh-kalsi.png',
+    who: 'Product Engineer at EyeSetu. Reported to Ram directly',
+    when: 'Jul 2026',
+    text: 'Ram Bhardwaj is one of the most exceptional people I’ve had the privilege of working with. He has a creative mind, a passion for exploring new ideas, and an eagerness to learn. He has been an incredible mentor who taught me so much about technology and work, and someone I could always rely on.',
+  },
+  {
+    from: 'Yash Rajan Shukla',
+    face: '/images/people/yash-rajan-shukla.png',
+    who: 'Managed Ram directly',
+    when: 'Jul 2026',
+    text: '“isse badhiya hire nahi ho sakta”. He loves what he do, dedicates his whole heart wherever he goes whatever does whether it’s coding, marketing or management. absolutely amazing guy',
+  },
+];
+/** The recommendations alone: everything in the Inbox that Ram did not write. */
+export const RECOMMENDATIONS = INBOX.filter((m) => m.who);
+export const INBOX_SOURCE = 'Recommendations from LinkedIn, word for word';
 
 /* ------------------------------------------------------------------ Account */
 
@@ -970,6 +1114,7 @@ export const ACCENT: Record<TripId, string> = {
   leetcase: '#0E8345',
   unbothrrd: '#FF7A45',
   synappses: '#276EF1',
+  sortifystays: '#F59E0B',
   'super-30': '#7DE2A0',
   dance: '#B46BFF',
   'st-dominics': '#FFC043',
@@ -1005,16 +1150,16 @@ export const AREA_NAMES: { name: string; x: number; y: number }[] = [
 export type ScreenKey = 'home' | 'shipped' | 'journey' | 'search' | 'choose' | 'finding' | 'details' | 'services' | 'activity' | 'account' | 'inbox' | 'switch' | 'reserve' | 'lost' | 'idea';
 export const EXPLAIN: Record<ScreenKey, { title: string; uber: string; here: string }> = {
   home: { title: 'Home', uber: '“Where to?” and your recent places', here: 'Where do you want to take Ram? The tiles are the places he has already been.' },
-  shipped: { title: 'Shipped', uber: 'The second tab of the home screen', here: 'Products Ram built or led. Tap one: the car drives there, then shows what he did.' },
+  shipped: { title: 'Projects', uber: 'The second tab of the home screen', here: 'Projects Ram founded or co-founded. Tap one: the car drives there, then shows what he did.' },
   journey: { title: 'Journey', uber: 'The map, with pickup and drop-off', here: 'One road from Mathura to today. Pick two places and the stops between them appear.' },
   search: { title: 'Plan your ride', uber: 'Search, with saved and recent places', here: 'Every place on Ram’s map, nearest first. One minute away is one month ago.' },
-  choose: { title: 'Choose a trip', uber: 'Choose a ride', here: 'Same destination, two ways to get there: the headline numbers, or the full story.' },
+  choose: { title: 'Choose a trip', uber: 'Choose a ride', here: 'How to get there: the headline numbers in a quick ride and, for most rides, the full story too.' },
   finding: { title: 'Ride requested', uber: 'Finding your ride', here: 'Finding your experience. Ram is already on the way.' },
   details: { title: 'Trip details', uber: 'Fare breakdown and receipt', here: 'What the work was, and what it returned.' },
   services: { title: 'Services', uber: 'The services grid', here: 'What Ram can be booked for: 0 to 1 launches, go to market, pricing and growth.' },
   activity: { title: 'Experience', uber: 'Activity: past and upcoming trips', here: 'Every place Ram has worked, newest first, with the dates. The upcoming trip is what he would build at Uber.' },
-  account: { title: 'About Ram', uber: 'Account: your profile', here: 'The person behind the app: where he comes from, and the four things he is made of.' },
-  inbox: { title: 'Inbox', uber: 'Messages and compliments', here: 'A note from Ram. No invented quotes or ratings.' },
+  account: { title: 'About Ram', uber: 'Account: your profile', here: 'The person behind the app, in three sides: engineering, dance and management.' },
+  inbox: { title: 'LinkedIn reviews', uber: 'Messages and compliments', here: 'What people Ram worked with wrote about him on LinkedIn.' },
   switch: { title: 'Riding with', uber: 'Switching the rider profile', here: 'Same person, a different vehicle. Each one comes with its own proof.' },
   reserve: { title: 'Reserve Ram', uber: 'Reserve a ride for later', here: 'The one action that counts: send Ram a message.' },
   lost: { title: 'Lost and found', uber: 'Lost and found', here: 'What did not work, and what he learned.' },
@@ -1024,7 +1169,7 @@ export const EXPLAIN: Record<ScreenKey, { title: string; uber: string; here: str
 /** Three proofs on the panel before anything is tapped. Each opens its trip. */
 export const HERO_FACTS: { trip: TripId; value: string; label: string }[] = [
   { trip: 'trucost', value: `${FIG.sold}`, label: 'TruCost, built and sold' },
-  { trip: 'newral', value: `${FIG.mrrTo}`, label: `Synappses MRR, up from ${FIG.mrrFrom}` },
+  { trip: 'newral', value: `${FIG.mrrTo}`, label: `Newral MRR, up from ${FIG.mrrFrom}` },
   { trip: 'ciena', value: '4 of 14,000', label: 'Ciena, annual award' },
 ];
 
@@ -1059,9 +1204,9 @@ export const EXPERIENCE: Job[] = [
     trip: 'newral',
     roles: [
       // the resume gives one span for Newral, not a date for each role
-      { title: 'Software Engineer, then Product Manager for Synappses', when: 'Oct 2025 to May 2026' },
+      { title: 'Software Engineer, then Tech Lead, then Product Lead', when: 'Oct 2025 to May 2026' },
     ],
-    result: `${FIG.users} users, ${FIG.mrr} MRR`,
+    result: `${FIG.mrr} MRR, cloud costs down 50%`,
   },
   { company: '100xSchool, Super 30', what: 'Hacker House funded by YC', icon: 'code', logo: '/images/logos/100xschool.webp', trip: 'super-30', roles: [{ title: 'Students Affairs Head', when: '2026' }, { title: 'Hacker House builder', when: 'Jul 2025 to Feb 2026' }], result: '1 of 30 builders nationwide' },
   {
@@ -1071,7 +1216,7 @@ export const EXPERIENCE: Job[] = [
     logo: '/images/logos/ciena.webp',
     trip: 'ciena',
     roles: [
-      { title: 'IT Applications Solutions Engineer', when: 'Jul 2024 to Oct 2025' },
+      { title: 'IT Applications Analyst, Communications and Collaborations', when: 'Jul 2024 to Oct 2025' },
       { title: 'IT/Ops Intern', when: 'Jan 2024 to Jun 2024' },
     ],
     result: '4 of 14,000 won the annual award',
@@ -1081,59 +1226,57 @@ export const EXPERIENCE: Job[] = [
 
 /* ------------------------------------------------------------------ About Ram (the Account tab) */
 
-export type FacetId = 'roots' | 'physics' | 'dance' | 'tech' | 'management';
+export type FacetId = 'engineering' | 'dance' | 'management';
 
 /**
- * Who Ram is, in his voice. Every fact is from the journey; the framing was drafted on 21 Nov 2026
- * from what Ram said he wanted here (roots in Mathura, a convent school, dance, tech, management, a love of physics).
- * DRAFT: Ram to read and correct, especially `values`, which he has not worded himself yet.
+ * Who Ram is, in three sides: engineering, dance, management (his choice of three, 5 Dec 2026; there were five).
+ * Every fact is from his resume. Each side has a strip of reels beside the phone: photos for now, and his own videos
+ * (Instagram for dance, posts and the Hacker House for engineering, Newral and the D2C brand for management) once he sends them.
+ * TODO(Ram): `lede` is a stand-in until he sends his own introduction.
  */
+export type Reel = { stop: StopId; /** A video file of Ram's own, shown in place of the photo. */ video?: string };
 export const ABOUT = {
   title: 'About Ram',
-  lede: 'I’m from Mathura. I was raised in a convent school, studied physics, danced for India, wrote code for a living, and now I build products.',
-  values: 'Different stages, the same habit: show up, learn fast, keep moving forward.',
+  lede: 'Engineer, dancer, and now a product manager.',
+  hello: 'Hi, I’m Ram.',
+  /**
+   * Ram's own introduction (sent 5 Dec 2026), cut down for the page. Every figure is the resume's: his spoken version
+   * also had a user count and "in four months" / "in two months", which the resume does not carry, so they are left out.
+   */
+  intro: [
+    'I started as a software engineer and moved into product management.',
+    'At Ciena I cut SLA breaches by 35%, saved over $30K a year, and won the Customer’s First award: 4 people out of 14,000.',
+    `At Newral I joined as an engineer, went on to lead product with a team of ${FIG.team}, and took the business from ${FIG.mrr} in MRR.`,
+    `At Masters’ Union I built a D2C brand to ${FIG.sales} in sales.`,
+    'Away from work I dance. I represented India at Footworkology in Chicago and finished in the world Top 16.',
+    'Next, I want to own a product where the user experience and the business numbers both matter.',
+  ],
   facets: [
     {
-      id: 'roots',
-      label: 'Roots',
-      title: 'Mathura, and a convent school',
-      text: 'I grew up in Mathura and went to St. Dominic’s, a convent school. I was House Captain there, won a gold in badminton and finished Class 12 with 91%. It is where the road on this map begins.',
-      trip: 'st-dominics',
-      photo: 'st-dominics',
-    },
-    {
-      id: 'physics',
-      label: 'Physics',
-      title: 'Why this page is a map',
-      text: 'I studied Physical Sciences at Ramjas College, and I still think in physics. That is why my life is drawn as a road here: distance is time, and one minute on the map is one month.',
-      trip: 'ramjas',
-      photo: 'ramjas',
+      id: 'engineering',
+      label: 'Engineering',
+      title: 'Engineer first',
+      text: 'Rank 1 coder of 400+ in my MCA. A Day-0 placement at Ciena, then its company-wide award as a new grad: 4 of 14,000.',
+      trip: 'ciena',
+      reels: [{ stop: 'edst' }, { stop: 'rank-1' }, { stop: 'cienagpt' }, { stop: 'super-30' }, { stop: 'wingathon' }, { stop: 'ciena' }],
     },
     {
       id: 'dance',
       label: 'Dance',
-      title: 'The stage was my second classroom',
-      text: 'At Ramjas I won 10+ inter-college titles, led the dance society as its President, and represented India at a world final in Chicago.',
+      title: 'The stage came first',
+      text: 'Won 10 college dance competitions, choreographed for the Ramjas Dance Society, and reached the World Top 16 in Chicago.',
       trip: 'dance',
-      photo: 'world-battle',
-    },
-    {
-      id: 'tech',
-      label: 'Tech',
-      title: 'Then I switched lanes to software',
-      text: 'Rank 1 coder of my MCA batch, a Day-0 placement at Ciena, and its annual award as a new grad: one of 4 among 14,000.',
-      trip: 'ciena',
-      photo: 'edst',
+      reels: [{ stop: 'world-battle' }, { stop: 'dance-wins' }, { stop: 'choreography' }],
     },
     {
       id: 'management',
       label: 'Management',
       title: 'From engineer to product',
-      text: 'At Newral I went from engineer to product in seven months. I built and sold TruCost, and I’m now at Masters’ Union, learning the business side by running one.',
+      text: `Product Lead at Newral: ${FIG.mrr} MRR. Built and sold a ride-hailing app. Now running a ${FIG.sales} D2C brand at Masters’ Union.`,
       trip: 'newral',
-      photo: 'product-manager',
+      reels: [{ stop: 'product-manager' }, { stop: 'tech-lead' }, { stop: 'trucost' }, { stop: 'masters-union' }, { stop: 'leetcase' }],
     },
-  ] as { id: FacetId; label: string; title: string; text: string; trip: TripId; /** The stop whose photo goes with it. */ photo: StopId }[],
+  ] as { id: FacetId; label: string; title: string; text: string; trip: TripId; reels: Reel[] }[],
 };
 
 /* ------------------------------------------------------------------ logos */
@@ -1153,6 +1296,7 @@ export const LOGO: Partial<Record<TripId, string>> = {
   amity: '/images/logos/amity.webp',
   'st-dominics': '/images/logos/st-dominics.webp',
   leetcase: '/images/logos/leetcase.webp',
+  sortifystays: '/images/logos/sortifystays.webp',
   unbothrrd: '/images/logos/unbothrrd.webp',
   synappses: '/images/logos/synappses.webp',
 };

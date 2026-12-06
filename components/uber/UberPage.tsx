@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { PROFILE } from '@/lib/data';
-import { BILLBOARD, GUIDE, RESERVE, THEME_KEY, TRIBUTE_LONG, type PersonaId } from '@/lib/uber';
+import { HERO_FACTS, BILLBOARD, GUIDE, RESERVE, THEME_KEY, TRIBUTE_LONG, type PersonaId } from '@/lib/uber';
 import { PROPOSAL_HREF, WORK_HREF, caseHref } from '@/lib/uber-cases';
 import PhoneApp, { type PhoneHandle } from './PhoneApp';
 import ProjectDialog from './ProjectDialog';
@@ -12,13 +12,12 @@ import StagePanel from './StagePanel';
 import HoverTip from './HoverTip';
 import { Icon } from './icons';
 import { useRide } from './useRide';
+import { useRideUrl } from './useRideUrl';
 
 /** The stage is drawn on a 1440 × 900 canvas, like the artboards, and scaled to fit the window. */
 const CANVAS = { w: 1440, h: 900 };
 /** Laptop layout from this size up; below it the page is an intro followed by the app, full screen. */
 const DESK = '(min-width: 1024px) and (min-height: 560px)';
-/** How far the page can scroll: the phone travels from the Billboard to the stage over exactly this distance. */
-const maxScroll = () => Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
 
 /** A media query as state. On the server, and until hydration, it reads as `onServer`. */
 function useMedia(query: string, onServer: boolean) {
@@ -71,19 +70,20 @@ export default function UberPage({ fonts, children }: { fonts: string; children?
   const [persona, setPersona] = useState<PersonaId>('pm');
   /** Where the visitor is in the app: the phone and the panel beside it both read this. */
   const ride = useRide();
+  useRideUrl(ride);
   const desk = useMedia(DESK, true);
   const reduced = useMedia('(prefers-reduced-motion: reduce)', false);
-  /** True once the scroll has carried the phone to the centre of the stage. */
-  const [scrolled, setScrolled] = useState(false);
-  /** On phones the app is always live. */
-  const arrived = !desk || scrolled;
+  /**
+   * The app is live from the first frame. The page used to open on a first screen and scroll to this one; Ram dropped
+   * that screen on 5 Dec 2026. Its words now play once as the launch animation, at every width, and the app follows.
+   */
+  const arrived = true;
 
   const stage = useRef<HTMLDivElement>(null);
   const app = useRef<HTMLDivElement>(null);
   const phone = useRef<PhoneHandle>(null);
-  const pending = useRef<null | (() => void)>(null);
 
-  // scroll drives the phone from the Billboard's tilt to the centre of the stage
+  // the stage is drawn at 1440 × 900 and scaled to the window; the phone always stands in its place beside the panel
   useEffect(() => {
     const el = stage.current;
     if (!el) return;
@@ -91,37 +91,21 @@ export default function UberPage({ fonts, children }: { fonts: string; children?
       el.style.removeProperty('--p');
       return;
     }
-    // scroll events already arrive once per frame, so this runs straight from the listener
     const update = () => {
-      const max = maxScroll();
-      // arrived means the page is at (or within a pixel of) the end of its scroll, whatever the rounding
-      const atEnd = window.scrollY >= max - 1;
-      const raw = max <= 0 || atEnd ? 1 : Math.min(1, Math.max(0, window.scrollY / max));
-      // reduced motion: no in-between frames, the same two end states
-      const p = reduced ? (raw > 0.5 ? 1 : 0) : raw;
-      el.style.setProperty('--p', p.toFixed(4));
+      el.style.setProperty('--p', '1');
       el.style.setProperty('--cs', Math.min(1.3, window.innerWidth / CANVAS.w, window.innerHeight / CANVAS.h).toFixed(4));
-      const there = p >= 1;
-      setScrolled(there);
-      if (there && pending.current) {
-        const run = pending.current;
-        pending.current = null;
-        run();
-      }
     };
     update();
-    window.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', update);
-    return () => {
-      window.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
-    };
-  }, [desk, reduced]);
+    return () => window.removeEventListener('resize', update);
+  }, [desk]);
 
   // at phone size there is no map beside the app to drive on: the trip opens, then the place's details
   const guideOver = useGuideSeen();
   const { arrive, landed } = ride;
   const onDetails = ride.screen.s === 'details';
+  /** The tutorial's opening step is up: Home, as it opens, with nothing over it. */
+  const firstLook = desk && !guideOver && ride.screen.s === 'tab' && ride.screen.tab === 'home' && ride.homeTab === 'ram' && !ride.sheet;
   useEffect(() => {
     // the request plays first (finding, connecting, confirmed); the details follow once the trip has opened
     if (desk || !arrive || !onDetails) return;
@@ -131,29 +115,15 @@ export default function UberPage({ fonts, children }: { fonts: string; children?
     return () => window.clearTimeout(t);
   }, [desk, arrive, landed, reduced, onDetails, ride.driveKey, ride.driveDone]);
 
-  /** Bring the phone into view, then run something in it. */
+  /** Bring the phone into view, then run something in it. On a laptop it is always in view. */
   const toPhone = useCallback(
     (then: () => void) => {
-      const behavior: ScrollBehavior = reduced ? 'instant' : 'smooth';
-      if (!desk) {
-        app.current?.scrollIntoView({ behavior, block: 'start' });
-        then();
-        return;
-      }
-      const top = maxScroll();
-      if (window.scrollY >= top - 1) {
-        then();
-        return;
-      }
-      pending.current = then;
-      window.scrollTo({ top, behavior });
-      // if the smooth scroll is interrupted or throttled, finish the trip anyway
-      window.setTimeout(() => pending.current === then && window.scrollTo({ top, behavior: 'instant' }), 1400);
+      if (!desk) app.current?.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'start' });
+      then();
     },
     [desk, reduced],
   );
 
-  const open = () => toPhone(() => phone.current?.focus());
   const askMiniRam = () => window.dispatchEvent(new Event('mini-ram:open'));
 
   const mailto = `mailto:${PROFILE.email}?subject=${encodeURIComponent(RESERVE.subject)}`;
@@ -164,21 +134,24 @@ export default function UberPage({ fonts, children }: { fonts: string; children?
       <a className="ub-skip" href="#main">
         Skip to the content
       </a>
+      {/* the page opens like an app, at every width: the wordmark on black, then the headline, then the app itself. Nothing to scroll or tap */}
+      <div className="ub-splash" aria-hidden="true">
+        <b className="ub-splash-mark">{BILLBOARD.wordmark}</b>
+        <div className="ub-splash-copy">
+          <p>
+            <Icon name="check" size={18} w={2.6} />
+            {BILLBOARD.statuses[0]}
+          </p>
+          <strong>
+            {BILLBOARD.headline.before} <span>{BILLBOARD.headline.badge}</span> {BILLBOARD.headline.after}
+          </strong>
+        </div>
+      </div>
       <div className="ub-scroll">
         <div className="ub-stage" ref={stage}>
           <div className="ub-canvas">
             <header className="ub-head">
-              <a
-                className="ub-mark"
-                href="#top"
-                aria-label="Ram: back to the first screen"
-                onClick={(e) => {
-                  e.preventDefault();
-                  window.scrollTo({ top: 0, behavior: reduced ? 'instant' : 'smooth' });
-                }}
-              >
-                {BILLBOARD.wordmark}
-              </a>
+              <span className="ub-mark">{BILLBOARD.wordmark}</span>
               <span className="ub-tribute">{TRIBUTE_LONG}</span>
               {/* beside the phone nothing is pressed: on the second screen these live in the phone's About tab */}
               <nav className="ub-head-links" aria-label="Elsewhere" inert={desk && arrived ? true : undefined}>
@@ -214,6 +187,15 @@ export default function UberPage({ fonts, children }: { fonts: string; children?
                   {BILLBOARD.headline.before} <span className="ub-2min">{BILLBOARD.headline.badge}</span> {BILLBOARD.headline.after}
                 </h1>
                 {/* the sentence and the "100 drivers" line were here; Ram asked for them to go on 24 Nov 2026. They still feed the page's description and its share image */}
+                {/* one line on who Ram is and three results, added 4 Dec 2026 after the hiring-manager review: nothing else on this screen says it */}
+                <p className="ub-who">
+                  <b>{BILLBOARD.who}</b>
+                  {HERO_FACTS.map((f) => (
+                    <span key={f.trip}>
+                      {f.label}: <b>{f.value}</b>
+                    </span>
+                  ))}
+                </p>
                 <div className="ub-acts">
                   <Link className="ub-btn solid" href={caseHref('trucost')}>
                     {BILLBOARD.caseStudy}
@@ -234,6 +216,9 @@ export default function UberPage({ fonts, children }: { fonts: string; children?
                   <Link className="ub-link" href={WORK_HREF}>
                     All work
                   </Link>
+                  <a className="ub-link" href={PROFILE.linkedin} target="_blank" rel="noreferrer">
+                    LinkedIn
+                  </a>
                 </nav>
                 {/* phone widths: the app is the next screen down, and this says so */}
                 <a className="ub-hint" href="#app">
@@ -244,7 +229,8 @@ export default function UberPage({ fonts, children }: { fonts: string; children?
             </section>
 
             {/* after the scroll: the phone crosses to the left; beside it the context, then the map */}
-            <div className="ub-arrived" inert={desk && !arrived ? true : undefined}>
+            {/* first visit, nothing tapped yet: this side steps back so the tutorial in the phone is the one thing to follow */}
+            <div className={`ub-arrived ${firstLook ? 'hush' : ''}`} inert={firstLook ? true : undefined}>
               {desk && <StagePanel app={ride} persona={persona} reducedMotion={reduced} />}
             </div>
 
@@ -257,9 +243,6 @@ export default function UberPage({ fonts, children }: { fonts: string; children?
                 <div className="ub-glass" inert={desk && !arrived ? true : undefined}>
                   <PhoneApp ref={phone} persona={persona} onPersona={setPersona} dark={dark} onDark={chooseDark} app={ride} reducedMotion={reduced} live={arrived} desk={desk} />
                 </div>
-                {desk && !arrived && (
-                  <button type="button" className="ub-phone-open" onClick={open} aria-label="Open the phone: it is Ram's portfolio" />
-                )}
               </div>
             </div>
 

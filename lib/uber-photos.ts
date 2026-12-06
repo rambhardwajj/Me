@@ -13,17 +13,23 @@ export type Photo = {
   caption: string;
   /** Posters and screenshots are shown whole instead of cropped. */
   contain?: boolean;
+  /** The file has black bars baked in above and below: the real picture is this many times wider than tall, in the middle. */
+  band?: number;
 };
+
+/** Journey photos saved with black bars, and the shape of the picture inside them. */
+const BAND: Record<string, number> = { 'ciena-award': 2.2 };
 
 /** A photo from the journey, by the journey's id. */
 function fromJourney(id: string): Photo | null {
   const m = JOURNEY.find((x) => x.id === id);
-  return m?.image ? { src: m.image, alt: `${m.title}, ${m.org}`, caption: m.title, contain: m.fullImage } : null;
+  return m?.image ? { src: m.image, alt: `${m.title}, ${m.org}`, caption: m.title, contain: m.fullImage, band: BAND[id] } : null;
 }
 
 /** Product screenshots, the same files the main site's Work chapter uses. */
 const SHOT: Record<string, Photo> = {
   trucost: { src: '/images/trucost.webp', alt: 'TruCost app screen', caption: 'TruCost, the rider app', contain: true },
+  sortifystays: { src: '/images/sortifystays.webp', alt: 'SortifyStays logo', caption: 'SortifyStays', contain: true },
   leetcase: { src: '/images/leetcase.webp', alt: 'LeetCase product screen', caption: 'LeetCase', contain: true },
   synappses: { src: 'https://res.cloudinary.com/ewpg7mfj/image/upload/w_900/f_auto,q_auto/v1792334002/Screenshot_2026-10-18_at_8.02.57_PM_fhkljn.png', alt: 'Synappses website', caption: 'Synappses', contain: true },
   unbothrrd: { src: 'https://res.cloudinary.com/ewpg7mfj/image/upload/w_900/f_auto,q_auto/v1792334117/Screenshot_2026-10-18_at_8.04.50_PM_qodm99.png', alt: 'unBothrrd storefront', caption: 'unBothrrd, the storefront', contain: true },
@@ -66,6 +72,7 @@ const TRIP_SOURCES: Record<TripId, string[]> = {
   leetcase: ['shot:leetcase'],
   unbothrrd: ['shot:unbothrrd'],
   synappses: ['shot:synappses'],
+  sortifystays: ['shot:sortifystays'],
   'super-30': ['hacker-house'],
   dance: ['world-battle', 'dance-wins', 'choreographer'],
   'st-dominics': ['class-12'],

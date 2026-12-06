@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PROJECTS } from "@/lib/data";
 import {
   ACCENT,
@@ -9,22 +9,56 @@ import {
   LOGO,
   STOPS,
   minLabel,
+  monthLabel,
   trip as getTrip,
   tripMinutes,
   type TripId,
 } from "@/lib/uber";
 import { caseHref, hasCase } from "@/lib/uber-cases";
-import { stopStory, tripPhotos } from "@/lib/uber-photos";
+import { stopStory, tripPhotos, type Photo } from "@/lib/uber-photos";
 import { Shot } from "./StagePanel";
 import { Icon } from "./icons";
 import Mark from "./Mark";
 
-/** Which entry of the site's project list each trip is, for its live link and skill tags. Synappses is left out: only its role and dates are confirmed. */
+/** Which entry of the site's project list each trip is, for its live link and skill tags. Synappses is left out: it is a project inside Newral, not a product with a site of its own. */
 const SITE_PROJECT: Partial<Record<TripId, string>> = {
   trucost: "trucost",
   leetcase: "leetcase",
   unbothrrd: "unbothered",
 };
+
+/** The arrival's photos, as one print taped to the sheet: pressing it turns to the next one. */
+function PaperPhotos({ photos }: { photos: Photo[] }) {
+  const [at, setAt] = useState(0);
+  const ph = photos[Math.min(at, photos.length - 1)];
+  const many = photos.length > 1;
+  const pic = (
+    <span key={ph.src} className={`pic ${ph.band ? 'band' : ''}`}>
+      <Shot photo={ph} eager />
+    </span>
+  );
+  // a file with black bars baked in is shown in a frame as wide as its real picture, so the bars fall outside it
+  const shape = ph.band ? { aspectRatio: ph.band } : undefined;
+  return (
+    <figure className="ub-pp-photo">
+      {many ? (
+        <button type="button" style={shape} onClick={() => setAt((n) => (n + 1) % photos.length)} aria-label={`Photo ${at + 1} of ${photos.length}: ${ph.caption}. Show the next one`}>
+          {pic}
+        </button>
+      ) : (
+        <div style={shape}>{pic}</div>
+      )}
+      <figcaption>
+        {ph.caption}
+        {many && (
+          <span>
+            {at + 1} of {photos.length}
+          </span>
+        )}
+      </figcaption>
+    </figure>
+  );
+}
 
 type Props = {
   id: TripId | null;
@@ -77,6 +111,15 @@ export default function ProjectDialog({
           ].filter((x): x is string => !!x)
         : []))
     : [];
+  const nums = (x: string) => x.match(/\d[\d,.]*/g) ?? [];
+  const said = (x: string) => nums(x).length > 0 && nums(x).every((n) => marks.some((m) => m.includes(n)));
+  const extra = t?.proof && !fromProof ? [t.proof.title, t.proof.badge].filter((x): x is string => !!x && !said(x)) : [];
+  const rows = [...marks, ...extra];
+  /** The road through this place: its own stops in order, or failing those the two ends of its ride. */
+  const own = id ? STOPS.filter((x) => x.type !== "you" && x.trip === id).sort((a, b) => a.when.localeCompare(b.when)) : [];
+  const journey = own.length
+    ? own.map((x) => ({ when: x.monthAssumed ? x.when.slice(0, 4) : monthLabel(x.when, true), title: stopStory(x.id).title || x.name }))
+    : (t?.leg ?? []).map((l) => ({ when: l.when, title: l.title }));
   const events = id
     ? STOPS.filter((x) => x.type !== "you" && x.trip === id)
         .map((x) => ({ x, story: stopStory(x.id) }))
@@ -86,7 +129,7 @@ export default function ProjectDialog({
   return (
     <dialog
       ref={ref}
-      className="ub-dialog"
+      className={`ub-dialog ${arrived ? 'paper' : ''}`}
       aria-labelledby="ub-dialog-h"
       onClose={onClose}
       onClick={(e) => e.target === e.currentTarget && onClose()}
@@ -95,30 +138,74 @@ export default function ProjectDialog({
       {t && (
         <div className="ub-dialog-in">
           {arrived && (
-            <header className="ub-arv-head">
-              <span className={`ub-arv-logo ${LOGO[t.id] ? "logo" : ""}`}>
-                <Mark id={t.id} size={LOGO[t.id] ? 64 : 40} />
-              </span>
-              <div>
-                <p className="ub-arv-k">
-                  <i aria-hidden="true" />
-                  You have arrived at
-                </p>
-                <h2 id="ub-dialog-h">{t.name}</h2>
-                <p className="ub-arv-role">
-                  <b>{role ? role.title : t.sub}</b>
-                  {role && <span>{role.when}</span>}
-                </p>
-              </div>
-              <button
-                type="button"
-                className="ub-dialog-x"
-                onClick={onClose}
-                aria-label="Close"
-              >
+            <div className="ub-pp">
+              <button type="button" className="ub-dialog-x ub-pp-x" onClick={onClose} aria-label="Close">
                 <Icon name="x" size={20} />
               </button>
-            </header>
+              <div className={`ub-pp-top ${photos.length ? '' : 'solo'}`}>
+                {photos.length > 0 && <PaperPhotos key={t.id} photos={photos.slice(0, 4)} />}
+                <div className="ub-pp-id">
+                  <p className="ub-pp-k">
+                    <span className={`ub-pp-logo ${LOGO[t.id] ? 'logo' : ''}`}>
+                      <Mark id={t.id} size={LOGO[t.id] ? 36 : 24} />
+                    </span>
+                    You have arrived at
+                  </p>
+                  <h2 id="ub-dialog-h">{t.name}</h2>
+                  <p className="ub-pp-role">
+                    <b>{role ? role.title : t.pickup}</b>
+                    {role && <span>{role.when}</span>}
+                  </p>
+                  {t.result && (
+                    <p className="ub-pp-stat">
+                      <b>{t.result.value}</b>
+                      <span>{t.result.sub}</span>
+                    </p>
+                  )}
+                </div>
+              </div>
+              <div className="ub-pp-cols">
+                {rows.length > 0 && (
+                  <section>
+                    <h3>What I did</h3>
+                    <ul className="ticks">
+                      {rows.map((x) => (
+                        <li key={x}>
+                          <i aria-hidden="true">
+                            <Icon name="check" size={11} w={3.4} />
+                          </i>
+                          {x}
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+                {journey.length > 0 && (
+                  <section>
+                    <h3>The journey</h3>
+                    <ol className="steps">
+                      {journey.map((x) => (
+                        <li key={x.title}>
+                          <em>{x.when}</em>
+                          {x.title}
+                        </li>
+                      ))}
+                    </ol>
+                  </section>
+                )}
+                {/* in Ram's own words only: the section is not shown until he has written it for this place */}
+                {t.learned && t.learned.length > 0 && (
+                  <section>
+                    <h3>What I learned</h3>
+                    <ul className="dots">
+                      {t.learned.map((x) => (
+                        <li key={x}>{x}</li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+              </div>
+            </div>
           )}
           {!arrived && (
             <header className="ub-dialog-head">
@@ -140,43 +227,6 @@ export default function ProjectDialog({
             </header>
           )}
 
-          {arrived && (
-            <div className={`ub-arv ${photos.length ? "" : "solo"}`}>
-              {photos.length > 0 && (
-                <div className={`ub-arv-gallery n${Math.min(photos.length, 3)}`}>
-                  {photos.slice(0, 3).map((ph) => (
-                    <figure key={ph.src}>
-                      <Shot photo={ph} eager />
-                      <figcaption>{ph.caption}</figcaption>
-                    </figure>
-                  ))}
-                </div>
-              )}
-              <div className="ub-arv-side">
-                {t.result && (
-                  <p className="ub-arv-stat">
-                    <b>{t.result.value}</b>
-                    <span>{t.result.sub}</span>
-                  </p>
-                )}
-                <p className="ub-arv-blurb">{t.blurb}</p>
-                {marks.length > 0 && (
-                  <ol className="ub-arv-list" aria-label="Highlights">
-                    {marks.map((x) => (
-                      <li key={x}>{x}</li>
-                    ))}
-                  </ol>
-                )}
-                {t.proof && !fromProof && (
-                  <p className="ub-arv-proof">
-                    {t.proof.badge && <span>{t.proof.badge}</span>}
-                    <b>{t.proof.title}</b>
-                    {t.proof.note && <small>{t.proof.note}</small>}
-                  </p>
-                )}
-              </div>
-            </div>
-          )}
           {!arrived && (
           <div className="ub-dialog-body">
             {photos.length > 0 && (
@@ -308,7 +358,7 @@ export default function ProjectDialog({
             )}
             {hasCase(t.id) && (
               <Link className="ub-link" href={caseHref(t.id)}>
-                Open as a page, with its own link
+                {arrived ? "Read the full case study" : "Open as a page, with its own link"}
               </Link>
             )}
             <button type="button" className="ub-btn solid" onClick={onReserve}>

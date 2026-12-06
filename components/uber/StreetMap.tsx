@@ -117,6 +117,8 @@ type Props = {
   drive?: string | null;
   paused?: boolean;
   skip?: string | null;
+  /** Make the whole drive last this long (ms) instead of its own time, so it ends with something else that is timed. */
+  pace?: number;
   onPass?: (id: StopId) => void;
   onDone?: () => void;
   /** The stop-by-stop story: park the car at this stop. */
@@ -128,7 +130,7 @@ type Props = {
   reducedMotion?: boolean;
 };
 
-export default function StreetMap({ ride = null, from, to, pad = {}, detail, controls, movable, browse, hot = null, onHot, onPick, hoverCard, dock, drive = null, paused, skip, onPass, onDone, carAt = null, searching, zoomOnCar, reducedMotion }: Props) {
+export default function StreetMap({ ride = null, from, to, pad = {}, detail, controls, movable, browse, hot = null, onHot, onPick, hoverCard, dock, drive = null, paused, skip, pace, onPass, onDone, carAt = null, searching, zoomOnCar, reducedMotion }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const glBox = useRef<HTMLDivElement>(null);
   const map = useRef<GlMap | null>(null);
@@ -173,7 +175,7 @@ export default function StreetMap({ ride = null, from, to, pad = {}, detail, con
   const TRAVEL = path.ride ? 1700 : legs > 8 ? 850 : 1200;
   const WAIT = 1100;
   const driveMs = legs * TRAVEL + (legs - 1) * WAIT;
-  const clock = useDriveClock(drive, reducedMotion ? 0 : driveMs, { paused, skip, onDone });
+  const clock = useDriveClock(drive, reducedMotion ? 0 : (pace ?? driveMs), { paused, skip, onDone });
   const tNow = clock * driveMs;
   const leg = Math.min(legs - 1, Math.floor(tNow / (TRAVEL + WAIT)));
   const inLeg = tNow - leg * (TRAVEL + WAIT);

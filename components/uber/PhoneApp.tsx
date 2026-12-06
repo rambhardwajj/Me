@@ -12,8 +12,12 @@ import {
   HOME,
   IDEA,
   GUIDE,
-  INBOX,
+  INBOX_SOURCE,
+  RECOMMENDATIONS,
+  EXPLAIN,
   ownStops,
+  routeOf,
+  monthLabel,
   LOST_PARTS,
   LOST_READY,
   LOGO,
@@ -47,14 +51,18 @@ import { Icon, Pict, Solid } from './icons';
 import Mark from './Mark';
 import { IdeaGraphic } from './IdeaGraphics';
 import StreetMap from './StreetMap';
+import { rideMs } from './Corridor';
 import { requestMs, useRideStep } from './useRideStep';
 import { setGuideSeen, useGuideSeen } from './guide';
+
+/** The logo the tutorial's finger taps first. */
+const GUIDE_PICK = 'ciena';
 import { FILM_CAPTIONS, FILM_POSTER, FILM_SRC } from './IdeaFilm';
 
 /** The parts of the written teardown that the chapters do not already cover. */
 const IDEA_MORE = ['What I saw', 'Why me', 'What exists already'];
 import type { HomeTab, Mode, Ride, Sheet, Tab } from './useRide';
-import { PORTRAIT, stopPhoto, tripPhotos, type Photo } from '@/lib/uber-photos';
+import { PORTRAIT, stopPhoto, stopStory, tripPhotos, type Photo } from '@/lib/uber-photos';
 import { PROPOSAL_HREF, caseHref, hasCase } from '@/lib/uber-cases';
 
 
@@ -81,7 +89,7 @@ const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'home', label: 'Home', icon: 'home' },
   { id: 'services', label: 'Services', icon: 'grid' },
   { id: 'activity', label: 'Experience', icon: 'receipt' },
-  { id: 'account', label: 'Account', icon: 'user' },
+  { id: 'account', label: 'About', icon: 'user' },
 ];
 
 /** How much of a lowered sheet stays in view: the handle and its title. */
@@ -297,8 +305,6 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
   const [seen, setSeen] = useState<TripId[]>([]);
   /** The Inbox has been opened: the unread badge on Account goes. */
   const [inboxRead, setInboxRead] = useState(false);
-  /** The messages that have been opened, by sender: their blue dot goes. */
-  const [opened, setOpened] = useState<string[]>([]);
   const [strip, setStrip] = useState(true);
   const [toast, setToast] = useState('');
   const [copied, setCopied] = useState(false);
@@ -323,10 +329,10 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
     app.openSheet(sh);
   };
   const reserveHere = () => openSheet('reserve');
-  const confirm = (id: TripId) => {
+  const confirm = (id: TripId, as: Mode = mode) => {
     step();
     setSeen((v) => (v.includes(id) ? v : [...v, id]));
-    setStack((st) => [...st.slice(0, -1), { s: 'finding', trip: id, mode }]);
+    setStack((st) => [...st.slice(0, -1), { s: 'finding', trip: id, mode: as }]);
   };
 
   useImperativeHandle(ref, () => ({ focus: () => root.current?.querySelector<HTMLElement>('[data-first]')?.focus({ preventScroll: true }) }), []);
@@ -349,6 +355,8 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
 
   // after a screen change the keyboard continues from the new screen's first control
   const key = screen.s === 'tab' ? `tab-${screen.tab}` : screen.s === 'search' || screen.s === 'inbox' || screen.s === 'idea' ? screen.s : `${screen.s}-${screen.trip}`;
+  /** The row of the route sheet that is open to its one line. */
+  const [routeOpen, setRouteOpen] = useState('');
   /** A ride sheet the visitor has dragged down, remembered for that screen only. */
   const [lowered, setLowered] = useState('');
   const low = lowered === key;
@@ -407,18 +415,42 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
       const b = box.getBoundingClientRect();
       const scale = b.width / box.offsetWidth || 1;
       app.setLook(id);
+      app.setGlow(id);
       if (tripPhotos(id).length) app.setPeek({ trip: id, x: (r.left + r.width / 2 - b.left) / scale, y: (r.top + r.height / 2 - b.top) / scale });
     };
     const hide = () => {
       app.setPeek(null);
       app.setLook(null);
+      app.setGlow(null);
     };
     return { onMouseEnter: show, onMouseLeave: hide, onFocus: show, onBlur: hide };
   };
 
+  /* The route sheet takes one step of the browser's history, so the Back button closes it instead of leaving the page. */
+  const openRoute = (id: TripId) => {
+    // the idea and the whole story are not chapters with a route: they keep their own way in
+    if (id === 'idle-minutes' || id === 'story') return app.driveTo(id);
+    setRouteOpen('');
+    window.history.pushState({ ...window.history.state, rpRoute: true }, '');
+    app.openRoute(id);
+  };
+  /** Close whatever sheet is up. For the route sheet that means stepping back, and the listener below does the closing. */
+  const shut = () => (sheet === 'route' && window.history.state?.rpRoute ? window.history.back() : closeSheet());
+  useEffect(() => {
+    if (sheet !== 'route') return;
+    const onPop = () => closeSheet();
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, [sheet, closeSheet]);
+  /** From the route sheet into the ride itself. */
+  const openFromRoute = (id: TripId) => {
+    // the ride takes over the sheet's step of history (see useRideUrl), so Back from the ride returns to Home
+    app.driveTo(id);
+  };
+
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key !== 'Escape') return;
-    if (sheet) closeSheet();
+    if (sheet) shut();
     else if (stack.length > 1) back();
   };
 
@@ -432,7 +464,7 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
           <Solid name={t.icon} />
           <span>
             {t.label}
-            {t.id === 'account' && !inboxRead && <span className="sr"> (1 unread message)</span>}
+            {t.id === 'account' && !inboxRead && <span className="sr"> ({RECOMMENDATIONS.length} unread LinkedIn reviews)</span>}
           </span>
         </button>
       ))}
@@ -481,7 +513,7 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
         {tiles.map(({ trip: id, badge, label }) => {
           const t = getTrip(id);
           return (
-            <button key={id} type="button" className="rp-tile" onClick={() => app.driveTo(id)} {...peeks(id)}>
+            <button key={id} type="button" className={`rp-tile ${id === GUIDE_PICK ? 'pick' : ''} ${app.glow === id ? 'lit' : ''}`} onClick={() => openRoute(id)} {...peeks(id)}>
               <span className="rp-tile-art">
                 {badge && <span className="rp-badge">{badge}</span>}
                 <Mark id={id} />
@@ -531,8 +563,8 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
 
   const homeShipped = (
     <>
-      <h2 className="rp-h2 first">Shipped</h2>
-      <p className="rp-lede">Products Ram built or led, newest first. Tap one to ride there, or open its details.</p>
+      <h2 className="rp-h2 first">Projects</h2>
+      <p className="rp-lede">Projects Ram founded or co-founded. Tap one to ride there, or open its details.</p>
       <div className="rp-rows">
         {SHIPPED.map((id) => {
           const t = getTrip(id);
@@ -598,8 +630,10 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
         <p className="rp-jsum" aria-live="polite">
           {jr.minutes} minutes, {jr.between.length + 2} stops from start to finish. One minute on this map is one month of Ram’s life.
         </p>
-        <button type="button" className="rp-btn pill" onClick={() => ride(jTrip)}>
-          Open {getTrip(jTrip).name}
+        <button type="button" className="rp-btn pill primary rp-jgo" onClick={() => ride(jTrip)}>
+          <Solid name="car" size={22} />
+          {getTrip(jTrip).name}
+          <Icon name="chevRight" size={20} w={2.6} />
         </button>
         <h3 className="rp-h3">On the way</h3>
         <StopList from={journey.from} to={journey.to} full onOpen={ride} onHot={app.setHot} />
@@ -649,9 +683,13 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
           {who.label}
           <Icon name="chevDown" size={16} w={2.2} />
         </button>
-        <button type="button" className="rp-inboxlink" onClick={() => openInbox()}>
-          <Icon name="bell" />
+        <button type="button" className={`rp-inboxlink ${inboxRead ? '' : 'new'}`} onClick={() => openInbox()}>
+          <span className="rp-inboxlink-ico">
+            <Icon name="bell" />
+            {!inboxRead && <i aria-hidden="true">{RECOMMENDATIONS.length}</i>}
+          </span>
           Inbox
+          {!inboxRead && <span className="sr">, {RECOMMENDATIONS.length} unread LinkedIn reviews</span>}
         </button>
       </div>
       <TopTabs active={homeTab} onPick={setHomeTab} />
@@ -707,7 +745,7 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
         <button type="button" className="rp-home" aria-label="Home" onClick={() => goTab('home', 'ram')}>
           <Solid name="home" size={20} />
         </button>
-        <h1>{SEARCH.title}</h1>
+        <h2>{SEARCH.title}</h2>
       </header>
       <div className="rp-chips">
         <span className="rp-chip">
@@ -775,7 +813,9 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
           controls
           drive={key}
           skip={app.driveSkip}
-          onDone={() => key && app.setDriveDone(key)}
+          // on a laptop the corridor beside the phone keeps the time and says when the car has arrived
+          pace={key && desk ? rideMs(t) : undefined}
+          onDone={() => key && !desk && app.setDriveDone(key)}
           searching={screen.s === 'finding' && rideStep === 0}
           zoomOnCar={(screen.s === 'finding' && rideStep === 2) || (!!key && app.driveDone !== key)}
           reducedMotion={reducedMotion}
@@ -784,7 +824,14 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
     );
   };
 
-  const choose = (t: Trip) => (
+  /** Rides that are a quick ride and nothing else: the whole story, and a ride opened from the Journey map. */
+  const quickRide = (id: TripId) => id === 'story' || (homeTab === 'journey' && stack[0]?.s === 'tab' && stack[0].tab === 'home');
+
+  const choose = (t: Trip) => {
+    // the whole story, and any ride picked on the Journey map, is one quick ride: Ram dropped the long telling (5 Dec 2026)
+    const quickOnly = quickRide(t.id);
+    const pick: Mode = quickOnly ? 'quick' : mode;
+    return (
     <>
       {rideMap(t, 420)}
       <button type="button" className="rp-float back" aria-label="Back" onClick={back}>
@@ -802,12 +849,12 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
       </div>
       <section className={`rp-sheet choose ${low ? 'low' : ''}`} aria-labelledby="rp-choose-h">
         <Grab low={low} onLow={setLow} />
-        <h1 id="rp-choose-h" className="rp-sheet-h">
+        <h2 id="rp-choose-h" className="rp-sheet-h">
           {RIDE.choose}
-        </h1>
+        </h2>
         <div role="radiogroup" aria-labelledby="rp-choose-h" className="rp-options">
-          {(['quick', 'full'] as Mode[]).map((m, i) => (
-            <button key={m} type="button" role="radio" aria-checked={mode === m} data-first={mode === m ? '' : undefined} className={`rp-option ${mode === m ? 'on' : ''}`} onClick={() => setMode(m)}>
+          {((quickOnly ? ['quick'] : ['quick', 'full']) as Mode[]).map((m, i) => (
+            <button key={m} type="button" role="radio" aria-checked={pick === m} data-first={pick === m ? '' : undefined} className={`rp-option ${pick === m ? 'on' : ''}`} onClick={() => setMode(m)}>
               <span className="rp-option-art">
                 <Pict name={i ? 'doc' : 'car'} />
               </span>
@@ -828,13 +875,14 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
           <i aria-hidden="true" />
           {RIDE.free}
         </p>
-        <button type="button" className="rp-btn pill primary" onClick={() => confirm(t.id)}>
-          Choose {RIDE[mode].name}
+        <button type="button" className="rp-btn pill primary" onClick={() => confirm(t.id, pick)}>
+          Choose {RIDE[pick].name}
         </button>
         <Tribute className="rp-tribute in" />
       </section>
     </>
-  );
+    );
+  };
 
   const finding = (t: Trip, m: Mode) => {
     const confirmed = rideStep === RIDE.steps.length - 1;
@@ -853,9 +901,9 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
       </button>
       <section className={`rp-sheet finding ${low ? 'low' : ''}`} aria-labelledby="rp-finding-h">
         <Grab low={low} onLow={setLow} />
-        <h1 id="rp-finding-h" className="rp-sheet-h big" key={rideStep} aria-live="polite">
+        <h2 id="rp-finding-h" className="rp-sheet-h big" key={rideStep} aria-live="polite">
           {RIDE.steps[rideStep].title}
-        </h1>
+        </h2>
         <p className="rp-finding-line">{(ready ? RIDE.ready.line : RIDE.steps[rideStep].line).replace('{name}', t.name)}</p>
         {confirmed ? (
           <>
@@ -949,12 +997,14 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
             </div>
           )}
           <div className="rp-details-top">
-            <h1 id="rp-details-h" className="rp-details-h" tabIndex={-1} data-first>
+            <h2 id="rp-details-h" className="rp-details-h" tabIndex={-1} data-first>
               {RIDE.details}
-            </h1>
-            <button type="button" className="rp-mode" onClick={() => setStack((st) => [...st.slice(0, -1), { s: 'details', trip: t.id, mode: full ? 'quick' : 'full' }])} aria-label={`Switch to the ${full ? RIDE.quick.name : RIDE.full.name}, ${full ? RIDE.quick.time : RIDE.full.time}`}>
-              {full ? RIDE.quick.name : RIDE.full.name}
-            </button>
+            </h2>
+            {!quickRide(t.id) && (
+              <button type="button" className="rp-mode" onClick={() => setStack((st) => [...st.slice(0, -1), { s: 'details', trip: t.id, mode: full ? 'quick' : 'full' }])} aria-label={`Switch to the ${full ? RIDE.quick.name : RIDE.full.name}, ${full ? RIDE.quick.time : RIDE.full.time}`}>
+                {full ? RIDE.quick.name : RIDE.full.name}
+              </button>
+            )}
           </div>
           <div className="rp-details-body">
             {desk && tale.length > 0 && (
@@ -1112,9 +1162,9 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
   const services = (
     <>
       <Tribute onReserve={reserveHere} />
-      <h1 className="rp-title" tabIndex={-1} data-first>
+      <h2 className="rp-title" tabIndex={-1} data-first>
         {SERVICES.title}
-      </h1>
+      </h2>
       <div className="rp-scroll">
         <h2 className="rp-h2 sm first">{SERVICES.book}</h2>
         <div className="rp-services">
@@ -1149,9 +1199,9 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
   const activity = (
     <>
       <Tribute onReserve={reserveHere} />
-      <h1 className="rp-title" tabIndex={-1} data-first>
+      <h2 className="rp-title" tabIndex={-1} data-first>
         {ACTIVITY.title}
-      </h1>
+      </h2>
       <div className="rp-scroll activity">
         <h2 className="rp-h2 sm first">{ACTIVITY.upcoming}</h2>
         <button type="button" className="rp-upcoming" onClick={() => app.driveTo(up.id)}>
@@ -1225,7 +1275,7 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
         <button type="button" className="rp-home" aria-label="Home" onClick={() => goTab('home', 'ram')}>
           <Solid name="home" size={20} />
         </button>
-        <h1>{IDEA.title}</h1>
+        <h2>{IDEA.title}</h2>
       </header>
       <div className="rp-scroll rp-prog">
         <p className="rp-kicker">{IDEA.kicker}</p>
@@ -1322,41 +1372,34 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
         <button type="button" className="rp-home" aria-label="Home" onClick={() => goTab('home', 'ram')}>
           <Solid name="home" size={20} />
         </button>
-        <h1>Inbox</h1>
+        <h2>{EXPLAIN.inbox.title}</h2>
       </header>
       <div className="rp-scroll list inbox">
-        {INBOX.map((m) => {
+        {RECOMMENDATIONS.map((m) => {
           const body = (
             <>
-              <span className="rp-avatar">
-                <Solid name="user" />
+              <span className={`rp-avatar ${m.face ? 'face' : ''}`}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {m.face ? <img src={m.face} alt="" width={112} height={112} decoding="async" /> : <Solid name="user" />}
               </span>
               <span className="rp-msg-text">
                 <span>
                   <b>{m.from}</b>
                   <small>{m.when}</small>
                 </span>
+                {m.who && <span className="rp-msg-who">{m.who}</span>}
                 <span className="rp-msg-body">{m.text}</span>
               </span>
-              {!opened.includes(m.from) && <i className="rp-msg-new" aria-hidden="true" />}
             </>
           );
+          // a review is read, not pressed
           return (
-            <button
-              key={m.from}
-              type="button"
-              className="rp-msg"
-              onClick={() => {
-                setOpened((v) => (v.includes(m.from) ? v : [...v, m.from]));
-                setInboxRead(true);
-                openSheet('reserve');
-              }}
-              aria-label={`${opened.includes(m.from) ? '' : 'Unread. '}${m.from}: ${m.text} Reply to Ram`}
-            >
+            <article key={m.from} className="rp-msg rec" aria-label={`LinkedIn review from ${m.from}`}>
               {body}
-            </button>
+            </article>
           );
         })}
+        <p className="rp-msg-src">{INBOX_SOURCE}</p>
       </div>
       <Tribute className="rp-tribute at-foot" />
     </>
@@ -1372,9 +1415,9 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
       <div className="rp-scroll account">
         <div className="rp-me">
           <span>
-            <h1 tabIndex={-1} data-first>
+            <h2 tabIndex={-1} data-first>
               {ACCOUNT.name}
-            </h1>
+            </h2>
             <span className="rp-status">
               <i aria-hidden="true" />
               {ACCOUNT.status}
@@ -1405,7 +1448,6 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
             </div>
           );
         })()}
-        <p className="rp-about-values">{ABOUT.values}</p>
         <div className="rp-links">
           <a href={`mailto:${PROFILE.email}?subject=${encodeURIComponent(RESERVE.subject)}`}>
             <Icon name="mail" size={22} w={1.8} />
@@ -1421,7 +1463,7 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
           </a>
           <button type="button" onClick={() => openInbox()}>
             <Icon name="bell" size={22} w={1.8} />
-            <span>Inbox</span>
+            <span>Reviews</span>
             {!inboxRead && <i className="rp-dot" aria-hidden="true" />}
           </button>
         </div>
@@ -1493,7 +1535,62 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
 
   /* ---------------------------------------------------------------- sheets over a screen */
 
+  const routeSheet = () => {
+    const t = app.routeTrip ? getTrip(app.routeTrip) : null;
+    if (!t) return null;
+    const { pickup, stops } = routeOf(t);
+    const firstLine = (x: string) => (x.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? x).trim();
+    const date = (x: Stop) => (x.monthAssumed ? x.when.slice(0, 4) : monthLabel(x.when, true));
+    const row = (x: Stop, mark: string, kicker: string) => ({ id: x.id as string, mark, kicker, title: stopStory(x.id).title || x.name, when: date(x), line: firstLine(stopStory(x.id).body || x.note || '') });
+    const rows = [...(pickup ? [row(pickup, 'pickup', RIDE.route.pickup)] : []), ...stops.map((x, i) => row(x, 'dot', `Stop ${i + 1}`)), { id: 'drop', mark: 'place', kicker: RIDE.route.drop, title: t.name, when: t.leg?.[1].when ?? '', line: t.sub }];
+    return (
+      <>
+        <div className="rp-route-top">
+          <button type="button" className="rp-back" aria-label={RIDE.route.back} data-first onClick={shut}>
+            <Icon name="back" size={24} w={2.2} />
+          </button>
+          <h2 id="rp-sheet-h" className="rp-sheet-h">
+            {RIDE.route.title.replace('{name}', t.name)}
+          </h2>
+        </div>
+        <p className="rp-route-count">{stops.length === 0 ? RIDE.route.direct : stops.length === 1 ? RIDE.route.one : RIDE.route.many.replace('{n}', String(stops.length))}</p>
+        <ol className="rp-route">
+          {rows.map((r) => {
+            const open = routeOpen === r.id;
+            return (
+              <li key={r.id} className={`m-${r.mark}`}>
+                <button type="button" className="rp-route-row" aria-expanded={r.line ? open : undefined} disabled={!r.line} onClick={() => setRouteOpen(open ? '' : r.id)}>
+                  <span className={`rp-stop-mark ${r.mark === 'place' ? 'place' : r.mark === 'pickup' ? 'pickup' : ''}`} aria-hidden="true" />
+                  <span className="rp-stop-text">
+                    <small className="rp-route-k">{r.kicker}</small>
+                    <b>{r.title}</b>
+                    {r.when && <small>{r.when}</small>}
+                    {open && r.line && <span className="rp-route-line">{r.line}</span>}
+                  </span>
+                  {r.line && <Icon name={open ? 'minus' : 'plus'} size={18} w={2.2} />}
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+        <button type="button" className="rp-btn pill primary rp-route-go" onClick={() => openFromRoute(t.id)}>
+          {RIDE.route.open.replace('{name}', t.name)}
+          <Icon name="arrow" size={18} w={2.4} />
+        </button>
+        {/* for a visitor in a hurry: the same content, with no ride in between */}
+        <button type="button" className="rp-skip" onClick={() => {
+          closeSheet();
+          app.setProject(t.id);
+        }}>
+          {RIDE.route.details}
+          <Icon name="arrow" size={16} w={2.4} />
+        </button>
+      </>
+    );
+  };
+
   const sheets: Record<Exclude<Sheet, null>, ReactNode> = {
+    route: routeSheet(),
     switch: (
       <>
         <h2 id="rp-sheet-h" className="rp-sheet-h">
@@ -1585,15 +1682,15 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
               : details(getTrip(screen.trip), screen.mode);
 
   return (
-    <div className="rp" ref={root} onKeyDown={onKeyDown} data-guide={guiding ? guide.at : undefined} data-coach={coach ? coachAt : undefined}>
+    <div className="rp" ref={root} onKeyDown={onKeyDown} data-guide={guiding ? guide.at : undefined} data-coach={coach ? coachAt : live && !seenGuide && sheet === 'route' ? 'route' : undefined}>
       <div className={`rp-screen s-${screen.s}`} key={key} inert={sheet ? true : undefined}>
         {body}
       </div>
       {sheet && (
         <>
-          <div className="rp-scrim" onClick={closeSheet} aria-hidden="true" />
+          <div className="rp-scrim" onClick={shut} aria-hidden="true" />
           <section className={`rp-sheet modal ${sheet}`} role="dialog" aria-labelledby="rp-sheet-h">
-            <Grab low={false} onLow={(v) => v && closeSheet()} />
+            <Grab low={false} onLow={(v) => v && shut()} />
             {sheets[sheet]}
             <Tribute className="rp-tribute in" onReserve={sheet === 'reserve' ? undefined : reserveHere} />
           </section>

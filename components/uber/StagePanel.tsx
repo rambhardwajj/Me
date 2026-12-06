@@ -7,9 +7,8 @@ import {
   ACTIVITY,
   EXPERIENCE,
   EXPLAIN,
-  HERO_FACTS,
   LOGO,
-  INBOX,
+  RECOMMENDATIONS,
   LOST_PARTS,
   PERSONAS,
   REROUTES,
@@ -19,6 +18,7 @@ import {
   SHIPPED,
   STAGE,
   STOPS,
+  STOP_TITLE,
   minLabel,
   minutesAway,
   monthLabel,
@@ -33,11 +33,13 @@ import {
 } from '@/lib/uber';
 import { PORTRAIT, stopPhoto, stopStory, tripPhotos, type Photo } from '@/lib/uber-photos';
 import { routeBetween } from './LifeMap';
-import { Icon, Pict, Solid } from './icons';
+import { Icon, Pict } from './icons';
 import Mark from './Mark';
 import StreetMap from './StreetMap';
 import { useRideStep } from './useRideStep';
 import IdeaFilm from './IdeaFilm';
+import Corridor, { Walk } from './Corridor';
+import CaseBoard from './CaseBoard';
 import { GEO_HOME, PLACE_GEO, rideTo } from '@/lib/uber-geo';
 import type { Ride } from './useRide';
 
@@ -263,7 +265,7 @@ export default function StagePanel({ app, persona, reducedMotion }: Props) {
       const n = legEvents.findIndex((x) => x.id === passing.id) + 1;
       const tell = stopStory(passing.id);
       side = (
-        <Brief label={`Now passing · ${n} of ${legEvents.length}`} bar={n / (legEvents.length + 1)} photo={stopPhoto(passing.id)} meta={when(passing)} name={tell.title} text={tell.body ? firstSentence(tell.body) : undefined} />
+        <Brief label={`Now passing · ${n} of ${legEvents.length}`} bar={n / (legEvents.length + 1)} photo={stopPhoto(passing.id)} meta={when(passing)} name={STOP_TITLE[passing.id]} text={tell.body ? firstSentence(tell.body) : undefined} />
       );
     } else if (leg && quick && !arrived) {
       side = (
@@ -275,7 +277,7 @@ export default function StagePanel({ app, persona, reducedMotion }: Props) {
       const n = stops.findIndex((x) => x.id === s.id) + 1;
       const tell = stopStory(s.id);
       side = (
-        <Brief label={`Now passing · ${n} of ${stops.length}`} bar={n / stops.length} photo={stopPhoto(s.id)} meta={s.type === 'you' ? 'Now' : `${when(s)} · ${minLabel(minutesAway(s.when))} away`} name={tell.title} text={tell.body ? firstSentence(tell.body) : undefined} />
+        <Brief label={`Now passing · ${n} of ${stops.length}`} bar={n / stops.length} photo={stopPhoto(s.id)} meta={s.type === 'you' ? 'Now' : `${when(s)} · ${minLabel(minutesAway(s.when))} away`} name={STOP_TITLE[s.id]} text={tell.body ? firstSentence(tell.body) : undefined} />
       );
     } else if (quick) {
       // Quick ride, arrived: where the car is, and the way into the longer story
@@ -313,7 +315,23 @@ export default function StagePanel({ app, persona, reducedMotion }: Props) {
       // a ride started from a tile ends with what Ram did there, opened at full size
       if (onTrip && app.arrive === onTrip.id) app.landed(onTrip.id);
     };
-    body = (
+    // a ride to one place: the map is in the phone, so this side is the road itself, a corridor with the stops on its walls
+    // the ride through the whole story has no single road on a map: it is every stop, on the same walls
+    const onWall = !!onTrip && (!!leg || onTrip.id === 'story') && (requesting || quick);
+    body = onWall ? (
+      <div className="ub-three">
+        <div className="ub-mapbox cor-box">
+          <Corridor trip={onTrip!} drive={driveKey} skip={app.driveSkip} waiting={requesting} arrived={arrived} reducedMotion={reducedMotion} onDone={landed} dock={requesting ? side : null} />
+        </div>
+      </div>
+    ) : tale && onTrip!.id === 'story' ? (
+      // the full story of the whole road: the same walls, one stop at a time as the phone steps through them
+      <div className="ub-three">
+        <div className="ub-mapbox cor-box">
+          <Walk trip={onTrip!} stops={own} at={at} dock={side} />
+        </div>
+      </div>
+    ) : (
       <div className="ub-three">
         <div className="ub-mapbox">
           <StreetMap
@@ -357,68 +375,19 @@ export default function StagePanel({ app, persona, reducedMotion }: Props) {
       </div>
     );
   } else if (where === 'home') {
-    /* ---------------------------------------------------------------- nothing tapped yet: the arrival, Ram, and three results */
+    /* ---------------------------------------------------------------- nothing tapped yet: the arrival, and Ram at a glance */
     body = (
-      <div className="ub-home trip">
+      <div className="ub-home wall">
         <div className="ub-home-copy">
-          <p className="ub-status sm">
-            <Icon name="check" size={24} w={2.6} />
-            {STAGE.status}
-          </p>
+          {/* the "accepted your request" line now plays in the launch animation, so the headline stands alone here */}
           <h3>{STAGE.headline}</h3>
-          <p>{STAGE.body}</p>
           <p className="ub-home-cue">
             <span className="ub-hand" aria-hidden="true" />
             {STAGE.cue}
           </p>
         </div>
-        {/* where the portrait stood: the trip, drawn the way a ride is, with nothing to press */}
-        <aside className="ub-how ub-trip" aria-label={STAGE.howTitle}>
-          <div className="ub-trip-road" aria-hidden="true">
-            <span className="a">
-              <i />
-              {STAGE.road[0]}
-            </span>
-            <span className="line">
-              <Solid name="car" size={30} />
-            </span>
-            <span className="b">
-              <i />
-              {STAGE.road[1]}
-            </span>
-          </div>
-          <p className="ub-kicker">{STAGE.howTitle}</p>
-          <ol>
-            {STAGE.how.map((x, i) => (
-              <li key={x.title} style={{ ['--i' as string]: i }}>
-                <i aria-hidden="true">{i + 1}</i>
-                <span>
-                  <b>{x.title}</b>
-                  <small>{x.text}</small>
-                </span>
-              </li>
-            ))}
-          </ol>
-          <p className="ub-trip-drv">
-            <span className="ub-trip-plate" aria-hidden="true">
-              PM
-            </span>
-            <span>
-              <b>{PROFILE.name}</b>
-              <small>{STAGE.driver}</small>
-            </span>
-          </p>
-        </aside>
-        <dl className="ub-proofs">
-          {HERO_FACTS.map((f) => (
-            <div key={f.trip}>
-              <dt>
-                <span className="it">{f.label}</span>
-              </dt>
-              <dd>{f.value}</dd>
-            </div>
-          ))}
-        </dl>
+        {/* Ram's work as case studies, and what people say of him. The profile card that stood here read like a resume (Ram, 4 Dec 2026) */}
+        <CaseBoard app={app} />
       </div>
     );
   } else if (where === 'idea') {
@@ -441,10 +410,16 @@ export default function StagePanel({ app, persona, reducedMotion }: Props) {
   } else if (where === 'account') {
     /* ---------------------------------------------------------------- About Ram */
     const f = ABOUT.facets.find((x) => x.id === facet) ?? ABOUT.facets[0];
-    const fp = stopPhoto(f.photo);
     body = (
-      <div className="ub-abt">
-        <h3>{ABOUT.lede}</h3>
+      <div className="ub-abt three">
+        <div className="ub-abt-intro">
+          <h3>{ABOUT.hello}</h3>
+          <div>
+            {ABOUT.intro.map((x) => (
+              <p key={x}>{x}</p>
+            ))}
+          </div>
+        </div>
         <ul className="ub-tabs" aria-label="The sides of Ram">
           {ABOUT.facets.map((x) => (
             <li key={x.id} aria-current={x.id === f.id ? 'true' : undefined} className={`it ${x.id === f.id ? 'on' : ''}`}>
@@ -452,17 +427,26 @@ export default function StagePanel({ app, persona, reducedMotion }: Props) {
             </li>
           ))}
         </ul>
-        <div className="ub-abt-side" key={f.id}>
-          {fp && (
-            <span className="ub-abt-art">
-              <Shot photo={fp} eager />
-            </span>
-          )}
-          <div>
-            <h4>{f.title}</h4>
-            <p>{f.text}</p>
-          </div>
-        </div>
+        {/* the side in pictures, tall like reels: scroll sideways through them. A reel plays Ram's own video when he has sent one */}
+        <ul className="ub-reels" key={f.id} aria-label={`${f.label}, in pictures`} tabIndex={0}>
+          {f.reels.map((r, i) => {
+            const s = stop(r.stop);
+            const ph = stopPhoto(r.stop);
+            return (
+              <li key={r.stop} style={{ ['--n' as string]: i }}>
+                {r.video ? (
+                  <video src={r.video} poster={ph?.src} muted loop playsInline autoPlay={!reducedMotion} preload="metadata" />
+                ) : (
+                  ph && <Shot photo={ph} eager />
+                )}
+                <span>
+                  <small>{s.when.slice(0, 4)}</small>
+                  <b>{stopStory(r.stop).title || s.name}</b>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     );
   } else if (where === 'switch') {
@@ -538,18 +522,25 @@ export default function StagePanel({ app, persona, reducedMotion }: Props) {
     const lists: Partial<Record<typeof where, TripId[]>> = {
       shipped: SHIPPED,
       services: [...new Set([...SERVICES.main, ...SERVICES.more].map((x) => x.trip))],
-      inbox: ['newral', 'trucost', 'ciena'],
     };
     const ids = lists[where] ?? [];
     body = (
       <>
         {where === 'inbox' && (
-          <blockquote className="ub-say">
-            <p>{INBOX[0].text}</p>
-            <footer>
-              {INBOX[0].from}, {INBOX[0].when.toLowerCase()}.
-            </footer>
-          </blockquote>
+          <div className="ub-recs">
+            {RECOMMENDATIONS.map((m) => (
+              <blockquote key={m.from} className="ub-say rec">
+                <p>{m.text}</p>
+                <footer>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {m.face && <img src={m.face} alt="" width={112} height={112} decoding="async" />}
+                  <b>{m.from}</b>
+                  <span>{m.who}</span>
+                  <small>LinkedIn, {m.when}</small>
+                </footer>
+              </blockquote>
+            ))}
+          </div>
         )}
         {where === 'lost' &&
           LOST_PARTS.map((x) => (
@@ -569,7 +560,8 @@ export default function StagePanel({ app, persona, reducedMotion }: Props) {
 
   return (
     <section className="ub-panel" aria-label="What the phone is showing">
-      {!(where === 'home' && !app.sheet) && (
+      {/* on Home the board has the panel to itself, also while a route sheet is up in the phone: the caption squeezed the sheets (Ram, 5 Dec 2026) */}
+      {!(where === 'home' && (!app.sheet || app.sheet === 'route')) && (
         <>
       <header className="ub-cap">
         <div className="ub-cap-top">

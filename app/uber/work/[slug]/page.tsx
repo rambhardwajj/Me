@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import '../../uber.css';
 import CopyLink from '@/components/uber/CopyLink';
 import DocShell, { MAILTO } from '@/components/uber/DocShell';
 import { Icon } from '@/components/uber/icons';
 import { PROFILE } from '@/lib/data';
 import { BILLBOARD, trip } from '@/lib/uber';
-import { CASE_IDS, PROPOSAL_HREF, WORK_HREF, caseHref, getCase } from '@/lib/uber-cases';
+import { CASE_IDS, CASE_MOVED, PROPOSAL_HREF, WORK_HREF, caseHref, getCase } from '@/lib/uber-cases';
 
 export function generateStaticParams() {
   return CASE_IDS.map((slug) => ({ slug }));
@@ -23,14 +23,17 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 /**
- * One case study, in the same order every time: Problem, My role, What I did, Result, What I would do differently.
- * A part with nothing real to say is left out (the gaps are listed in lib/uber-cases.ts). The picture comes first.
+ * One case study, in the same order every time: Problem, My role, What I owned, What I did (by theme), Results, How I worked,
+ * What I would do differently. A part with nothing real to say is left out (the gaps are listed in lib/uber-cases.ts).
  */
 export default async function CasePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  const moved = CASE_MOVED[slug];
+  if (moved) permanentRedirect(caseHref(moved));
   const c = getCase(slug);
   if (!c) notFound();
   const { t } = c;
+  const d = c.detail;
   const next = trip(CASE_IDS[(CASE_IDS.indexOf(c.slug) + 1) % CASE_IDS.length]);
   const rows = [...(t.receipt ?? [])].filter((r) => r.value !== t.result?.value);
 
@@ -72,49 +75,100 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
               ))}
             </ul>
           </section>
-          {t.did && (
+          {d && (
             <section>
-              <h2>What I did</h2>
-              <ul className="ub-ticks">
-                {t.did.map((x) => (
-                  <li key={x}>
-                    <i aria-hidden="true">
-                      <Icon name="check" size={12} w={3.2} />
-                    </i>
-                    <span>{x}</span>
-                  </li>
-                ))}
-              </ul>
+              <h2>What I owned</h2>
+              <p>{d.owned}</p>
             </section>
           )}
-          {(t.result || t.proof) && (
-            <section className="ub-case-result">
-              <h2>Result</h2>
-              {t.result && (
-                <p className="ub-bigstat">
-                  <b>{t.result.value}</b>
-                  <span>{t.result.sub}</span>
-                </p>
-              )}
-              {t.proof && (
-                <p className="ub-case-proof">
-                  <b>{t.proof.title}</b>
-                  {[t.proof.badge, t.proof.note].filter(Boolean).map((x) => (
-                    <span key={x}>{x}</span>
+          {d ? (
+            <section className="ub-case-work">
+              <h2>What I did</h2>
+              {d.work.map((g) => (
+                <div key={g.title}>
+                  <h3>{g.title}</h3>
+                  <ul className="ub-ticks">
+                    {g.points.map((x) => (
+                      <li key={x}>
+                        <i aria-hidden="true">
+                          <Icon name="check" size={12} w={3.2} />
+                        </i>
+                        <span>{x}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </section>
+          ) : (
+            t.did && (
+              <section>
+                <h2>What I did</h2>
+                <ul className="ub-ticks">
+                  {t.did.map((x) => (
+                    <li key={x}>
+                      <i aria-hidden="true">
+                        <Icon name="check" size={12} w={3.2} />
+                      </i>
+                      <span>{x}</span>
+                    </li>
                   ))}
-                </p>
-              )}
-              {rows.length > 0 && (
-                <dl className="ub-receipt">
-                  {rows.map((r) => (
-                    <div key={r.label}>
-                      <dt>{r.label}</dt>
-                      <i aria-hidden="true" />
-                      <dd>{r.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
+                </ul>
+              </section>
+            )
+          )}
+          {d ? (
+            <section className="ub-case-result ub-case-nums">
+              <h2>Results</h2>
+              <dl>
+                {d.numbers.map((n) => (
+                  <div key={n.label}>
+                    <dt>{n.label}</dt>
+                    <dd>{n.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ) : (
+            (t.result || t.proof) && (
+              <section className="ub-case-result">
+                <h2>Result</h2>
+                {t.result && (
+                  <p className="ub-bigstat">
+                    <b>{t.result.value}</b>
+                    <span>{t.result.sub}</span>
+                  </p>
+                )}
+                {t.proof && (
+                  <p className="ub-case-proof">
+                    <b>{t.proof.title}</b>
+                    {[t.proof.badge, t.proof.note].filter(Boolean).map((x) => (
+                      <span key={x}>{x}</span>
+                    ))}
+                  </p>
+                )}
+                {rows.length > 0 && (
+                  <dl className="ub-receipt">
+                    {rows.map((r) => (
+                      <div key={r.label}>
+                        <dt>{r.label}</dt>
+                        <i aria-hidden="true" />
+                        <dd>{r.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+              </section>
+            )
+          )}
+          {d?.how && (
+            <section>
+              <h2>How I worked</h2>
+              <p className="ub-case-how">
+                {d.how.map((x) => (
+                  <span key={x}>{x}</span>
+                ))}
+              </p>
             </section>
           )}
           {c.differently && (

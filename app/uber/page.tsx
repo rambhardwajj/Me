@@ -5,6 +5,8 @@ import UberPage from '@/components/uber/UberPage';
 import { PROFILE } from '@/lib/data';
 import { BILLBOARD, TRIBUTE_LONG } from '@/lib/uber';
 import { THEME_SCRIPT } from '@/lib/uber-cases';
+
+const SPLASH_SCRIPT = `try{var e=document.querySelector('.ub');if(sessionStorage.getItem('ub-launched'))e.dataset.launched='1';else sessionStorage.setItem('ub-launched','1')}catch(e){}`;
 import { FONTS } from './fonts';
 
 const title = `${PROFILE.name}, product manager · Ram for Uber`;
@@ -35,6 +37,8 @@ export default function Uber() {
         <LazyMiniRam />
       </UberPage>
       <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      {/* the launch animation plays once a visit: coming back from a case page goes straight to the app */}
+      <script dangerouslySetInnerHTML={{ __html: SPLASH_SCRIPT }} />
     </>
   );
 }

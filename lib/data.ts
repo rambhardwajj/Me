@@ -15,7 +15,7 @@ export const PROFILE = {
   portrait: 'https://res.cloudinary.com/ewpg7mfj/image/upload/c_fill,g_face,ar_4:5,w_900,z_0.7/f_auto,q_auto/v1792300638/P1182901_nwx7t6.jpg',
   availability: 'Open to Product Manager roles',
   pitch:
-    `I’m Ram, a Product Manager and former software engineer. I’ve scaled an AI SaaS LMS from ${FIG.users} users and from ${FIG.mrr} MRR, shipped iOS and Android ride-hailing apps with ${FIG.drivers} drivers onboarded, and built a D2C brand to ${FIG.sales} in sales.`,
+    `I’m Ram, a Product Manager and former software engineer. I’ve scaled a venture from ${FIG.mrr} MRR, built and sold a ride-hailing app with ${FIG.drivers} drivers onboarded, and built a D2C brand to ${FIG.sales} in sales.`,
   location: 'Gurugram, India',
   timezone: 'Asia/Kolkata',
   status: 'Open to product leadership, founder’s office & strategy roles', // TODO: confirm target roles
@@ -33,7 +33,7 @@ export const PROFILE = {
 export type Metric = { prefix?: string; value: number; suffix?: string; decimals?: number; label: string; note: string };
 
 export const METRICS: Metric[] = [
-  { prefix: '$', value: 10, suffix: 'K', label: `MRR, up from ${FIG.mrrFrom}`, note: 'Synappses, in 4 months' },
+  { prefix: '$', value: 6, suffix: 'K', label: `MRR, up from ${FIG.mrrFrom}`, note: 'Newral' },
   { value: 70, suffix: 'K', label: 'Users, up from 5K', note: 'Synappses AI SaaS LMS' },
   { prefix: '₹', value: 7.2, suffix: 'L', decimals: 1, label: 'D2C sales in 2 months', note: 'unBothrrd' },
   { value: 4, suffix: '/14K', label: 'Global award winners', note: 'Ciena’s annual award' },
@@ -52,7 +52,7 @@ export const ACHIEVEMENTS: { year: string; title: string; context: string; metri
   { year: '2026', title: 'Won the YC VibeCon Wingathon', context: 'National hackathon in Bangalore: built and pitched the best product in 24 hours', metric: 'Top 10 of 30,000', tag: 'Tech', photo: 'wingathon' },
   { year: '2026', title: 'First core member, Netflix Fraternity', context: 'Masters’ Union', metric: '4 of 430', tag: 'Leadership', photo: 'masters-union' },
   { year: '2026', title: `Built unBothrrd to ${FIG.sales} in sales`, context: 'D2C lifestyle brand: dropshipping campaigns, sourcing, suppliers and pricing, in 2 months', metric: `${FIG.sales} in sales`, tag: 'Product', photo: 'masters-union' },
-  { year: '2026', title: 'Scaled Synappses', context: 'AI-powered SaaS LMS, owning positioning, pricing and segments', metric: `5K → ${FIG.usersTo} users · ${FIG.mrrFrom} → ${FIG.mrrTo} MRR`, tag: 'Product' },
+  { year: '2026', title: 'Scaled Newral', context: 'Newral: GTM, pricing, customer acquisition and monetisation', metric: `${FIG.mrrFrom} → ${FIG.mrrTo} MRR`, tag: 'Product' },
   { year: '2026', title: 'Shipped TruCost to both app stores', context: 'Ride-hailing with an in-cab tablet, plus a contract closed', metric: `${FIG.drivers} drivers onboarded`, tag: 'Product', photo: 'trucost' },
   { year: '2026', title: 'Launched LeetCase from PRD to MVP', context: 'Case and guesstimate practice for MBA aspirants', metric: `${FIG.leetUsers} users`, tag: 'Product', photo: 'leetcase' },
   { year: '2026', title: 'Mentored students for Google Summer of Code', context: 'Students Affairs Head, 100xSchool Super 30', metric: '30+ students', tag: 'Leadership' },
@@ -182,7 +182,7 @@ export const EXPERIENCE: Job[] = [
     slug: 'newral',
     accent: '#3b82f6',
     metrics: [
-      { prefix: '$', value: 10, suffix: 'K', label: `MRR, from ${FIG.mrrFrom} in 4 months` },
+      { prefix: '$', value: 6, suffix: 'K', label: `MRR, from ${FIG.mrrFrom}` },
       { value: 70, suffix: 'K', label: 'users, from 5K' },
       { prefix: '−', value: 30, suffix: '%', label: 'cloud costs' },
     ],
@@ -190,20 +190,20 @@ export const EXPERIENCE: Job[] = [
     logo: { text: 'N', bg: 'linear-gradient(135deg, #2563eb, #1e3a8a)', src: '/images/logos/newral.png' },
     type: 'Full-time',
     location: 'Noida',
-    summary: `Product studio behind Synappses, an AI-powered SaaS LMS: ${FIG.users} users, ${FIG.mrr} MRR in 4 months, 30% lower cloud costs.`,
+    summary: `Product studio behind Synappses, an AI SaaS LMS: ${FIG.mrr} MRR, 50% lower cloud costs.`,
     highlights: ['Best Employee, 2025', 'Won the YC VibeCon Wingathon, representing Newral'],
     // The résumé gives one span for Newral (Oct 2025 to May 2026) and two titles. The month each role began is from Ram's own timeline.
     roles: [
       {
-        title: 'Product Manager, Synappses',
+        title: 'Product Lead',
         start: '2026-05',
         end: '2026-05',
         groups: [
           {
             heading: 'Product strategy & go-to-market',
             points: [
-              `Scaled Synappses from ${FIG.users} users and from ${FIG.mrr} MRR in 4 months by owning positioning, pricing and segments`,
-              'Doubled DAU through A/B-tested feature launches, and raised retention 18% with gamification and daily engagement',
+              `Scaled the business from ${FIG.mrr} MRR by structuring GTM, pricing, customer acquisition and monetisation alongside the Founder`,
+              'Doubled user engagement by planning and prioritising in-product campaigns that lifted feature adoption and retention',
               'Improved CSAT by 21% by building an automated customer feedback system that sped up issue resolution and escalations',
             ],
           },
@@ -256,7 +256,7 @@ export const EXPERIENCE: Job[] = [
     highlights: ['EDST Customer’s First Award: first new grad ever, 4 of 14,000', 'Top 10, CienaGPT AI Hackathon (of 800)'],
     roles: [
       {
-        title: 'IT Applications Solutions Engineer',
+        title: 'IT Applications Analyst',
         start: '2024-07',
         end: '2025-10',
         groups: [
@@ -449,7 +449,7 @@ export const JOURNEY: Moment[] = [
     year: '2024',
     date: 'Jul 2024',
     kind: 'Role',
-    title: 'IT Applications Solutions Engineer',
+    title: 'IT Applications Analyst',
     org: 'Ciena · Communications & Collaborations',
     body: 'Converted to full-time, leading product initiatives in enterprise automation, internal tool adoption and operational transformation.',
     points: ['Saved 4+ hours a day across 5+ global teams', 'Cut SLA breaches 35% with new workflows', 'Eliminated $30K+ in annual software costs'],
@@ -545,10 +545,10 @@ export const JOURNEY: Moment[] = [
     year: '2026',
     date: 'May 2026',
     kind: 'Role',
-    title: 'Product Manager, Synappses',
+    title: 'Product Lead',
     org: 'Newral · until May 2026',
     body: 'Owned positioning, pricing and segments for Synappses, Newral’s AI-powered SaaS LMS.',
-    points: [`Scaled it from ${FIG.users} users and from ${FIG.mrr} MRR in 4 months`, 'Doubled DAU through A/B-tested feature launches', 'Raised retention 18% with gamification and daily engagement'],
+    points: [`Scaled the business from ${FIG.mrr} MRR alongside the Founder`, 'Doubled user engagement with in-product campaigns', 'Increased platform traffic by 25%'],
     image: 'https://res.cloudinary.com/ewpg7mfj/image/upload/c_fill,g_auto,ar_16:9,w_1200/f_auto,q_auto/v1792314872/Screenshot_2026-10-18_at_2.44.07_PM_bdyrtu.png',
     imageHint: 'You with the Newral team',
   },
@@ -668,10 +668,9 @@ export const PROJECTS: Project[] = [
     period: 'Oct 2025 – May 2026',
     pitch: 'An AI-powered SaaS LMS.',
     problem: '',
-    did: [`Scaled it from ${FIG.users} users and from ${FIG.mrr} MRR in 4 months by owning positioning, pricing and segments`, 'Doubled DAU through A/B-tested feature launches, and raised retention 18% with gamification and daily engagement', 'Led a 20-member cross-functional team, shipping 20% more story points per sprint'],
+    did: ['Led a 20-member cross-functional team across product, operations and GTM', 'Designed the investor pitch deck: product vision, market opportunity and growth strategy', `Part of Newral, which grew from ${FIG.mrr} MRR`],
     metrics: [
-      { value: `5K → ${FIG.usersTo}`, label: 'users' },
-      { value: `${FIG.mrrFrom} → ${FIG.mrrTo}`, label: 'MRR in 4 months' },
+      { value: `${FIG.mrrFrom} → ${FIG.mrrTo}`, label: 'MRR at Newral' },
       { value: '20', label: 'person team led' },
     ],
     stack: ['B2B SaaS', 'AI', 'EdTech', 'Pricing'],

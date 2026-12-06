@@ -1,0 +1,222 @@
+'use client';
+
+import type { CSSProperties, ReactNode } from 'react';
+import { RIDE, STOPS, STOP_LINE, STOP_TITLE, monthLabel, routeOf, type Stop, type Trip, type TripId } from '@/lib/uber';
+import { stopPhoto, tripPhotos } from '@/lib/uber-photos';
+import Mark from './Mark';
+import { useDriveClock } from './useDriveClock';
+
+/*
+ * The road, seen from the driver's seat: a gallery corridor with two white walls and the road for a floor.
+ * The corridor is a ring. Both walls bend the same way, so the road curves out of sight ahead. The stops hang on alternate walls as pictures, each with a
+ * label under it: what the stop was, and in one line what Ram did there (Ram, 6 Dec 2026). The picture the car has reached swings out to face the viewer.
+ *
+ * On a ride it stands beside the phone in place of a second map and ends at the lit doorway of the destination.
+ * The ride through the whole story passes every stop, ending at Masters' Union.
+ *
+ * Everything on screen is worked out from one number, how far round the ring the car is. Nothing here is pressed:
+ * the phone holds every control.
+ */
+
+/** One stretch between two frames, and the wait at each frame, in milliseconds. The phone's car keeps the same time. */
+const TRAVEL = 1700;
+const WAIT = 1100;
+/** A long ride (the whole story) moves a little quicker, so it does not outstay its welcome. */
+const timing = (legs: number) => (legs > 8 ? { travel: 1300, wait: 800 } : { travel: TRAVEL, wait: WAIT });
+
+type Item = { s: Stop; kicker: string; trip: TripId };
+
+/**
+ * Every stop of Ram's story in the order the gallery shows it: oldest first, ending at Masters' Union,
+ * where he is now. LeetCase, launched from there, hangs just before it.
+ */
+const STORY: Stop[] = (() => {
+  const all = STOPS.filter((x) => x.type !== 'you').sort((a, b) => a.when.localeCompare(b.when));
+  return [...all.filter((x) => x.id !== 'masters-union'), ...all.filter((x) => x.id === 'masters-union')];
+})();
+
+/** The pictures a ride passes: a place's own stops, or for the ride through the whole story, every stop there is. */
+function framesOf(t: Trip): Item[] {
+  if (t.id === 'story') return STORY.map((s, i) => ({ s, kicker: `Stop ${i + 1} of ${STORY.length}`, trip: s.trip }));
+  const { pickup, stops } = routeOf(t);
+  return [...(pickup ? [{ s: pickup, kicker: RIDE.route.pickup, trip: t.id }] : []), ...stops.map((s, i) => ({ s, kicker: `Stop ${i + 1} of ${stops.length}`, trip: t.id }))];
+}
+
+/** How long a ride to this destination lasts: one stretch for each picture, the last one ending at the door. */
+export function rideMs(t: Trip): number {
+  const legs = Math.max(1, framesOf(t).length);
+  const { travel, wait } = timing(legs);
+  return legs * travel + (legs - 1) * wait;
+}
+
+/** Sizes of the corridor, in its own pixels. */
+const R = 1500; // from the middle of the ring to the middle of the road
+const HALF = 470; // from the middle of the road to a wall
+const NEAR = 300; // how far ahead the frame the car is at hangs
+const PANELS = 26; // flat pieces each wall, the floor and the roof are built from
+/** Which way the road bends: 1 to the right (clockwise from above), -1 to the left (anti-clockwise). */
+const BEND = -1;
+const MIN_SLOTS = 12; // fewer pictures than this are hung again further round, so the ring is never bare
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const ease = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+const date = (x: Stop) => (x.monthAssumed ? x.when.slice(0, 4) : monthLabel(x.when, true));
+const rad = (x: number) => `${x.toFixed(5)}rad`;
+
+/** The strip under the scene. At a picture it says only which stop this is and when: the picture's own label says the rest. */
+type Caption = { kicker: string; title: string; when: string; line: string; slim?: boolean };
+
+const captionOf = (x: Item): Caption => ({ kicker: x.kicker, title: STOP_TITLE[x.s.id], when: date(x.s), line: '', slim: true });
+
+/** The two walls, the road and the roof: the same for every ride, so they are worked out once. */
+const SHELL = Array.from({ length: PANELS }, (_, i) => {
+  const a = (i / PANELS) * Math.PI * 2;
+  const chord = (r: number) => 2 * r * Math.tan(Math.PI / PANELS) + 2;
+  const outer = chord(R + HALF);
+  const inner = chord(R - HALF);
+  return (
+    <div key={i} className="cor-seg" style={{ transform: `rotateY(${rad(-BEND * a)})` }}>
+      <div className="cor-wall l" style={{ width: outer, marginLeft: -outer / 2, transform: `translate3d(${-BEND * (R + HALF)}px, 0, 0) rotateY(90deg)` }} />
+      <div className="cor-wall r" style={{ width: inner, marginLeft: -inner / 2, transform: `translate3d(${-BEND * (R - HALF)}px, 0, 0) rotateY(90deg)` }} />
+      <div className="cor-floor" style={{ height: outer, marginTop: -outer / 2, transform: `translate3d(${-BEND * R}px, 300px, 0) rotateX(90deg)` }} />
+      <div className="cor-roof" style={{ height: outer, marginTop: -outer / 2, transform: `translate3d(${-BEND * R}px, -300px, 0) rotateX(90deg)` }} />
+    </div>
+  );
+});
+
+/**
+ * The ring itself. `items` are hung one to a slot, again and again until the ring is full; `at` is the slot the car
+ * is at. `door` closes the road at that slot with the destination's doorway.
+ */
+function Ring({ items, at, door }: { items: Item[]; at: number; door?: { slot: number; trip: Trip; name: string } }) {
+  const n = items.length + (door ? 1 : 0);
+  const slots = Math.max(1, Math.ceil(MIN_SLOTS / Math.max(1, n))) * Math.max(1, n);
+  const gap = (Math.PI * 2) / slots; // the angle from one frame to the next
+  const lead = NEAR / R;
+  return (
+    <div className="cor-scene">
+      <div className="cor-world" style={{ transform: `translate3d(${BEND * R}px, 0, 0) rotateY(${rad(BEND * at * gap)})` }}>
+        {SHELL}
+        {Array.from({ length: slots }, (_, j) => {
+          const k = j % n;
+          if (k >= items.length) return null; // the door's slot
+          const { s, trip } = items[k];
+          // how far ahead of the car this slot is
+          const d = j - at;
+          // a frame the car has passed is behind the viewer, and one far round the bend is hidden by the wall
+          // on a ride the pictures past the door are never reached
+          if (door && j > door.slot) return null;
+          // it stays in the page, unseen, so its photo is already loaded when the car comes round to it
+          const hidden = d < -0.75 || d > 6.5;
+          const left = j % 2 === 0;
+          // 1 when the car is at this frame, falling to 0 half a stretch either side
+          const face = Math.max(0, 1 - Math.abs(d) * 2.2);
+          const turn = lerp(90, 16, ease(face)) * (left ? 1 : -1) * BEND;
+          const off = lerp(HALF - 6, 250, ease(face)) * (left ? 1 : -1);
+          const photo = stopPhoto(s.id) ?? (s.type === 'place' ? (tripPhotos(trip)[0] ?? null) : (tripPhotos(s.trip)[0] ?? null));
+          return (
+            <figure
+              key={j}
+              className={`cor-frame ${face > 0.5 ? 'on' : ''} ${hidden ? 'out' : ''}`}
+              style={{ transform: `rotateY(${rad(-BEND * (lead + j * gap))}) translate3d(${(-BEND * (R + off)).toFixed(1)}px, -34px, 0) rotateY(${turn.toFixed(2)}deg)` } as CSSProperties}
+            >
+              <span className="cor-pic">
+                {photo ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img className={photo.contain ? 'contain' : ''} src={photo.src} alt="" width={640} height={400} decoding="async" />
+                ) : (
+                  <Mark id={trip} size={72} />
+                )}
+              </span>
+              <figcaption>
+                <b>{STOP_TITLE[s.id]}</b>
+                <span>{STOP_LINE[s.id]}</span>
+              </figcaption>
+            </figure>
+          );
+        })}
+        {/* the door is hung only once the car is near it: on a full ring it stands just behind the start, and showed through there */}
+        {door && door.slot - at < 6.5 && (
+          <div className="cor-door" style={{ transform: `rotateY(${rad(-BEND * (lead + door.slot * gap + 260 / R))}) translate3d(${-BEND * R}px, 0, 0)` }}>
+            <span className="cor-door-logo">
+              <Mark id={door.trip.id} size={120} />
+            </span>
+            <b>{door.name}</b>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Plate({ c }: { c: Caption }) {
+  return (
+    <div className={`cor-plate ${c.slim ? 'slim' : ''}`}>
+      <small>{c.kicker}</small>
+      {!c.slim && <b>{c.title}</b>}
+      {c.when && <span>{c.when}</span>}
+      {c.line && <p>{c.line}</p>}
+    </div>
+  );
+}
+
+type Props = {
+  trip: Trip;
+  /** The drive's name; a new one drives again, null means no drive is running. */
+  drive: string | null;
+  skip?: string | null;
+  /** The ride is still being requested: the car waits at the first frame. */
+  waiting: boolean;
+  /** The drive is over: the view rests at the door. */
+  arrived: boolean;
+  reducedMotion: boolean;
+  onDone: () => void;
+  /** A card laid over the top-right corner (the request, while it runs). */
+  dock?: ReactNode;
+};
+
+/** A ride to one place: round the bend past its stops, to its doorway. */
+export default function Corridor({ trip, drive, skip, waiting, arrived, reducedMotion, onDone, dock }: Props) {
+  const frames = framesOf(trip);
+  // the car's places to be: each frame, then the door
+  const last = frames.length;
+  const legs = Math.max(1, last);
+  const { travel, wait } = timing(legs);
+  const total = legs * travel + (legs - 1) * wait;
+  const clock = useDriveClock(drive, reducedMotion ? 0 : total, { skip, onDone });
+
+  // where the car is, counted in frames: 0 at the first, `last` at the door
+  let at = 0;
+  if (waiting) at = 0;
+  else if (arrived || !drive || clock >= 1) at = last;
+  else {
+    const t = clock * total;
+    const leg = Math.min(legs - 1, Math.floor(t / (travel + wait)));
+    at = leg + ease((t - leg * (travel + wait)) / travel);
+  }
+  const whole = trip.id === 'story';
+  const now = Math.round(at);
+  const caption = now >= last ? { kicker: RIDE.route.drop, title: whole ? 'Today' : trip.name, when: trip.leg?.[1].when ?? '', line: trip.sub } : captionOf(frames[now]);
+
+  return (
+    <div className="cor" role="img" aria-label={`A curved gallery corridor on the way to ${trip.name}. ${caption.kicker}: ${caption.title}.${now < last ? ` ${STOP_LINE[frames[now].s.id]}` : ''}`}>
+      <Ring items={frames} at={at} door={{ slot: last, trip, name: whole ? 'Today' : trip.name }} />
+      <Plate key={caption.title} c={caption} />
+      {dock && <div className="cor-dock">{dock}</div>}
+    </div>
+  );
+}
+
+/**
+ * The full story, told one stop at a time: the phone steps through the stops, and the corridor walks to each one.
+ * `at` is 0 before the first stop, then the number of the stop being told. The telling itself is docked on top.
+ */
+export function Walk({ trip, stops, at, dock }: { trip: Trip; stops: Stop[]; at: number; dock?: ReactNode }) {
+  const items: Item[] = stops.map((s, i) => ({ s, kicker: `Stop ${i + 1} of ${stops.length}`, trip: s.type === 'you' ? trip.id : s.trip }));
+  const now = Math.max(0, Math.min(items.length - 1, at - 1));
+  return (
+    <div className="cor step" role="img" aria-label={`A curved gallery corridor through ${trip.name}. ${items[now].kicker}: ${STOP_TITLE[items[now].s.id]}. ${STOP_LINE[items[now].s.id]}`}>
+      <Ring items={items} at={now} />
+      {dock && <div className="cor-dock tale">{dock}</div>}
+    </div>
+  );
+}

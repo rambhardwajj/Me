@@ -12,7 +12,7 @@ export type Tab = 'home' | 'services' | 'activity' | 'account';
 export type HomeTab = 'ram' | 'shipped' | 'journey';
 export type Mode = 'quick' | 'full';
 export type Screen = { s: 'tab'; tab: Tab } | { s: 'search' } | { s: 'inbox' } | { s: 'idea' } | { s: 'choose'; trip: TripId } | { s: 'finding'; trip: TripId; mode: Mode } | { s: 'details'; trip: TripId; mode: Mode };
-export type Sheet = null | 'switch' | 'reserve' | 'lost';
+export type Sheet = null | 'switch' | 'reserve' | 'lost' | 'route';
 
 /**
  * Where the visitor is in Ram's app. One copy of this state drives two things:
@@ -41,6 +41,8 @@ export function useRide() {
   const [look, setLookState] = useState<{ stop?: StopId; trip: TripId } | null>(null);
   /** The destination being pointed at in the phone, and where its icon is (in phone pixels), for the thought cloud. */
   const [peek, setPeek] = useState<{ trip: TripId; x: number; y: number } | null>(null);
+  /** The place being pointed at, in the phone or on the board beside it: its logo and its sheet lift together. */
+  const [glow, setGlow] = useState<TripId | null>(null);
   /** The project whose details are open in the modal. */
   const [project, setProjectOnly] = useState<TripId | null>(null);
   /** The project the car has just driven to: its details open as "You have arrived", not as plain details. */
@@ -67,7 +69,7 @@ export function useRide() {
   /** Where the reader is in a full story, by trip: 0 is the start, then one step for each of its stops. */
   const [story, setStory] = useState<{ trip: string; i: number }>({ trip: '', i: 0 });
   /** The side of Ram on show in About. */
-  const [facet, setFacet] = useState<FacetId>('roots');
+  const [facet, setFacet] = useState<FacetId>('engineering');
   /** Counts moves between screens, so the keyboard can follow each one. */
   const [moves, setMoves] = useState(0);
   const opener = useRef<HTMLElement | null>(null);
@@ -117,6 +119,15 @@ export function useRide() {
     opener.current = document.activeElement as HTMLElement | null;
     setSheet(s);
   }, []);
+  /** The destination whose route sheet is open. */
+  const [routeTrip, setRouteTrip] = useState<TripId | null>(null);
+  const openRoute = useCallback(
+    (id: TripId) => {
+      setRouteTrip(id);
+      openSheet('route');
+    },
+    [openSheet],
+  );
   const closeSheet = useCallback(() => {
     setSheet(null);
     const el = opener.current;
@@ -233,7 +244,8 @@ export function useRide() {
   // what the panel beside the phone should show for this moment
   const onTrip = screen.s === 'choose' || screen.s === 'finding' || screen.s === 'details' ? getTrip(screen.trip) : null;
   const onJourney = screen.s === 'tab' && screen.tab === 'home' && homeTab === 'journey';
-  const where: ScreenKey = sheet ?? (screen.s === 'tab' ? (screen.tab === 'home' ? (homeTab === 'ram' ? 'home' : homeTab) : screen.tab) : screen.s);
+  // the route sheet is a look ahead from Home, not a place of its own: the panel beside the phone stays on Home
+  const where: ScreenKey = (sheet === 'route' ? null : sheet) ?? (screen.s === 'tab' ? (screen.tab === 'home' ? (homeTab === 'ram' ? 'home' : homeTab) : screen.tab) : screen.s);
   /** The trip a Journey selection opens. */
   const jf = forward(journey);
   const journeyTrip: TripId = stop(jf.to).type === 'you' ? (jf.from === 'st-dominics' ? 'story' : stop(jf.from).trip) : stop(jf.to).trip;
@@ -246,8 +258,8 @@ export function useRide() {
   const skipDrive = () => driveKey && setDriveSkip(driveKey);
 
   return {
-    driveKey, driveDone, setDriveDone, driveSkip, skipDrive, story, setStory, rideWaiting, startRide, ideaPlay, setIdeaPlay, replayIdea, goIdea, ideaSeek,
-    stack, setStack, screen, homeTab, setHomeTab, sheet, mode, setMode, journey, setJourney, setEnd, swapEnds, hot, setHot, look, setLook, peek, setPeek, project, setProject, arrivedAt, survey, setSurvey, ideaStep, setIdeaStep, facet, setFacet, moves, step,
+    driveKey, driveDone, setDriveDone, driveSkip, skipDrive, story, setStory, rideWaiting, startRide, routeTrip, openRoute, ideaPlay, setIdeaPlay, replayIdea, goIdea, ideaSeek,
+    stack, setStack, screen, homeTab, setHomeTab, sheet, mode, setMode, journey, setJourney, setEnd, swapEnds, hot, setHot, look, setLook, peek, setPeek, glow, setGlow, project, setProject, arrivedAt, survey, setSurvey, ideaStep, setIdeaStep, facet, setFacet, moves, step,
     push, back, goTab, openSheet, closeSheet, ride, driveTo, landed, skipRide, arrive, driveNo,
     where, onTrip, onJourney, journeyTrip, route, tripMode,
   };
