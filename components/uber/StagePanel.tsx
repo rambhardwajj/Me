@@ -23,6 +23,8 @@ import {
   minutesAway,
   monthLabel,
   ownStops,
+  rideEvents,
+  STOP_LINE,
   stop,
   trip as getTrip,
   type PersonaId,
@@ -257,7 +259,7 @@ export default function StagePanel({ app, persona, reducedMotion }: Props) {
     const legTo = rideId && leg && onTrip ? (stop(rideId).name !== onTrip.name ? `To ${stop(rideId).name}, ${leg.city}` : leg.city === GEO_HOME.city ? `Across ${leg.city}` : `${GEO_HOME.city} to ${leg.city}`) : '';
     // what happened there, in order: the dots on the road to it
     const requesting = screen.s === 'finding' && !!onTrip;
-    const legEvents = leg && onTrip ? STOPS.filter((x) => x.type === 'dot' && x.trip === onTrip.id) : [];
+    const legEvents = leg && onTrip ? rideEvents(onTrip) : [];
     if (requesting) {
       side = <PreRide step={rideStep} name={onTrip!.name} waiting={app.rideWaiting} />;
     } else if (leg && quick && !arrived && passing && legEvents.some((x) => x.id === passing.id)) {
@@ -265,7 +267,7 @@ export default function StagePanel({ app, persona, reducedMotion }: Props) {
       const n = legEvents.findIndex((x) => x.id === passing.id) + 1;
       const tell = stopStory(passing.id);
       side = (
-        <Brief label={`Now passing · ${n} of ${legEvents.length}`} bar={n / (legEvents.length + 1)} photo={stopPhoto(passing.id)} meta={when(passing)} name={STOP_TITLE[passing.id]} text={tell.body ? firstSentence(tell.body) : undefined} />
+        <Brief label={`Now passing · ${n} of ${legEvents.length}`} bar={n / (legEvents.length + 1)} photo={stopPhoto(passing.id)} meta={when(passing)} name={STOP_TITLE[passing.id]} text={tell.body ? firstSentence(tell.body) : STOP_LINE[passing.id]} />
       );
     } else if (leg && quick && !arrived) {
       side = (
@@ -295,7 +297,7 @@ export default function StagePanel({ app, persona, reducedMotion }: Props) {
           photo={s ? stopPhoto(s.id) : tripPhotos(onTrip!.id)[0]}
           meta={s ? (s.type === 'you' ? 'Now' : `${REROUTE[s.id] ? `${REROUTE[s.id]} · ` : ''}${when(s)} · ${minLabel(minutesAway(s.when))} away`) : undefined}
           name={tell ? tell.title : onTrip!.name}
-          text={tell ? tell.body || undefined : `${own.length} ${own.length === 1 ? 'stop' : 'stops'}, in the order they happened. Press Start in the phone: the car drives to each one and waits while you read.`}
+          text={tell && s ? tell.body || STOP_LINE[s.id] : `${own.length} ${own.length === 1 ? 'stop' : 'stops'}, in the order they happened. Press Start in the phone: the car drives to each one and waits while you read.`}
         />
       );
     } else if (onTrip && inDetails) {

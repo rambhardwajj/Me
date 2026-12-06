@@ -1,4 +1,4 @@
-import { STOPS, stop, type Stop, type StopId, type Trip, type TripId } from './uber';
+import { RIDE_STOPS, STOPS, rideEvents, stop, type Stop, type StopId, type Trip, type TripId } from './uber';
 import ROUTES from './uber-routes.json';
 
 /**
@@ -119,6 +119,9 @@ const STOP_AT = {} as Record<StopId, number>;
   }
 }
 
+// a stop that is only on its own place's ride has no spot on the long road: it stands at that place
+for (const s of RIDE_STOPS) STOP_AT[s.id] = PLACE_AT[INSTITUTE[s.trip] ?? 'you'];
+
 export type Mark = { stop: Stop; at: number; pin: boolean };
 export type Path = {
   pts: XY[];
@@ -173,7 +176,7 @@ export function ridePath(t: Trip): Path | null {
   const pts = line(saved.rides?.[id], GEO_HOME, PLACE_GEO[id]);
   const institute = stop(id);
   // what happened there, in order. The place itself is the last thing reached
-  const events = STOPS.filter((s) => s.type === 'dot' && s.trip === t.id);
+  const events = rideEvents(t);
   const marks: Mark[] = [{ stop: stop('you'), at: 0, pin: true }, ...events.map((s, i) => ({ stop: s, at: (i + 1) / (events.length + 1), pin: false })), { stop: institute, at: 1, pin: true }];
   return { pts, marks, ride: { place: PLACE_GEO[id], institute, name: t.name } };
 }

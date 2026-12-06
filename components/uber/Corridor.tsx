@@ -2,7 +2,7 @@
 
 import type { CSSProperties, ReactNode } from 'react';
 import { RIDE, STOPS, STOP_LINE, STOP_TITLE, monthLabel, routeOf, type Stop, type Trip, type TripId } from '@/lib/uber';
-import { stopPhoto, tripPhotos } from '@/lib/uber-photos';
+import { stopPhoto } from '@/lib/uber-photos';
 import Mark from './Mark';
 import { useDriveClock } from './useDriveClock';
 
@@ -112,7 +112,8 @@ function Ring({ items, at, door }: { items: Item[]; at: number; door?: { slot: n
           const face = Math.max(0, 1 - Math.abs(d) * 2.2);
           const turn = lerp(90, 16, ease(face)) * (left ? 1 : -1) * BEND;
           const off = lerp(HALF - 6, 250, ease(face)) * (left ? 1 : -1);
-          const photo = stopPhoto(s.id) ?? (s.type === 'place' ? (tripPhotos(trip)[0] ?? null) : (tripPhotos(s.trip)[0] ?? null));
+          // a stop with no photo of its own says so, rather than borrow another stop's: Ram reads these as his list of photos to send
+          const photo = stopPhoto(s.id);
           return (
             <figure
               key={j}
@@ -124,7 +125,10 @@ function Ring({ items, at, door }: { items: Item[]; at: number; door?: { slot: n
                   // eslint-disable-next-line @next/next/no-img-element
                   <img className={photo.contain ? 'contain' : ''} src={photo.src} alt="" width={640} height={400} decoding="async" />
                 ) : (
-                  <Mark id={trip} size={72} />
+                  <span className="cor-owed">
+                    <Mark id={trip} size={44} />
+                    <b>{RIDE.owedPhoto}</b>
+                  </span>
                 )}
               </span>
               <figcaption>

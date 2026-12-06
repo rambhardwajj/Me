@@ -7,7 +7,7 @@ import {
   ACCENT,
   EXPERIENCE,
   LOGO,
-  STOPS,
+  stopsOf,
   minLabel,
   monthLabel,
   trip as getTrip,
@@ -116,12 +116,12 @@ export default function ProjectDialog({
   const extra = t?.proof && !fromProof ? [t.proof.title, t.proof.badge].filter((x): x is string => !!x && !said(x)) : [];
   const rows = [...marks, ...extra];
   /** The road through this place: its own stops in order, or failing those the two ends of its ride. */
-  const own = id ? STOPS.filter((x) => x.type !== "you" && x.trip === id).sort((a, b) => a.when.localeCompare(b.when)) : [];
+  const own = id ? stopsOf(id) : [];
   const journey = own.length
     ? own.map((x) => ({ when: x.monthAssumed ? x.when.slice(0, 4) : monthLabel(x.when, true), title: stopStory(x.id).title || x.name }))
     : (t?.leg ?? []).map((l) => ({ when: l.when, title: l.title }));
   const events = id
-    ? STOPS.filter((x) => x.type !== "you" && x.trip === id)
+    ? stopsOf(id)
         .map((x) => ({ x, story: stopStory(x.id) }))
         .filter((e) => e.story.body)
     : [];

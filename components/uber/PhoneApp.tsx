@@ -16,6 +16,7 @@ import {
   RECOMMENDATIONS,
   EXPLAIN,
   ownStops,
+  STOP_LINE,
   routeOf,
   monthLabel,
   LOST_PARTS,
@@ -1541,7 +1542,7 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
     const { pickup, stops } = routeOf(t);
     const firstLine = (x: string) => (x.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? x).trim();
     const date = (x: Stop) => (x.monthAssumed ? x.when.slice(0, 4) : monthLabel(x.when, true));
-    const row = (x: Stop, mark: string, kicker: string) => ({ id: x.id as string, mark, kicker, title: stopStory(x.id).title || x.name, when: date(x), line: firstLine(stopStory(x.id).body || x.note || '') });
+    const row = (x: Stop, mark: string, kicker: string) => ({ id: x.id as string, mark, kicker, title: stopStory(x.id).title || x.name, when: date(x), line: firstLine(stopStory(x.id).body || x.note || STOP_LINE[x.id]) });
     const rows = [...(pickup ? [row(pickup, 'pickup', RIDE.route.pickup)] : []), ...stops.map((x, i) => row(x, 'dot', `Stop ${i + 1}`)), { id: 'drop', mark: 'place', kicker: RIDE.route.drop, title: t.name, when: t.leg?.[1].when ?? '', line: t.sub }];
     return (
       <>

@@ -58,9 +58,13 @@ const STOP_JOURNEY: Partial<Record<StopId, string>> = {
   leetcase: 'leetcase',
 };
 
+/** Stops whose picture is a product image, not a journey photo. */
+const STOP_SHOT: Partial<Record<StopId, Photo>> = { sortifystays: SHOT.sortifystays };
+
+/** A stop's own photo. Null means Ram has not supplied one yet: the gallery hangs a card saying so in its place. */
 export function stopPhoto(id: StopId): Photo | null {
   const j = STOP_JOURNEY[id];
-  return j ? fromJourney(j) : null;
+  return j ? fromJourney(j) : (STOP_SHOT[id] ?? null);
 }
 
 /** The gallery for each trip: Ram's own photos first. Entries starting with "shot:" are product screenshots. */
