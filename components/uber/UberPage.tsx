@@ -8,7 +8,7 @@ import { PROPOSAL_HREF, WORK_HREF, caseHref } from '@/lib/uber-cases';
 import PhoneApp, { type PhoneHandle } from './PhoneApp';
 import ProjectDialog from './ProjectDialog';
 import { useGuideSeen } from './guide';
-import StagePanel from './StagePanel';
+import StagePanel, { HomeMap, homeMapOn } from './StagePanel';
 import HoverTip from './HoverTip';
 import { Icon } from './icons';
 import { useRide } from './useRide';
@@ -105,7 +105,9 @@ export default function UberPage({ fonts, children }: { fonts: string; children?
   const { arrive, landed } = ride;
   const onDetails = ride.screen.s === 'details';
   /** The tutorial's opening step is up: Home, as it opens, with nothing over it. */
-  const firstLook = desk && !guideOver && ride.screen.s === 'tab' && ride.screen.tab === 'home' && ride.homeTab === 'ram' && !ride.sheet;
+  /** On Home the map of Ram's places lies behind the whole page. */
+  const bgMap = desk && homeMapOn(ride);
+  const firstLook = desk && !guideOver && ride.screen.s === 'tab' && ride.screen.tab === 'home' && ride.homeTab === 'ram' && (!ride.sheet || ride.sheet === 'route');
   useEffect(() => {
     // the request plays first (finding, connecting, confirmed); the details follow once the trip has opened
     if (desk || !arrive || !onDetails) return;
@@ -148,7 +150,8 @@ export default function UberPage({ fonts, children }: { fonts: string; children?
         </div>
       </div>
       <div className="ub-scroll">
-        <div className="ub-stage" ref={stage}>
+        <div className={`ub-stage ${bgMap ? 'has-bg' : ''}`} ref={stage}>
+          {bgMap && <HomeMap reducedMotion={reduced} hush={firstLook} />}
           <div className="ub-canvas">
             <header className="ub-head">
               <span className="ub-mark">{BILLBOARD.wordmark}</span>

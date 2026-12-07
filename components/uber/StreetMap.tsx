@@ -106,6 +106,8 @@ type Props = {
   movable?: boolean;
   /** Only looking: frame the places around Delhi, whatever the route. */
   browse?: boolean;
+  /** Places only: no road between them and no events along it. For the map that just shows where Ram worked and studied. */
+  pinsOnly?: boolean;
   hot?: StopId | null;
   onHot?: (id: StopId | null) => void;
   onPick?: (id: StopId) => void;
@@ -130,7 +132,7 @@ type Props = {
   reducedMotion?: boolean;
 };
 
-export default function StreetMap({ ride = null, from, to, pad = {}, detail, controls, movable, browse, hot = null, onHot, onPick, hoverCard, dock, drive = null, paused, skip, pace, onPass, onDone, carAt = null, searching, zoomOnCar, reducedMotion }: Props) {
+export default function StreetMap({ ride = null, from, to, pad = {}, detail, controls, movable, browse, pinsOnly, hot = null, onHot, onPick, hoverCard, dock, drive = null, paused, skip, pace, onPass, onDone, carAt = null, searching, zoomOnCar, reducedMotion }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const glBox = useRef<HTMLDivElement>(null);
   const map = useRef<GlMap | null>(null);
@@ -303,13 +305,14 @@ export default function StreetMap({ ride = null, from, to, pad = {}, detail, con
   };
   // on a ride only its two ends have pins; on the road every place has one
   const places: Stop[] = path.ride ? [stop('you'), path.ride.institute] : PLACE_STOPS;
-  const dots = marks.filter((m) => !m.pin);
+  const dots = pinsOnly ? [] : marks.filter((m) => !m.pin);
   const endIds = new Set([marks[0]?.stop.id, marks[marks.length - 1]?.stop.id]);
   const dest = path.ride ? path.ride.institute.id : null;
 
   // names: the big map names every place it can without two names overlapping; the small one names the ends
   const labels: { s: Stop; text: string; sub?: string; left: boolean; x: number; y: number }[] = [];
-  if (sized && !own.far) {
+  // a map of places only shows their logos and no names: pointing at one opens its card
+  if (sized && !own.far && !pinsOnly) {
     const taken: { l: number; r: number; t: number; b: number }[] = [];
     const want = places.filter((s) => s.id !== dest && (detail || endIds.has(s.id) || hot === s.id)).sort((a, b) => Number(endIds.has(b.id)) - Number(endIds.has(a.id)));
     for (const s of want) {
@@ -431,10 +434,12 @@ export default function StreetMap({ ride = null, from, to, pad = {}, detail, con
             aria-label={
               path.ride
                 ? `A street map. The route runs from Ram today, in ${GEO_HOME.city}, to ${path.ride.name}, in ${path.ride.place.city}.`
-                : `A street map of Ram's road from ${stop(from).name} to ${stop(to).name}, with ${marks.length} stops from start to finish.`
+                : pinsOnly
+                  ? `A street map of the ${places.length - 1} places Ram has worked and studied at.`
+                  : `A street map of Ram's road from ${stop(from).name} to ${stop(to).name}, with ${marks.length} stops from start to finish.`
             }
           >
-            {total > 0 && !own.far && (
+            {total > 0 && !own.far && !pinsOnly && (
               <>
                 <path className="rm-route-case" d={line(1)} pathLength={1} />
                 <path className="rm-route" d={line(1)} pathLength={1} />
@@ -502,8 +507,8 @@ export default function StreetMap({ ride = null, from, to, pad = {}, detail, con
               .map((s) => {
                 const q = posOf(s);
                 return (
-                  <span key={s.id} className={`rm-pl ${onPath.has(s.id) ? '' : 'off'} ${hot === s.id ? 'hot' : ''}`} style={{ left: sx(q), top: sy(q) }} aria-hidden="true">
-                    <Mark id={s.trip} size={detail ? 20 : 18} />
+                  <span key={s.id} className={`rm-pl ${pinsOnly ? 'big' : onPath.has(s.id) ? '' : 'off'} ${hot === s.id ? 'hot' : ''}`} style={{ left: sx(q), top: sy(q) }} aria-hidden="true">
+                    <Mark id={s.trip} size={pinsOnly ? 34 : detail ? 20 : 18} />
                   </span>
                 );
               })}
@@ -585,13 +590,23 @@ export default function StreetMap({ ride = null, from, to, pad = {}, detail, con
                     {s.name} · {placeGeo(s.id)?.city}
                   </button>
                 ) : (
-                  <span key={s.id} className="rm-chip" onMouseEnter={() => onHot?.(s.id)} onMouseLeave={() => onHot?.(null)}>
+                  <span key={s.id} className={`rm-chip ${pinsOnly ? 'logo' : ''} ${hot === s.id ? 'hot' : ''}`} onMouseEnter={() => onHot?.(s.id)} onMouseLeave={() => onHot?.(null)}>
                     <Icon name="arrow" size={13} w={2.6} />
-                    {s.name} · {placeGeo(s.id)?.city}
+                    {/* on the map of logos, a place off its edge is its logo and the city it lies in */}
+                    {pinsOnly ? (
+                      <>
+                        <Mark id={s.trip} size={22} />
+                        {placeGeo(s.id)?.city}
+                      </>
+                    ) : (
+                      <>
+                        {s.name} · {placeGeo(s.id)?.city}
+                      </>
+                    )}
                   </span>
                 ),
               )}
-              {!path.ride && !onPick && (
+              {!path.ride && !onPick && !pinsOnly && (
                 <span className="rm-chip">
                   <Icon name="arrow" size={13} w={2.6} />
                   {stop(FAR.stop).name} · {FAR.city}

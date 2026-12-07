@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import { PROFILE } from '@/lib/data';
 import {
   ABOUT,
@@ -33,15 +33,15 @@ import {
   type Trip,
   type TripId,
 } from '@/lib/uber';
-import { PORTRAIT, stopPhoto, stopStory, tripPhotos, type Photo } from '@/lib/uber-photos';
+import { stopPhoto, stopStory, tripPhotos, type Photo } from '@/lib/uber-photos';
 import { routeBetween } from './LifeMap';
 import { Icon, Pict } from './icons';
 import Mark from './Mark';
 import StreetMap from './StreetMap';
 import { useRideStep } from './useRideStep';
 import IdeaFilm from './IdeaFilm';
+import MeetPicker from './MeetPicker';
 import Corridor, { Walk } from './Corridor';
-import CaseBoard from './CaseBoard';
 import { GEO_HOME, PLACE_GEO, rideTo } from '@/lib/uber-geo';
 import type { Ride } from './useRide';
 
@@ -106,43 +106,6 @@ function Brief({ label, bar, photo, meta, name, text, big, rows = [], children }
 }
 
 /** The stops a full story visits: the trip's own, in the order they happened. */
-/** A ride being requested, the way a ride app plays it: finding a driver, connecting, confirmed. */
-function PreRide({ step, name, waiting }: { step: number; name: string; waiting?: boolean }) {
-  const s = RIDE.steps[step];
-  const last = RIDE.steps.length - 1;
-  return (
-    <div className={`ub-pre ${step === last ? 'ok' : ''}`} aria-live="polite">
-      <p className="ub-kicker">{step === last ? 'Ride confirmed' : 'Requesting your ride'}</p>
-      <h3 key={step}>{s.title}</h3>
-      {/* confirmed and waiting: the phone holds the button, this side only says so */}
-      <p className="ub-pre-line">{waiting && step === last ? RIDE.ready.panel : s.line.replace('{name}', name)}</p>
-      <span className="ub-bar" aria-hidden="true">
-        <i style={{ width: `${Math.round(((step + 1) / RIDE.steps.length) * 100)}%` }} />
-      </span>
-      <ol className="ub-pre-steps">
-        {RIDE.steps.map((x, i) => {
-          const done = i < step || (i === step && i === last);
-          return (
-            <li key={x.short} className={done ? 'done' : i === step ? 'now' : ''}>
-              <i aria-hidden="true">{done ? <Icon name="check" size={13} w={3.2} /> : i + 1}</i>
-              {x.short}
-            </li>
-          );
-        })}
-      </ol>
-      {step >= 1 && (
-        <p className="ub-pre-drv">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={PORTRAIT.src} alt="" width={46} height={46} loading="lazy" decoding="async" />
-          <span>
-            <b>Ram Bhardwaj</b>
-            <small>Your driver. Product Manager</small>
-          </span>
-        </p>
-      )}
-    </div>
-  );
-}
 
 
 /** One trip as a tile in a grid: its photo, name and one line. */
@@ -218,6 +181,34 @@ type Props = {
  * It is a display, not a control (Ram, 26 Nov 2026): nothing here can be pressed. Every action lives in the phone,
  * so a visitor is never unsure which side to use. Pointing at a place on the map still shows what it was.
  */
+/** Whether Home's map is what lies behind the page: on Home, with nothing else showing beside the phone. */
+export const homeMapOn = (app: Ride) => app.where === 'home' && (!!app.sheet || !app.route);
+
+const viewport = { sub: (f: () => void) => (window.addEventListener('resize', f), () => window.removeEventListener('resize', f)), w: () => window.innerWidth, h: () => window.innerHeight, zero: () => 0 };
+
+/**
+ * Home's map: every company Ram worked at and every institute he studied at, as logos on real streets, with no road
+ * between them and no names. It lies behind the whole page, edge to edge, with the places framed in the space beside the phone.
+ * It is looked at, not pressed, and pointing at it does nothing (Ram, 7 Dec 2026): the only thing a pointer brings up is the tip beside the phone.
+ */
+export function HomeMap({ reducedMotion, hush }: { reducedMotion: boolean; hush?: boolean }) {
+  const w = useSyncExternalStore(viewport.sub, viewport.w, viewport.zero);
+  const h = useSyncExternalStore(viewport.sub, viewport.h, viewport.zero);
+  return (
+    <div className={`ub-bgmap ${hush ? 'hush' : ''}`}>
+      <StreetMap
+        from="st-dominics"
+        to="you"
+        detail
+        browse
+        pinsOnly
+        pad={{ left: Math.round(w * 0.4), top: Math.round(h * 0.3), right: Math.round(w * 0.06), bottom: Math.round(h * 0.1) }}
+        reducedMotion={reducedMotion}
+      />
+    </div>
+  );
+}
+
 export default function StagePanel({ app, persona, reducedMotion }: Props) {
   const { where, onTrip, route, screen, hot, setHot, tripMode, facet } = app;
   /** The stop the car is passing on a ride. */
@@ -261,7 +252,8 @@ export default function StagePanel({ app, persona, reducedMotion }: Props) {
     const requesting = screen.s === 'finding' && !!onTrip;
     const legEvents = leg && onTrip ? rideEvents(onTrip) : [];
     if (requesting) {
-      side = <PreRide step={rideStep} name={onTrip!.name} waiting={app.rideWaiting} />;
+      // nothing is laid over this side while the ride is requested: the steps are in the phone, and the phone alone is watched (Ram, 7 Dec 2026)
+      side = null;
     } else if (leg && quick && !arrived && passing && legEvents.some((x) => x.id === passing.id)) {
       // on a real road, driving: the event the car has just passed
       const n = legEvents.findIndex((x) => x.id === passing.id) + 1;
@@ -323,7 +315,7 @@ export default function StagePanel({ app, persona, reducedMotion }: Props) {
     body = onWall ? (
       <div className="ub-three">
         <div className="ub-mapbox cor-box">
-          <Corridor trip={onTrip!} drive={driveKey} skip={app.driveSkip} waiting={requesting} arrived={arrived} reducedMotion={reducedMotion} onDone={landed} dock={requesting ? side : null} />
+          <Corridor trip={onTrip!} drive={driveKey} skip={app.driveSkip} waiting={requesting} near={rideStep === RIDE.steps.length - 1} arrived={arrived} reducedMotion={reducedMotion} onDone={landed} dock={requesting ? side : null} />
         </div>
       </div>
     ) : tale && onTrip!.id === 'story' ? (
@@ -353,7 +345,7 @@ export default function StagePanel({ app, persona, reducedMotion }: Props) {
             onPass={(id) => driveKey && setPass({ key: driveKey, stop: id })}
             onDone={landed}
             searching={requesting && rideStep === 0}
-            zoomOnCar={(requesting && rideStep === RIDE.steps.length - 1) || (quick && !arrived)}
+            zoomOnCar={(requesting && rideStep >= RIDE.confirmedAt) || (quick && !arrived)}
             reducedMotion={reducedMotion}
           />
           {!tale && (
@@ -379,17 +371,15 @@ export default function StagePanel({ app, persona, reducedMotion }: Props) {
   } else if (where === 'home') {
     /* ---------------------------------------------------------------- nothing tapped yet: the arrival, and Ram at a glance */
     body = (
-      <div className="ub-home wall">
-        <div className="ub-home-copy">
-          {/* the "accepted your request" line now plays in the launch animation, so the headline stands alone here */}
+      <div className="ub-home map">
+        {/* one line over the map of every company and institute, which lies behind the whole page (see HomeMap; Ram, 7 Dec 2026. The board of case-study sheets stood here before) */}
+        <div className="ub-map-title">
           <h3>{STAGE.headline}</h3>
           <p className="ub-home-cue">
             <span className="ub-hand" aria-hidden="true" />
             {STAGE.cue}
           </p>
         </div>
-        {/* Ram's work as case studies, and what people say of him. The profile card that stood here read like a resume (Ram, 4 Dec 2026) */}
-        <CaseBoard app={app} />
       </div>
     );
   } else if (where === 'idea') {
@@ -397,7 +387,7 @@ export default function StagePanel({ app, persona, reducedMotion }: Props) {
     body = <IdeaFilm playing={app.ideaPlay} seek={app.ideaSeek} onChapter={app.setIdeaStep} onPlaying={app.setIdeaPlay} />;
   } else if (where === 'reserve') {
     body = (
-      <div className="ub-home one">
+      <div className="ub-home meet">
         <div className="ub-home-copy">
           <h3>{RESERVE.title}</h3>
           <p>{RESERVE.line}</p>
@@ -407,6 +397,7 @@ export default function StagePanel({ app, persona, reducedMotion }: Props) {
             Email, LinkedIn and copy are in the phone.
           </p>
         </div>
+        <MeetPicker />
       </div>
     );
   } else if (where === 'account') {
@@ -530,7 +521,12 @@ export default function StagePanel({ app, persona, reducedMotion }: Props) {
       <>
         {where === 'inbox' && (
           <div className="ub-recs">
-            {RECOMMENDATIONS.map((m) => (
+            {RECOMMENDATIONS.map((m) =>
+              m.card ? (
+                // the recommendation as LinkedIn shows it: Ram's own screenshot of the card
+                // eslint-disable-next-line @next/next/no-img-element
+                <img key={m.from} className="ub-rec-shot" src={m.card} alt={`LinkedIn recommendation from ${m.from}, ${m.who}: ${m.text}`} decoding="async" />
+              ) : (
               <blockquote key={m.from} className="ub-say rec">
                 <p>{m.text}</p>
                 <footer>
@@ -541,7 +537,8 @@ export default function StagePanel({ app, persona, reducedMotion }: Props) {
                   <small>LinkedIn, {m.when}</small>
                 </footer>
               </blockquote>
-            ))}
+              )
+            )}
           </div>
         )}
         {where === 'lost' &&

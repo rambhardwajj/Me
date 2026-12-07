@@ -56,6 +56,13 @@ const NEAR = 300; // how far ahead the frame the car is at hangs
 const PANELS = 26; // flat pieces each wall, the floor and the roof are built from
 /** Which way the road bends: 1 to the right (clockwise from above), -1 to the left (anti-clockwise). */
 const BEND = -1;
+/** While the ride is being requested the view stands this far short of the first picture, looking down the corridor. */
+const BACK = -0.72;
+/**
+ * The wall stays out of sight while the ride is being requested and comes up only once Start the ride is there,
+ * so the phone alone is watched until then (Ram, 7 Dec 2026, on trial). Set to false to show the wall from the first step again.
+ */
+const HIDE_UNTIL_READY = true;
 const MIN_SLOTS = 12; // fewer pictures than this are hung again further round, so the ring is never bare
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const ease = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
@@ -168,8 +175,10 @@ type Props = {
   /** The drive's name; a new one drives again, null means no drive is running. */
   drive: string | null;
   skip?: string | null;
-  /** The ride is still being requested: the car waits at the first frame. */
+  /** The ride is still being requested: the view waits a little short of the first picture. */
   waiting: boolean;
+  /** The driver has arrived: the view walks up to the first picture, so the ride starts from standing in front of it. */
+  near?: boolean;
   /** The drive is over: the view rests at the door. */
   arrived: boolean;
   reducedMotion: boolean;
@@ -179,7 +188,7 @@ type Props = {
 };
 
 /** A ride to one place: round the bend past its stops, to its doorway. */
-export default function Corridor({ trip, drive, skip, waiting, arrived, reducedMotion, onDone, dock }: Props) {
+export default function Corridor({ trip, drive, skip, waiting, near, arrived, reducedMotion, onDone, dock }: Props) {
   const frames = framesOf(trip);
   // the car's places to be: each frame, then the door
   const last = frames.length;
@@ -188,9 +197,12 @@ export default function Corridor({ trip, drive, skip, waiting, arrived, reducedM
   const total = legs * travel + (legs - 1) * wait;
   const clock = useDriveClock(drive, reducedMotion ? 0 : total, { skip, onDone });
 
+  // the walk up to the first picture, once the driver is there: before it the walls are only looked down, never jumped to
+  const walkUp = useDriveClock(waiting && near ? `near:${trip.id}` : null, reducedMotion ? 0 : 1300, {});
+
   // where the car is, counted in frames: 0 at the first, `last` at the door
   let at = 0;
-  if (waiting) at = 0;
+  if (waiting) at = near ? lerp(BACK, 0, ease(walkUp)) : BACK;
   else if (arrived || !drive || clock >= 1) at = last;
   else {
     const t = clock * total;
@@ -198,11 +210,11 @@ export default function Corridor({ trip, drive, skip, waiting, arrived, reducedM
     at = leg + ease((t - leg * (travel + wait)) / travel);
   }
   const whole = trip.id === 'story';
-  const now = Math.round(at);
+  const now = Math.max(0, Math.round(at));
   const caption = now >= last ? { kicker: RIDE.route.drop, title: whole ? 'Today' : trip.name, when: trip.leg?.[1].when ?? '', line: trip.sub } : captionOf(frames[now]);
 
   return (
-    <div className="cor" role="img" aria-label={`A curved gallery corridor on the way to ${trip.name}. ${caption.kicker}: ${caption.title}.${now < last ? ` ${STOP_LINE[frames[now].s.id]}` : ''}`}>
+    <div className={`cor ${HIDE_UNTIL_READY && waiting && !near ? 'hold' : ''}`} role="img" aria-label={`A curved gallery corridor on the way to ${trip.name}. ${caption.kicker}: ${caption.title}.${now < last ? ` ${STOP_LINE[frames[now].s.id]}` : ''}`}>
       <Ring items={frames} at={at} door={{ slot: last, trip, name: whole ? 'Today' : trip.name }} />
       <Plate key={caption.title} c={caption} />
       {dock && <div className="cor-dock">{dock}</div>}

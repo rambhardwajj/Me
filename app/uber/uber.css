@@ -2123,6 +2123,14 @@ html:has(.ub[data-theme='light']) { background: #f7f4ec; }
 .rp-rider-id b { font-size: 18px; line-height: 23px; font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; }
 .rp-rider-id small { font-size: 13px; line-height: 18px; color: var(--u-text-2); }
 .rp-rider .rp-start { margin: 0; }
+/* the driver has pulled up: the row turns green with a beating dot, the car rolls in beside his photo, then the button rises */
+.rp-fare.here { background: var(--u-positive); }
+.rp-here-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #ffffff; animation: rp-here-beat 1.2s ease-out infinite; }
+.rp-rider.here .rp-rider-car { animation: rp-pull-up 0.7s var(--u-ease) backwards; }
+.rp-rider.here .rp-start { animation: rp-up 0.45s 0.55s var(--u-ease) backwards; }
+@keyframes rp-here-beat { 0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7); } 100% { box-shadow: 0 0 0 12px rgba(255, 255, 255, 0); } }
+@keyframes rp-pull-up { 0% { opacity: 0; transform: translateX(140px); } 70% { opacity: 1; transform: translateX(-6px); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .rp-here-dot, .rp-rider.here .rp-rider-car, .rp-rider.here .rp-start { animation: none; } }
 /* cars near the pickup while a driver is found */
 .rm-near rect { fill: var(--u-text); stroke: var(--u-bg); stroke-width: 2; }
 .rm-near { animation: rm-near 3.6s ease-in-out infinite alternate; }
@@ -2457,23 +2465,32 @@ body:has(.ub-filmframe) nextjs-portal { display: none !important; }
    The first screen that used to hold these words is gone (Ram, 5 Dec 2026); it stays readable to screen readers and search. */
 .ub-bill { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ub-hint { display: none; }
-.ub-splash { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; background: #000000; color: #ffffff; animation: ub-splash-out 0.5s 1.95s cubic-bezier(0.7, 0, 0.2, 1) forwards; }
+/* The launch, in the manner of a ride app starting (Ram, 7 Dec 2026): the wordmark on black, then the black opens from a small square in the
+   middle until the app fills the screen. The square is an empty box whose shadow is the black; growing the box grows the opening.
+   The box grows by its width and height, never by a scale: scaling a box scales its shadow too, so a box scaled to nothing has no shadow and no black. */
+.ub-splash { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; overflow: hidden; color: #ffffff; pointer-events: none; animation: ub-splash-out 0.01s 3.1s linear forwards; }
+.ub-splash::before { content: ''; position: absolute; left: 50%; top: 50%; width: 0; height: 0; border-radius: 22%; box-shadow: 0 0 0 200vmax #000000; transform: translate(-50%, -50%); animation: ub-splash-open 0.75s 2.3s cubic-bezier(0.7, 0, 0.25, 1) forwards; }
+.ub-splash-mark { position: relative; z-index: 1; }
+.ub-splash-copy { z-index: 1; }
 .ub[data-launched] .ub-splash { display: none; }
-.ub-splash-mark { font-family: var(--u-display); font-size: 76px; line-height: 1; font-weight: 800; letter-spacing: -0.03em; animation: ub-splash-mark 1.95s cubic-bezier(0.3, 0.7, 0.2, 1) both; }
-.ub-splash-copy { position: absolute; left: 24px; right: 24px; top: 50%; display: flex; flex-direction: column; gap: 12px; font-family: var(--u-display); transform: translateY(-34%); animation: ub-splash-copy 1.95s cubic-bezier(0.3, 0.7, 0.2, 1) both; }
+.ub-splash-mark { font-family: var(--u-display); font-size: 76px; line-height: 1; font-weight: 800; letter-spacing: -0.03em; animation: ub-splash-mark 2.3s cubic-bezier(0.3, 0.7, 0.2, 1) both; }
+.ub-splash-copy { position: absolute; left: 24px; right: 24px; top: 50%; display: flex; flex-direction: column; gap: 12px; font-family: var(--u-display); transform: translateY(-34%); animation: ub-splash-copy 2.3s cubic-bezier(0.3, 0.7, 0.2, 1) both; }
 .ub-splash-copy p { display: flex; align-items: center; gap: 8px; font-size: 17px; line-height: 22px; font-weight: 600; color: rgba(255, 255, 255, 0.72); }
 .ub-splash-copy strong { font-size: clamp(40px, 12.6vw, 56px); line-height: 1.02; font-weight: 900; font-stretch: 75%; letter-spacing: -0.02em; word-spacing: 0.08em; }
 .ub-splash-copy strong span { display: inline-block; padding: 0 0.16em 0.07em; border-radius: 0.16em; background: #ffffff; color: #000000; white-space: nowrap; }
 @keyframes ub-splash-mark {
-  0% { opacity: 0; transform: scale(0.82); }
-  18%, 40% { opacity: 1; transform: none; }
-  58%, 100% { opacity: 1; transform: translateY(-34svh) scale(0.42); }
+  0% { opacity: 0; transform: scale(0.86); }
+  14%, 36% { opacity: 1; transform: none; }
+  52%, 90% { opacity: 1; transform: translateY(-34svh) scale(0.42); }
+  100% { opacity: 0; transform: translateY(-34svh) scale(0.42); }
 }
 @keyframes ub-splash-copy {
-  0%, 46% { opacity: 0; transform: translateY(-24%); }
-  66%, 100% { opacity: 1; transform: translateY(-34%); }
+  0%, 42% { opacity: 0; transform: translateY(-24%); }
+  60%, 90% { opacity: 1; transform: translateY(-34%); }
+  100% { opacity: 0; transform: translateY(-34%); }
 }
-@keyframes ub-splash-out { to { transform: translateY(-100%); visibility: hidden; } }
+@keyframes ub-splash-open { to { width: 180vmax; height: 180vmax; } }
+@keyframes ub-splash-out { to { opacity: 0; visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { .ub-splash { display: none; } }
 @media (max-width: 768px) {
   .ub-head { display: none; }
@@ -2608,3 +2625,94 @@ body:has(.ub-filmframe) nextjs-portal { display: none !important; }
 .rp .rp-route-go::after { content: ''; position: absolute; z-index: 4; left: 74%; top: 50%; width: 46px; height: 54px; margin: -4px 0 0 -17px; background: var(--u-hand) no-repeat center / contain; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.4)); pointer-events: none; animation: rp-tap 1.6s ease-in-out infinite; }
 @keyframes rp-go-pulse { 0%, 100% { box-shadow: 0 0 0 10px var(--u-bg), 0 0 0 0 color-mix(in srgb, var(--u-accent) 70%, transparent); transform: none; } 50% { box-shadow: 0 0 0 10px var(--u-bg), 0 0 0 16px color-mix(in srgb, var(--u-accent) 0%, transparent); transform: scale(1.03); } }
 @media (prefers-reduced-motion: reduce) { .ub-sheets li.on button, .rp .rp-route-go, .rp .rp-route-go::after { animation: none; } }
+
+/* ---------- Home: the map of every company and institute lies behind the whole page, edge to edge, with no frame and no names (Ram, 7 Dec 2026).
+   The page's own pieces sit on it: the phone, the header, and one line of words. Only those take the pointer, so the logos on the map can be pointed at. */
+.ub-bgmap { position: absolute; inset: 0; z-index: 0; transition: filter 0.5s var(--u-ease), opacity 0.5s var(--u-ease); animation: ub-bgmap-in 0.7s var(--u-ease) backwards; }
+.ub-bgmap.hush { filter: blur(7px) saturate(0.8); opacity: 0.55; pointer-events: none; }
+/* the map fades into the page on the phone's side and under the header, so those read cleanly */
+.ub-bgmap::after { content: ''; position: absolute; inset: 0; z-index: 4; pointer-events: none; background: linear-gradient(to right, var(--u-bg) 0%, color-mix(in srgb, var(--u-bg) 70%, transparent) 22%, transparent 46%), linear-gradient(to bottom, color-mix(in srgb, var(--u-bg) 88%, transparent) 0%, transparent 34%); }
+@keyframes ub-bgmap-in { from { opacity: 0; } }
+.ub-stage.has-bg .ub-canvas { z-index: 1; pointer-events: none; }
+.ub-stage.has-bg .ub-head, .ub-stage.has-bg .ub-phone { pointer-events: auto; }
+.ub-bgmap .rm-pl.big { width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 13px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), 0 0 0 2px var(--u-bg); transition: transform 0.25s var(--u-spring), box-shadow 0.25s; }
+.ub-bgmap .rm-pl.big.hot { transform: scale(1.25); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), 0 0 0 3px var(--u-accent); z-index: 2; }
+.ub-home.map { display: flex; }
+.ub-map-title { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-top: 30px; pointer-events: none; }
+.ub-map-title h3 { font-family: var(--u-display); font-size: 64px; line-height: 1; font-weight: 900; font-stretch: 75%; letter-spacing: -0.025em; word-spacing: 0.08em; text-wrap: balance; max-width: 780px; text-shadow: 0 2px 24px var(--u-bg); }
+.ub-map-title .ub-home-cue { margin: 0; text-shadow: 0 1px 12px var(--u-bg); }
+@media (prefers-reduced-motion: reduce) { .ub-bgmap { animation: none; } }
+/* a recommendation shown as Ram's screenshot of its LinkedIn card */
+.ub-rec-shot { display: block; box-sizing: border-box; width: 100%; height: auto; padding: 14px 12px; border-radius: 14px; border: 1px solid var(--u-line); box-shadow: var(--u-lift); background: #ffffff; }
+/* screenshots are read, so they are shown two across, large enough for the words */
+.ub-recs:has(.ub-rec-shot) { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+
+/* ---------- Lines borrowed from a ride app, in Ram's words (his picks, 7 Dec 2026): one-tap messages on Reserve Ram, and a surge multiplier for a number he doubled. */
+.rp-quick-h { margin: 14px 0 8px; font-size: 13px; font-weight: 700; color: var(--u-text-2); }
+.rp-quick { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.rp-quick a { height: 38px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 19px; background: var(--u-surface); color: var(--u-text); font-size: 14px; font-weight: 600; text-decoration: none; transition: background-color 0.2s; }
+.rp-quick a:hover { background: var(--u-line); }
+.rp-quick a:focus-visible { outline: 2px solid var(--u-accent); outline-offset: 2px; }
+.rp-surge { display: flex; align-items: center; gap: 14px; padding: 12px 16px; }
+.rp-surge-x { flex: none; height: 30px; display: inline-flex; align-items: center; gap: 4px; padding: 0 10px 0 8px; border-radius: 15px; background: #ffc043; color: #1a1300; font-size: 15px; font-weight: 800; }
+.rp-surge > span:last-child { display: flex; flex-direction: column; }
+.rp-surge b { font-size: 15px; line-height: 20px; }
+.rp-surge small { font-size: 13px; line-height: 18px; color: var(--u-text-2); }
+.rm-chip.logo { gap: 8px; padding-left: 10px; }
+.rm-chip.logo img, .rm-chip.logo svg:last-of-type { border-radius: 6px; }
+.rm-chip.logo.hot { box-shadow: 0 0 0 2px var(--u-accent); }
+.ub-bgmap .rm-chips { left: 68%; }
+/* the map behind the page answers no pointer: nothing lifts, nothing opens */
+.ub-bgmap .rm-chip { pointer-events: none; }
+
+/* ---- phones: only the app, edge to edge, as a ride app is (Ram, 7 Dec 2026). No strip above it, no footer below it; the tab bar is a bar along the bottom ---- */
+.rp-legal { display: none; }
+@media (max-width: 1023.98px), (max-height: 559.98px) {
+  .ub-foot, .rp-tribute, .rp-tribute.in, .rp-tribute.at-foot { display: none; }
+  .rp-legal { display: block; margin: 20px 0 4px; font-size: 12px; line-height: 18px; text-align: center; color: var(--u-muted); }
+  .ub-phone, .ub-phone:has(.rp-screen.s-inbox) { height: 100svh; height: 100dvh; }
+  /* the room the strip took at the top is given back */
+  .rp-top { margin-top: 14px; }
+  .rp-bar { margin-top: 14px; }
+  .rp-float.back, .rp-float.share, .rp-float.home { top: 14px; }
+  .rp-float.route { top: 8px; }
+  .rp-tabbar { left: 0; right: 0; bottom: 0; height: calc(64px + env(safe-area-inset-bottom, 0px)); padding: 0 8px env(safe-area-inset-bottom, 0px); border-radius: 0; border: 0; border-top: 1px solid var(--u-line); box-shadow: none; }
+  .rp-tabbar::before { left: 0; right: 0; bottom: 100%; top: -28px; background: linear-gradient(to bottom, transparent, var(--u-bg)); }
+  .rp-tabbar button.on { background: none; }
+}
+
+/* the corridor comes up out of the dark rather than cutting in, and the request card follows it */
+.cor { animation: ub-fade 0.6s var(--u-ease); }
+.cor-dock { animation: ub-rise 0.45s 0.25s var(--u-ease) backwards; }
+@media (prefers-reduced-motion: reduce) { .cor, .cor-dock { animation: none; } }
+
+/* ---- the pictures are framed prints, not flat cards (Ram, 7 Dec 2026): a thin dark frame, a cream mount cut with a bevel, paper grain, a picture light from above and a pane of glass ---- */
+.cor-frame { box-sizing: border-box; padding: 13px; border: 5px solid; border-color: #34363d #1b1c21 #0d0e11 #24262b; background: #f4f1e9 linear-gradient(180deg, #fbf9f3, #ebe7dc); }
+.cor-pic { background: #d8d6d1; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.14), 0 0 0 3px #fffdf7, 0 0 0 4px rgba(0, 0, 0, 0.1); }
+.cor-pic img { filter: contrast(1.05) saturate(1.06); }
+.ub[data-theme='dark'] .cor-pic img { filter: contrast(1.05) saturate(1.06) brightness(0.97); }
+/* grain, and the light falling from a lamp above the frame */
+.cor-pic::before { content: ''; position: absolute; z-index: 1; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 50% -10%, rgba(255, 244, 220, 0.3), transparent 60%), linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, 0.16)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0.5 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); background-blend-mode: normal, normal, overlay; mix-blend-mode: soft-light; }
+/* the glass: a soft reflection across one corner, and the shadow the mount throws on the print */
+.cor-pic::after { content: ''; position: absolute; z-index: 2; inset: 0; pointer-events: none; background: linear-gradient(118deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.07) 22%, transparent 34%, transparent 78%, rgba(255, 255, 255, 0.06)); box-shadow: inset 0 3px 7px rgba(0, 0, 0, 0.38), inset 0 0 0 1px rgba(0, 0, 0, 0.18); }
+.cor-frame.on .cor-pic::after { background: linear-gradient(118deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 18%, transparent 28%, transparent 82%, rgba(255, 255, 255, 0.04)); }
+.cor-owed { z-index: 3; inset: 12px; }
+
+/* on trial: the wall is not shown until the ride can be started, then it comes up (see HIDE_UNTIL_READY in Corridor.tsx) */
+.cor-box { transition: opacity 0.7s var(--u-ease), transform 0.7s var(--u-ease); }
+.cor-box:has(.cor.hold) { opacity: 0; transform: scale(0.985); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .cor-box { transition: none; } }
+
+/* ---- Reserve Ram: his own booking calendar beside the words. It is Google's page in a frame, so it stays light in both themes ---- */
+.ub-home.meet { grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.38fr); grid-template-rows: minmax(0, 1fr); column-gap: 32px; align-items: stretch; }
+.ub-home.meet .ub-home-copy { align-self: center; }
+.ub-panel-body .ub-home.meet .ub-home-copy h3 { font-size: 60px; }
+.ub-home.meet .ub-mail { overflow-wrap: anywhere; }
+.ub-meet { min-height: 0; display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: 24px; background: var(--u-bg); border: 1px solid var(--u-line); box-shadow: var(--u-float); animation: ub-rise 0.5s 0.12s var(--u-ease) backwards; }
+.ub-meet-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 2px 6px 0; }
+.ub-meet-head h4 { font-family: var(--u-display); font-size: 28px; line-height: 1; font-weight: 900; letter-spacing: -0.025em; font-stretch: 75%; }
+.ub-meet-head a { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 18px; background: var(--u-surface); font-size: 13.5px; font-weight: 600; }
+.ub-meet-head a:focus-visible { outline: 3px solid var(--u-accent); outline-offset: 2px; }
+.ub-meet-frame { flex: 1; min-height: 0; border-radius: 14px; overflow: hidden; background: #ffffff; }
+.ub-meet-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+@media (prefers-reduced-motion: reduce) { .ub-meet { animation: none; } }

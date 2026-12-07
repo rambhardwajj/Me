@@ -35,6 +35,7 @@ import {
   TEARDOWN,
   TILES,
   TRIBUTE,
+  TRIBUTE_LONG,
   TRIPS,
   minLabel,
   minutesAway,
@@ -309,6 +310,8 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
   const [strip, setStrip] = useState(true);
   const [toast, setToast] = useState('');
   const [copied, setCopied] = useState(false);
+  /** The drive whose last stretch has begun: the phone says "Arriving now". */
+  const [arriving, setArriving] = useState('');
   /** True once "Finding your experience" has played in full; later rides find faster. */
 
   const root = useRef<HTMLDivElement>(null);
@@ -798,6 +801,19 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
 
   /* ---------------------------------------------------------------- the ride flow */
 
+  // a little before a quick ride ends, the phone says it is arriving. The ride's length is the corridor's on a laptop, the map's own on a phone.
+  const rideKey = screen.s === 'details' && screen.mode !== 'full' && app.driveDone !== app.driveKey ? app.driveKey : null;
+  const rideTrip = screen.s === 'details' ? screen.trip : null;
+  useEffect(() => {
+    if (!rideKey || !rideTrip || reducedMotion || !desk) return;
+    const t = getTrip(rideTrip);
+    const id = window.setTimeout(() => {
+      setArriving(rideKey);
+      setToast(RIDE.arriving.toast.replace('{name}', t.id === 'story' ? 'today' : t.name));
+    }, Math.max(0, rideMs(t) - 2200));
+    return () => window.clearTimeout(id);
+  }, [rideKey, rideTrip, reducedMotion, desk]);
+
   /** A ride from "Ram, today" to one place takes the real road straight there; the full story is told along Ram's whole road. */
   const rideMap = (t: Trip, covered: number, top = 76, full = false) => {
     // the car drives in the phone too, on the same clock as the map beside it
@@ -818,7 +834,7 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
           pace={key && desk ? rideMs(t) : undefined}
           onDone={() => key && !desk && app.setDriveDone(key)}
           searching={screen.s === 'finding' && rideStep === 0}
-          zoomOnCar={(screen.s === 'finding' && rideStep === 2) || (!!key && app.driveDone !== key)}
+          zoomOnCar={(screen.s === 'finding' && rideStep >= RIDE.confirmedAt) || (!!key && app.driveDone !== key)}
           reducedMotion={reducedMotion}
         />
       </div>
@@ -886,7 +902,8 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
   };
 
   const finding = (t: Trip, m: Mode) => {
-    const confirmed = rideStep === RIDE.steps.length - 1;
+    const confirmed = rideStep >= RIDE.confirmedAt;
+    const here = rideStep === RIDE.steps.length - 1;
     return (
     <>
       {rideMap(t, confirmed ? 440 : 300)}
@@ -909,14 +926,14 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
         {confirmed ? (
           <>
             {/* confirmed: a blue row, then the driver, the way a ride app shows who is coming */}
-            <div className="rp-fare">
+            <div className={`rp-fare ${here ? 'here' : ''}`} key={here ? 'here' : 'fare'}>
               <span>
-                <Icon name="check" size={16} w={3} />
-                {RIDE.fare.label}
+                {here ? <span className="rp-here-dot" aria-hidden="true" /> : <Icon name="check" size={16} w={3} />}
+                {here ? RIDE.arrivedRow : RIDE.fare.label}
               </span>
               <b>{RIDE.fare.value}</b>
             </div>
-            <div className="rp-rider">
+            <div className={`rp-rider ${here ? 'here' : ''}`}>
               <div className="rp-rider-top">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={PORTRAIT.src} alt="" width={56} height={56} decoding="async" />
@@ -987,9 +1004,9 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
               <Grab low={low} onLow={setLow} />
               <p className="rp-onway-k">
                 <i aria-hidden="true" />
-                {RIDE.onWay.kicker}
+                {arriving === app.driveKey ? RIDE.arriving.kicker : RIDE.onWay.kicker}
               </p>
-              <b>{RIDE.onWay.title.replace('{name}', t.name)}</b>
+              <b>{(arriving === app.driveKey ? RIDE.arriving.title : RIDE.onWay.title).replace('{name}', t.id === 'story' ? 'today' : t.name)}</b>
               <small>{RIDE.onWay.line}</small>
               <button type="button" className="rp-skip" onClick={app.skipDrive}>
                 {RIDE.skip}
@@ -1080,6 +1097,20 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
                         </span>
                       )}
                       {t.proof.note && <small>{t.proof.note}</small>}
+                    </span>
+                  </div>
+                )}
+                {t.surge && (
+                  <div className="rp-surge">
+                    <span className="rp-surge-x">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M13.5 2 4 13.5h6L9 22l10-12h-6.2z" />
+                      </svg>
+                      {t.surge.x}
+                    </span>
+                    <span>
+                      <b>{RIDE.surge}</b>
+                      <small>{t.surge.line}</small>
                     </span>
                   </div>
                 )}
@@ -1529,6 +1560,8 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
           <span>{ACCOUNT.mainSite.title}</span>
           <small>rambhardwaj.in</small>
         </Link>
+        {/* phones: the app fills the screen with no strip above it and no footer below (Ram, 7 Dec 2026), so the tribute line is kept here, where an app keeps its legal note */}
+        <p className="rp-legal">{TRIBUTE_LONG}</p>
       </div>
       {tabBar('account')}
     </>
@@ -1632,6 +1665,19 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
         <a className="rp-btn primary" data-first href={`mailto:${PROFILE.email}?subject=${encodeURIComponent(RESERVE.subject)}`}>
           <Icon name="mail" w={1.8} />
           {RESERVE.email}
+        </a>
+        <p className="rp-quick-h">{RESERVE.quickTitle}</p>
+        <div className="rp-quick">
+          {RESERVE.quick.map((q) => (
+            <a key={q} href={`mailto:${PROFILE.email}?subject=${encodeURIComponent(q)}`}>
+              {q}
+            </a>
+          ))}
+        </div>
+        {/* his real booking page: on a laptop the same calendar is open beside the phone */}
+        <a className="rp-btn" href={RESERVE.meet.url} target="_blank" rel="noreferrer">
+          <Icon name="calendar" w={1.8} />
+          {RESERVE.meet.button}
         </a>
         <a className="rp-btn" href={PROFILE.linkedin} target="_blank" rel="noreferrer">
           <Icon name="link" w={1.8} />

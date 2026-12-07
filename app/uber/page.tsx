@@ -6,8 +6,13 @@ import { PROFILE } from '@/lib/data';
 import { BILLBOARD, TRIBUTE_LONG } from '@/lib/uber';
 import { THEME_SCRIPT } from '@/lib/uber-cases';
 
-const SPLASH_SCRIPT = `try{var e=document.querySelector('.ub');if(sessionStorage.getItem('ub-launched'))e.dataset.launched='1';else sessionStorage.setItem('ub-launched','1')}catch(e){}`;
 import { FONTS } from './fonts';
+
+/**
+ * The launch animation plays on every load and every reload of this page. It is skipped only when the visitor comes
+ * back to it from another page of this site (a case study, the main site), where it would be a wait they have already sat through.
+ */
+const SPLASH_SCRIPT = `try{var n=performance.getEntriesByType('navigation')[0],r=document.referrer;if(n&&(n.type==='back_forward'||(n.type==='navigate'&&r&&new URL(r).origin===location.origin)))document.querySelector('.ub').dataset.launched='1'}catch(e){}`;
 
 const title = `${PROFILE.name}, product manager · Ram for Uber`;
 /** Who, what and one number, for search results and link previews. */
@@ -37,7 +42,7 @@ export default function Uber() {
         <LazyMiniRam />
       </UberPage>
       <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-      {/* the launch animation plays once a visit: coming back from a case page goes straight to the app */}
+      {/* the launch animation is skipped only when coming back from another page of the site */}
       <script dangerouslySetInnerHTML={{ __html: SPLASH_SCRIPT }} />
     </>
   );

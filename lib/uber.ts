@@ -289,6 +289,8 @@ export type Trip = {
   problem?: string;
   /** What Ram did. Also the three ticks in "Now showing". */
   did?: string[];
+  /** Something Ram multiplied here, shown as a surge multiplier. From the resume only. */
+  surge?: { x: string; line: string };
   /** What Ram learned here, in his own words. Never drafted for him: the arrival sheet leaves the section out until he writes it. */
   learned?: string[];
   /** Ruled receipt rows. "Distance from today" is added automatically when the minutes are known. */
@@ -345,6 +347,7 @@ export const TRIPS: Trip[] = [
       { label: 'Cloud costs', value: 'Down 50%' },
       { label: 'Manual work saved', value: '90+ hrs a month' },
     ],
+    surge: { x: '2x', line: 'User engagement, doubled with in-product campaigns' },
     activity: { role: 'Product Lead', when: '2026-05', line: `${FIG.mrr} MRR, cloud costs down 50%` },
     chapter: true,
   },
@@ -890,7 +893,7 @@ export const BILLBOARD = {
 
 export const STAGE = {
   status: 'Ram accepted your request',
-  headline: 'Here is the work I bring.',
+  headline: 'Ride through my journey with Uber.',
   body: 'This phone is my portfolio. Tap anything in it. Every screen is a part of my story.',
   nowShowing: 'Now showing from the phone',
   /** How the page works, in three steps, shown beside the phone before anything is tapped. Words only: nothing here is pressed. */
@@ -900,7 +903,7 @@ export const STAGE = {
     { title: 'The car drives there', text: 'On this side, past my stops on the walls.' },
     { title: 'Read what I did there', text: 'Then reserve me from the phone.' },
   ],
-  cue: 'Tap a card, or its logo in the phone',
+  cue: 'Tap any logo in the phone to ride there',
   boardOpen: 'Open in the phone',
   boardTitle: 'Case studies',
   boardAll: 'All work',
@@ -1032,17 +1035,26 @@ export const RIDE = {
   route: { title: 'Route to {name}', pickup: 'Pickup', drop: 'Drop', direct: 'Direct route', one: '1 stop on the way', many: '{n} stops on the way', open: 'Open {name}', details: 'Skip the ride, show the details', back: 'Back to Home' },
   /** Once the ride is confirmed, the car waits for this button. `{name}` is the destination. */
   start: 'Start the ride',
-  ready: { line: 'Tap Start the ride and the car drives to {name}.', panel: 'Press Start the ride in the phone.' },
+  ready: { line: 'Ram is at the pickup point. Tap Start the ride to go to {name}.', panel: 'Press Start the ride in the phone.' },
   /** In the phone while the car is on the road. */
+  // the last moments of a ride say so, as a ride app does (Ram chose this line, 7 Dec 2026)
+  arriving: { kicker: 'Arriving now', title: 'Arriving at {name}', toast: 'Arriving now at {name}' },
+  // a number Ram multiplied, shown the way a ride app shows a surge multiplier. Only multipliers on his resume are used
+  surge: 'Surge',
   onWay: { kicker: 'On the way', title: 'Driving to {name}', line: 'Drag the map to look around. Pinch or scroll to zoom.' },
   /** Milliseconds on the "Finding your experience" screen: the first time, and after that. Skipped for reduced motion. */
   findingMs: { first: 1000, later: 450 },
   /** A ride request, the way a ride app plays it before the car moves. `{name}` is the destination. */
   steps: [
-    { short: 'Ride requested', title: 'Ride requested', line: 'Finding product managers nearby', ms: 1700 },
-    { short: 'Locating your driver', title: 'Locating your driver', line: 'Connecting you with Ram', ms: 1500 },
-    { short: 'Ride confirmed', title: 'Pick-up in 2 min', line: 'Ram is on the way to {name}', ms: 1400 },
+    { short: 'Ride requested', title: 'Ride requested', line: 'Finding product managers nearby', ms: 1000 },
+    { short: 'Locating your driver', title: 'Locating your driver', line: 'Connecting you with Ram', ms: 900 },
+    { short: 'Ride confirmed', title: 'Pick-up in 2 min', line: 'Ram is on the way to {name}', ms: 1500 },
+    // the driver pulls up, and only then is there a button to start (Ram, 7 Dec 2026)
+    { short: 'Driver arrived', title: 'Your driver has arrived', line: 'Ram is at the pickup point', ms: 1200 },
   ],
+  /** The step at which the ride is confirmed and the driver's card comes up. */
+  confirmedAt: 2,
+  arrivedRow: 'Ram is here',
   /** The blue row and the driver card once the ride is confirmed. No rating and no number plate: nothing is made up. */
   fare: { label: 'Your fare', value: 'Free' },
   driver: { name: 'Ram Bhardwaj', role: 'Your driver' },
@@ -1102,6 +1114,8 @@ export type Message = {
   who?: string;
   /** The writer's LinkedIn photo, cropped from the screenshot Ram supplied. */
   face?: string;
+  /** Ram's own screenshot of this recommendation as LinkedIn shows it. When set, the panel beside the phone shows it in place of a typeset quote. */
+  card?: string;
 };
 
 /**
@@ -1115,6 +1129,7 @@ export const INBOX: Message[] = [
   {
     from: 'Nishant Puri',
     face: '/images/people/nishant-puri.png',
+    card: '/images/reviews/nishant-puri.png',
     who: 'Director of Security at Ciena. Senior to Ram, not his manager',
     when: 'Jul 2026',
     text: 'Ram is exceptionally talented individual who brings unparalleled energy and innovation to the table. He helped us build a unique solution integrating multiple internal tools working in silos, which helped in reducing our turn around times and made our processes more efficient.',
@@ -1122,6 +1137,7 @@ export const INBOX: Message[] = [
   {
     from: 'Sahiljeet Singh Kalsi',
     face: '/images/people/sahiljeet-singh-kalsi.png',
+    card: '/images/reviews/sahiljeet-singh-kalsi.png',
     who: 'Product Engineer at EyeSetu. Reported to Ram directly',
     when: 'Jul 2026',
     text: 'Ram Bhardwaj is one of the most exceptional people I’ve had the privilege of working with. He has a creative mind, a passion for exploring new ideas, and an eagerness to learn. He has been an incredible mentor who taught me so much about technology and work, and someone I could always rely on.',
@@ -1129,6 +1145,7 @@ export const INBOX: Message[] = [
   {
     from: 'Yash Rajan Shukla',
     face: '/images/people/yash-rajan-shukla.png',
+    card: '/images/reviews/yash-rajan-shukla.png',
     who: 'Managed Ram directly',
     when: 'Jul 2026',
     text: '“isse badhiya hire nahi ho sakta”. He loves what he do, dedicates his whole heart wherever he goes whatever does whether it’s coding, marketing or management. absolutely amazing guy',
@@ -1183,6 +1200,21 @@ export const RESERVE = {
   copy: 'Copy',
   copied: 'Copied',
   subject: 'Reserve Ram: Product Manager at Uber',
+  /** Ready-made messages, sent with one tap as a ride app's pickup messages are: each starts an email to Ram with that subject. */
+  quickTitle: 'One-tap messages',
+  quick: ['Let’s talk this week', 'Send me your resume', 'Tell me more about TruCost'],
+  /**
+   * Ram's Google Calendar appointment schedule (he gave the link, 7 Dec 2026). `embed` is the same page in the form
+   * Google gives for framing. The slots and the booking are Google's: nothing about his hours is written here.
+   */
+  meet: {
+    title: 'Schedule a meet',
+    button: 'Schedule a meet',
+    open: 'Open in Google Calendar',
+    frame: 'Book a time on Ram’s calendar',
+    url: 'https://calendar.app.google/ZxsHTbQkoPmkYr6r5',
+    embed: 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ3P_E5IO4UCKu9WGEih9iNRn91EhPrSW7FXfwVtCXMaw4X8Lb7J82upsK3UU1zb1zrb5FmmVsFm?gv=true',
+  },
 };
 
 /* ------------------------------------------------------------------ the panel beside the phone */
