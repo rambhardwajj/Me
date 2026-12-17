@@ -1,10 +1,12 @@
 'use client';
 
-import type { CSSProperties, ReactNode } from 'react';
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { RIDE, STOPS, STOP_LINE, STOP_TITLE, monthLabel, routeOf, type Stop, type Trip, type TripId } from '@/lib/uber';
 import { stopPhoto } from '@/lib/uber-photos';
 import Mark from './Mark';
 import { useDriveClock } from './useDriveClock';
+import { useStorySound } from './storySound';
+import STORY_SAY from '@/lib/uber-story.json';
 
 /*
  * The road, seen from the driver's seat: a gallery corridor with two white walls and the road for a floor.
@@ -42,11 +44,40 @@ function framesOf(t: Trip): Item[] {
   return [...(pickup ? [{ s: pickup, kicker: RIDE.route.pickup, trip: t.id }] : []), ...stops.map((s, i) => ({ s, kicker: `Stop ${i + 1} of ${stops.length}`, trip: t.id }))];
 }
 
+/** The caption of each stop on the ride through the whole story, and how long its voice runs (made by scripts/uber-film/story_voice.py). */
+const SAY = STORY_SAY.lines as Record<string, { text: string; seconds?: number }>;
+const sayUrl = (id: string) => `/uber/story/${id}.mp3`;
+/** The music under the ride and the film: made for this page from plain tones (scripts are not needed to play it). Returns how to stop it. */
+export function playBed(volume: number): () => void {
+  const a = new Audio('/uber/music-bed.mp3');
+  a.loop = true;
+  a.volume = volume;
+  a.play().catch(() => {});
+  return () => a.pause();
+}
+/** Say a line from its first word. A browser may refuse sound it was not asked for; the caption is there either way. */
+function sayFromStart(a: HTMLAudioElement) {
+  a.currentTime = 0;
+  a.play().catch(() => {});
+}
+
+/**
+ * A ride's timetable: how long each stretch between two pictures takes, and how long the view rests at each picture.
+ * A ride to one place starts moving at once and rests the same time everywhere. The ride through the whole story
+ * rests at every picture, the first included, for as long as that stop's line takes to say.
+ */
+function plan(t: Trip, frames: Item[]): { travel: number; waits: number[]; total: number } {
+  const legs = Math.max(1, frames.length);
+  const pace = timing(legs);
+  const whole = t.id === 'story';
+  const travel = whole ? 850 : pace.travel;
+  const waits = whole ? frames.map((f) => Math.round((SAY[f.s.id]?.seconds ?? 0.8) * 1000) + 450) : frames.map((_, i) => (i === 0 ? 0 : pace.wait));
+  return { travel, waits, total: legs * travel + waits.reduce((a, b) => a + b, 0) };
+}
+
 /** How long a ride to this destination lasts: one stretch for each picture, the last one ending at the door. */
 export function rideMs(t: Trip): number {
-  const legs = Math.max(1, framesOf(t).length);
-  const { travel, wait } = timing(legs);
-  return legs * travel + (legs - 1) * wait;
+  return plan(t, framesOf(t)).total;
 }
 
 /** Sizes of the corridor, in its own pixels. */
@@ -192,9 +223,7 @@ export default function Corridor({ trip, drive, skip, waiting, near, arrived, re
   const frames = framesOf(trip);
   // the car's places to be: each frame, then the door
   const last = frames.length;
-  const legs = Math.max(1, last);
-  const { travel, wait } = timing(legs);
-  const total = legs * travel + (legs - 1) * wait;
+  const { travel, waits, total } = plan(trip, frames);
   const clock = useDriveClock(drive, reducedMotion ? 0 : total, { skip, onDone });
 
   // the walk up to the first picture, once the driver is there: before it the walls are only looked down, never jumped to
@@ -205,18 +234,66 @@ export default function Corridor({ trip, drive, skip, waiting, near, arrived, re
   if (waiting) at = near ? lerp(BACK, 0, ease(walkUp)) : BACK;
   else if (arrived || !drive || clock >= 1) at = last;
   else {
-    const t = clock * total;
-    const leg = Math.min(legs - 1, Math.floor(t / (travel + wait)));
-    at = leg + ease((t - leg * (travel + wait)) / travel);
+    // rest at picture i, then drive on to the next: the last stretch ends at the door
+    let t = clock * total;
+    let i = 0;
+    while (i < last - 1 && t >= (waits[i] ?? 0) + travel) {
+      t -= (waits[i] ?? 0) + travel;
+      i += 1;
+    }
+    at = i + ease((t - (waits[i] ?? 0)) / travel);
   }
   const whole = trip.id === 'story';
   const now = Math.max(0, Math.round(at));
   const caption = now >= last ? { kicker: RIDE.route.drop, title: whole ? 'Today' : trip.name, when: trip.leg?.[1].when ?? '', line: trip.sub } : captionOf(frames[now]);
+  // on the ride through the whole story each stop has a line of its own, shown under the scene and said aloud
+  const telling = whole && !!drive && !waiting && !arrived && clock < 1 && now < last ? frames[now].s.id : null;
+  const say = telling ? SAY[telling] : null;
+  const sound = useStorySound();
+  // every line is fetched when the ride starts, so each one starts the moment its picture is reached and is never cut short
+  const voices = useRef<Record<string, HTMLAudioElement>>({});
+  useEffect(() => {
+    if (!whole || !drive || reducedMotion) return;
+    for (const f of frames) {
+      if (voices.current[f.s.id]) continue;
+      const a = new Audio(sayUrl(f.s.id));
+      a.preload = 'auto';
+      voices.current[f.s.id] = a;
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the frames of a trip never change
+  }, [whole, drive, reducedMotion]);
+  useEffect(() => {
+    if (!telling || !sound || reducedMotion) return;
+    const a = voices.current[telling] ?? (voices.current[telling] = new Audio(sayUrl(telling)));
+    sayFromStart(a);
+  }, [telling, sound, reducedMotion]);
+  // the voice stops only when it is switched off, the ride is skipped or over, or the corridor goes away
+  const riding = whole && !!drive && !waiting && !arrived && clock < 1;
+  useEffect(() => {
+    if (riding && sound) return;
+    Object.values(voices.current).forEach((a) => a.pause());
+  }, [riding, sound]);
+  useEffect(() => {
+    const all = voices.current;
+    return () => Object.values(all).forEach((a) => a.pause());
+  }, []);
+  // a quiet bed of music under the voice, for as long as the ride runs with sound on
+  useEffect(() => {
+    if (!riding || !sound || reducedMotion) return;
+    return playBed(0.16);
+  }, [riding, sound, reducedMotion]);
 
   return (
     <div className={`cor ${HIDE_UNTIL_READY && waiting && !near ? 'hold' : ''}`} role="img" aria-label={`A curved gallery corridor on the way to ${trip.name}. ${caption.kicker}: ${caption.title}.${now < last ? ` ${STOP_LINE[frames[now].s.id]}` : ''}`}>
       <Ring items={frames} at={at} door={{ slot: last, trip, name: whole ? 'Today' : trip.name }} />
-      <Plate key={caption.title} c={caption} />
+      {say ? (
+        <p className="cor-say" key={telling} aria-live="polite">
+          <small>{caption.kicker}</small>
+          {say.text}
+        </p>
+      ) : (
+        <Plate key={caption.title} c={caption} />
+      )}
       {dock && <div className="cor-dock">{dock}</div>}
     </div>
   );

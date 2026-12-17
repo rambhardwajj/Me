@@ -1,0 +1,101 @@
+{
+  "voice": "am_puck",
+  "lines": {
+    "st-dominics": {
+      "text": "Ram started in Mathura, finishing school with 91%.",
+      "speak": "Ram started in Mathura, finishing school with 91 percent.",
+      "seconds": 3.2
+    },
+    "ramjas": {
+      "text": "Then he joined Ramjas College in Delhi.",
+      "seconds": 1.9
+    },
+    "dance-wins": {
+      "text": "There he won 10 dance titles,",
+      "seconds": 1.47
+    },
+    "world-battle": {
+      "text": "then reached a world Top 16 for India,",
+      "seconds": 2.01
+    },
+    "choreography": {
+      "text": "and went on to lead the Ramjas Dance Society.",
+      "seconds": 2.11
+    },
+    "amity": {
+      "text": "Next he switched to software, with an MCA at Amity.",
+      "speak": "Next he switched to software, with an M C A at Amity.",
+      "seconds": 2.62
+    },
+    "rank-1": {
+      "text": "There he ranked 1 of 400+ coders,",
+      "speak": "There he ranked first of 400 plus coders,",
+      "seconds": 2.35
+    },
+    "ingenious": {
+      "text": "then interned in research in Noida.",
+      "seconds": 1.45
+    },
+    "ciena": {
+      "text": "After that he joined Ciena as an intern,",
+      "seconds": 1.86
+    },
+    "full-time": {
+      "text": "then went full-time,",
+      "seconds": 0.96
+    },
+    "edst": {
+      "text": "won its EDST award, 4 of 14,000,",
+      "speak": "won its E D S T award, 4 of 14 thousand,",
+      "seconds": 2.86
+    },
+    "cienagpt": {
+      "text": "and made the Top 10 of the CienaGPT hackathon.",
+      "speak": "and made the top 10 of the Ciena G P T hackathon.",
+      "seconds": 2.69
+    },
+    "super-30": {
+      "text": "Then he was selected in Super 30,",
+      "seconds": 1.86
+    },
+    "newral": {
+      "text": "and joined Newral.",
+      "seconds": 0.88
+    },
+    "tech-lead": {
+      "text": "Soon he was Tech Lead and Employee of the Year,",
+      "seconds": 2.05
+    },
+    "sortifystays": {
+      "text": "while leading product at SortifyStays.",
+      "speak": "while leading product at Sortify Stays.",
+      "seconds": 1.88
+    },
+    "wingathon": {
+      "text": "Then he won the YC VibeCon Wingathon,",
+      "speak": "Then he won the Y C Vibe Con Wingathon,",
+      "seconds": 2.11
+    },
+    "product-manager": {
+      "text": "and as Product Lead took Newral from $0 to $6K MRR.",
+      "speak": "and as Product Lead, took Newral from zero to 6 K M R R.",
+      "seconds": 3.65
+    },
+    "trucost": {
+      "text": "After that he built and sold TruCost,",
+      "speak": "After that he built and sold True Cost,",
+      "seconds": 1.75
+    },
+    "leetcase": {
+      "text": "then launched LeetCase,",
+      "speak": "then launched Leet Case,",
+      "seconds": 1.05
+    },
+    "masters-union": {
+      "text": "and today he is at Masters’ Union.",
+      "speak": "and today, he is at Masters' Union.",
+      "seconds": 1.69
+    }
+  },
+  "speed": 1.25
+}

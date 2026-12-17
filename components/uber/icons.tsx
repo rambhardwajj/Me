@@ -74,6 +74,8 @@ const LINE: Record<string, ReactNode> = {
   ),
   pause: <path d="M8 5v14M16 5v14" />,
   play: <path d="M7 4.500v15l12-7.500z" />,
+  volume: <path d="M4 9.500v5h3.500l5 4v-13l-5 4zM16 9a4.200 4.200 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11" />,
+  mute: <path d="M4 9.500v5h3.500l5 4v-13l-5 4zM16.500 9.500l5 5M21.500 9.500l-5 5" />,
   plus: <path d="M12 5v14M5 12h14" />,
   minus: <path d="M5 12h14" />,
   swap: <path d="M8 19.5V4.500M8 4.500L4.500 8M8 4.500L11.500 8M16 4.500v15M16 19.500L12.500 16M16 19.500l3.500-3.500" />,

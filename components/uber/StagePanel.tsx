@@ -16,6 +16,7 @@ import {
   RIDE,
   SERVICES,
   SHIPPED,
+  PROJECT_SITE,
   STAGE,
   STOPS,
   STOP_TITLE,
@@ -548,11 +549,53 @@ export default function StagePanel({ app, persona, reducedMotion }: Props) {
               <p>{x.text}</p>
             </blockquote>
           ))}
-        <div className="ub-grid">
-          {ids.map((id, i) => (
-            <Tile key={id} t={getTrip(id)} i={i} />
-          ))}
-        </div>
+        {where === 'shipped' ? (
+          // the projects, as sheets of paper taped up: a sheet opens the project's details, its tag opens the live site
+          <div className="ub-board projects">
+            <ul className="ub-sheets">
+              {ids.map((id, i) => {
+                const t = getTrip(id);
+                const photo = tripPhotos(id)[0];
+                const site = PROJECT_SITE[id];
+                return (
+                  <li key={id} style={{ ['--n' as string]: i, ['--tilt' as string]: `${[-1.1, 0.8, 0.9, -0.7][i % 4]}deg` }}>
+                    <button type="button" onClick={() => app.setProject(id)} aria-label={`${t.name}: open the details`}>
+                      <span className={`ub-sheet-pic ${photo?.contain ? 'whole' : ''}`}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        {photo ? <img src={photo.src} alt="" decoding="async" /> : <Mark id={id} size={64} />}
+                      </span>
+                      <span className="ub-sheet-top">
+                        <b>{t.name}</b>
+                        <em>{t.pickup}</em>
+                      </span>
+                      <span className="ub-sheet-sub">{t.sub}</span>
+                      {t.result && (
+                        <span className="ub-sheet-num">
+                          <b>{t.result.value}</b>
+                          <small>{t.result.sub}</small>
+                        </span>
+                      )}
+                      <i>
+                        Open details <Icon name="chevRight" size={14} w={2.6} />
+                      </i>
+                    </button>
+                    {site && (
+                      <a className="ub-sheet-site" href={site.href} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${t.name} at ${site.label}, in a new tab`}>
+                        {site.label} <Icon name="arrow" size={14} w={2.4} />
+                      </a>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ) : (
+          <div className="ub-grid">
+            {ids.map((id, i) => (
+              <Tile key={id} t={getTrip(id)} i={i} />
+            ))}
+          </div>
+        )}
       </>
     );
   }
@@ -564,16 +607,18 @@ export default function StagePanel({ app, persona, reducedMotion }: Props) {
         <>
       <header className="ub-cap">
         <div className="ub-cap-top">
-          <p className="ub-kicker">{STAGE.nowShowing}</p>
+          {where !== 'inbox' && <p className="ub-kicker">{STAGE.nowShowing}</p>}
         </div>
         <div className="ub-cap-row" key={where}>
           <h2 aria-live="polite">
             {ex.title}
             {onTrip && !app.sheet && <span> · {onTrip.name}</span>}
           </h2>
-          <p className="ub-cap-say">
-            <b>In Uber:</b> {ex.uber}. <b>Here:</b> {ex.here}
-          </p>
+          {where !== 'inbox' && (
+            <p className="ub-cap-say">
+              <b>In Uber:</b> {ex.uber}. <b>Here:</b> {ex.here}
+            </p>
+          )}
         </div>
       </header>
         </>

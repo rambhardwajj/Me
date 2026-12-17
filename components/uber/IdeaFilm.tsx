@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { IDEA } from '@/lib/uber';
 import FILM from '@/public/uber/idea-film.json';
+import { playBed } from './Corridor';
 
 export const FILM_SRC = '/uber/idea-film.mp4';
 export const FILM_POSTER = '/uber/idea-film.jpg';
@@ -24,7 +25,7 @@ type Props = {
 
 /**
  * The idea, as a narrated film, beside the phone. Nothing here is pressed: the phone holds play, pause and restart,
- * and this follows. Above the picture a strip shows which chapter is playing.
+ * and this follows. It is one film with its captions on; a single bar under it shows how far through it is (Ram, 13 Dec 2026).
  */
 export default function IdeaFilm({ playing, seek, onChapter, onPlaying }: Props) {
   const video = useRef<HTMLVideoElement>(null);
@@ -40,6 +41,12 @@ export default function IdeaFilm({ playing, seek, onChapter, onPlaying }: Props)
     if (!playing) return v.pause();
     // a browser may refuse to start a film with sound; then the phone's button shows Play and one tap starts it
     v.play().catch(() => calls.current.onPlaying(false));
+  }, [playing]);
+
+  // a quiet bed of music under the narration, while the film runs
+  useEffect(() => {
+    if (!playing) return;
+    return playBed(0.1);
   }, [playing]);
 
   useEffect(() => {
@@ -58,21 +65,6 @@ export default function IdeaFilm({ playing, seek, onChapter, onPlaying }: Props)
   const total = FILM.seconds || 1;
   return (
     <div className="ub-idea film">
-      <ol className="ub-film" aria-label="Chapters of the film">
-        {IDEA.scenes.map((x, i) => {
-          const from = i === 0 ? 0 : STARTS[i];
-          const to = i === STARTS.length - 1 ? total : STARTS[i + 1];
-          const done = Math.max(0, Math.min(1, (t - from) / (to - from || 1)));
-          return (
-            <li key={x.id} aria-current={i === at ? 'step' : undefined} className={i === at ? 'on' : ''}>
-              <span className="ub-film-bar" aria-hidden="true">
-                <i style={{ transform: `scaleX(${done})` }} />
-              </span>
-              <small>{x.tab}</small>
-            </li>
-          );
-        })}
-      </ol>
       <div className="ub-film-screen">
         <video
           ref={video}
@@ -89,6 +81,10 @@ export default function IdeaFilm({ playing, seek, onChapter, onPlaying }: Props)
           <track kind="captions" src={FILM_CAPTIONS} srcLang="en" label="English" default />
         </video>
       </div>
+      {/* one film, one bar: how far through it is */}
+      <span className="ub-film-one" aria-hidden="true">
+        <i style={{ transform: `scaleX(${Math.max(0, Math.min(1, t / total))})` }} />
+      </span>
       <p className="ub-film-note">{IDEA.film.note}</p>
     </div>
   );

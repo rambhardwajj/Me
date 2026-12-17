@@ -245,6 +245,7 @@ export default function StreetMap({ ride = null, from, to, pad = {}, detail, con
   const inBox = (q: XY, m = 0) => sx(q) > m && sx(q) < size.w - m && sy(q) > m && sy(q) < size.h - m;
 
   // the street map follows that camera; it never moves by itself
+  const styled = useRef<'light' | 'dark' | null>(null);
   const view = useRef({ center: unmerc({ x: cx, y: cy }), zoom, theme });
   useEffect(() => {
     view.current = { center: unmerc({ x: cx, y: cy }), zoom, theme };
@@ -263,6 +264,8 @@ export default function StreetMap({ ride = null, from, to, pad = {}, detail, con
         m.on('load', () => !gone && setReady(true));
         // a tile that fails to load is not worth a console error: the map works without it
         m.on('error', () => {});
+        // remember which style it was born with, so a theme switched before it finished loading is still applied
+        styled.current = view.current.theme;
         map.current = m;
       })
       .catch((e) => console.warn('StreetMap: the street map did not start; everything else works without it.', e));
@@ -278,7 +281,6 @@ export default function StreetMap({ ride = null, from, to, pad = {}, detail, con
     m.resize();
     m.jumpTo({ center: unmerc({ x: cx, y: cy }), zoom });
   }, [cx, cy, zoom, size.w, size.h, ready]);
-  const styled = useRef<'light' | 'dark' | null>(null);
   useEffect(() => {
     const m = map.current;
     if (!m || !ready) return;

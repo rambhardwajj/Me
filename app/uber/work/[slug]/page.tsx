@@ -36,6 +36,20 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
   const d = c.detail;
   const next = trip(CASE_IDS[(CASE_IDS.indexOf(c.slug) + 1) % CASE_IDS.length]);
   const rows = [...(t.receipt ?? [])].filter((r) => r.value !== t.result?.value);
+  // the points kept back behind "More": every point that is not one of the strongest, still under its own heading
+  const rest = d?.top ? d.work.map((g) => ({ ...g, points: g.points.filter((x) => !d.top!.includes(x)) })).filter((g) => g.points.length) : [];
+  const ticks = (points: string[]) => (
+    <ul className="ub-ticks">
+      {points.map((x) => (
+        <li key={x}>
+          <i aria-hidden="true">
+            <Icon name="check" size={12} w={3.2} />
+          </i>
+          <span>{x}</span>
+        </li>
+      ))}
+    </ul>
+  );
 
   return (
     <DocShell here="work">
@@ -84,21 +98,33 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
           {d ? (
             <section className="ub-case-work">
               <h2>What I did</h2>
-              {d.work.map((g) => (
-                <div key={g.title}>
-                  <h3>{g.title}</h3>
-                  <ul className="ub-ticks">
-                    {g.points.map((x) => (
-                      <li key={x}>
-                        <i aria-hidden="true">
-                          <Icon name="check" size={12} w={3.2} />
-                        </i>
-                        <span>{x}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
+              {d.top ? (
+                <>
+                  <div className="top">{ticks(d.top)}</div>
+                  {rest.length > 0 && (
+                    <details className="ub-case-more">
+                      <summary>
+                        <span className="closed">More</span>
+                        <span className="open">Less</span>
+                        <Icon name="chevDown" size={16} w={2.4} />
+                      </summary>
+                      {rest.map((g) => (
+                        <div key={g.title}>
+                          <h3>{g.title}</h3>
+                          {ticks(g.points)}
+                        </div>
+                      ))}
+                    </details>
+                  )}
+                </>
+              ) : (
+                d.work.map((g) => (
+                  <div key={g.title}>
+                    <h3>{g.title}</h3>
+                    {ticks(g.points)}
+                  </div>
+                ))
+              )}
             </section>
           ) : (
             t.did && (
@@ -123,11 +149,21 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
               <dl>
                 {d.numbers.map((n) => (
                   <div key={n.label}>
-                    <dt>{n.label}</dt>
+                    <dt>
+                      {n.label}
+                      {n.period && <small>{n.period}</small>}
+                    </dt>
                     <dd>{n.value}</dd>
                   </div>
                 ))}
               </dl>
+              {d.counted && <p className="ub-case-counted">{d.counted}</p>}
+              {d.live?.href && (
+                <a className="ub-btn line ub-case-live" href={d.live.href} target="_blank" rel="noreferrer">
+                  {d.live.label}
+                  <Icon name="out" size={16} />
+                </a>
+              )}
             </section>
           ) : (
             (t.result || t.proof) && (

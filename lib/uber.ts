@@ -190,7 +190,7 @@ export const STOP_TITLE: Record<StopId, string> = {
   'isro-project': 'Worked on an ISRO project',
   'super30-ships': 'Shipped products after work',
   'gsoc-mentor': 'Became Students Affairs Head',
-  'synappses-lms': 'Co-founded Synappses',
+  'synappses-lms': 'Product Manager, Synappses',
   'synappses-team': 'Led a 20-member team',
   'synappses-deck': 'Designed the investor deck',
   'sortify-listings': 'Grew to 110 listings',
@@ -426,9 +426,9 @@ export const TRIPS: Trip[] = [
     noMinutes: true,
     pickup: 'Founder, 2026',
     blurb: 'A D2C brand sold through offline pop-up stalls and an online storefront, at Masters’ Union.',
-    result: { sub: 'Revenue, on a ₹50K ads and stalls budget', value: `${FIG.sales}` },
+    result: { sub: 'Revenue in 2 months, on a ₹50K ads and stalls budget', value: `${FIG.sales}` },
     proof: { title: 'Ran the brand’s P&L end to end', note: 'Fulfilment, inventory and support automated' },
-    did: [`Generated ${FIG.sales} revenue on a ₹50K ads and stalls budget`, 'Tested products and pricing face to face at stalls, then iterated storefront creatives on conversion data', 'Automated fulfilment, inventory and support workflows'],
+    did: [`Generated ${FIG.sales} revenue in 2 months on a ₹50K ads and stalls budget`, 'Tested products and pricing face to face at stalls, then iterated storefront creatives on conversion data', 'Automated fulfilment, inventory and support workflows'],
     receipt: [
       { label: 'Revenue', value: `${FIG.sales}` },
       { label: 'Ads and stalls budget', value: '₹50K' },
@@ -441,12 +441,12 @@ export const TRIPS: Trip[] = [
     icon: 'cap',
     from: 'you',
     to: 'newral', // it has no stop of its own on the map: it was a project inside Newral
-    pickup: 'Co-Founder, 2025',
-    // As on Ram's resume (4 Dec 2026): Synappses, Co-Founder. He describes it as a project inside Newral, so it is shown inside the Newral case, not as a product of its own.
+    pickup: 'Product Manager, 2025',
+    // The resume (4 Dec 2026) says Co-Founder; Ram asked for Product Manager here on 13 Dec 2026, as on the main site. He describes it as a project inside Newral, so it is shown inside the Newral case, not as a product of its own.
     blurb: 'An AI SaaS LMS that helps B2B coaching centres take their teaching online. A project inside Newral.',
     leg: [
       { title: 'Joined Newral', when: 'October 2025' },
-      { title: 'Co-Founder, Synappses', when: 'To May 2026' },
+      { title: 'Product Manager, Synappses', when: 'To May 2026' },
     ],
     result: { sub: 'People in the cross-functional team Ram led', value: `${FIG.team}` },
     proof: { title: 'Designed the investor pitch deck', note: 'Product vision, market opportunity and growth strategy' },
@@ -585,10 +585,10 @@ export const TRIPS: Trip[] = [
       { title: 'Joined the PGP', when: 'July 2026' },
       { title: 'Building LeetCase and unBothrrd', when: 'Now' },
     ],
-    result: { sub: 'Sales from unBothrrd, in 2 months', value: `${FIG.sales}` },
+    result: { sub: 'Revenue from unBothrrd, in 2 months', value: `${FIG.sales}` },
     proof: { title: 'First core member, Netflix Fraternity', badge: '4 of 430', note: 'Rank 3 in dropshipping' },
     receipt: [
-      { label: 'D2C sales, in 2 months', value: `${FIG.sales}` },
+      { label: 'D2C revenue, in 2 months', value: `${FIG.sales}` },
       { label: 'Netflix Fraternity', value: '4 of 430' },
     ],
   },
@@ -753,6 +753,7 @@ export const IDEA = {
     restart: 'Restart',
     replay: 'Play again',
     watch: 'Watch the idea, with sound',
+    one: 'One film, 2 minutes, with captions',
     note: 'Narrated by an AI voice. Every number is an estimate or an illustration, and says so.',
   },
   kicker: 'A concept by Ram. Not an Uber programme.',
@@ -933,7 +934,7 @@ export type Persona = {
 export const PERSONAS: Persona[] = [
   { id: 'pm', label: 'Ram, Product Manager', proof: 'Newral, TruCost, LeetCase', icon: 'chart', card: { name: 'Ram PM', time: '2 min', line: `Scaled Newral from ${FIG.mrr} MRR` }, lead: 'ciena', first: [] },
   { id: 'engineer', label: 'Ram, Engineer', proof: 'Ciena, Super 30, rank 1 coder', icon: 'code', card: { name: 'Ram Engineer', time: '2 min', line: `Built TruCost for iOS and Android; ${FIG.drivers} drivers onboarded` }, lead: 'ciena', first: ['ciena', 'super-30'] },
-  { id: 'founder', label: 'Ram, Founder', proof: 'unBothrrd, LeetCase', icon: 'bag', card: { name: 'Ram Growth', time: '2 min', line: `Built a D2C brand to ${FIG.sales} in sales` }, lead: 'unbothrrd', first: ['unbothrrd', 'leetcase'] },
+  { id: 'founder', label: 'Ram, Founder', proof: 'unBothrrd, LeetCase', icon: 'bag', card: { name: 'Ram Growth', time: '2 min', line: `Built a D2C brand to ${FIG.sales} in revenue` }, lead: 'unbothrrd', first: ['unbothrrd', 'leetcase'] },
   { id: 'dancer', label: 'Ram, Dancer', proof: 'India at a world final', icon: 'music', card: { name: 'Ram Performer', time: '2 min', line: 'Represented India at a world dance battle' }, lead: 'dance', first: ['dance'] },
 ];
 
@@ -967,6 +968,12 @@ export const HOME = {
 /** Synappses is not a row of its own: it was a project inside Newral, and is told there. */
 // Ram's list (5 Dec 2026): the projects he founded. TruCost and Newral are jobs, and live on the home screen.
 export const SHIPPED: TripId[] = ['leetcase', 'unbothrrd', 'synappses', 'sortifystays'];
+/** The live site of a project, as on the main portfolio (lib/data.ts). SortifyStays has no public link yet. */
+export const PROJECT_SITE: Partial<Record<TripId, { label: string; href: string }>> = {
+  leetcase: { label: 'leetcase.rambhardwaj.in', href: 'https://leetcase.rambhardwaj.in/' },
+  unbothrrd: { label: 'unbothrrd.shop', href: 'https://unbothrrd.shop/' },
+  synappses: { label: 'synappses.in', href: 'https://synappses.in/' },
+};
 
 /* ------------------------------------------------------------------ the guide on the phone */
 
@@ -1264,7 +1271,7 @@ export const AREA_NAMES: { name: string; x: number; y: number }[] = [
 export type ScreenKey = 'home' | 'shipped' | 'journey' | 'search' | 'choose' | 'finding' | 'details' | 'services' | 'activity' | 'account' | 'inbox' | 'switch' | 'reserve' | 'lost' | 'idea';
 export const EXPLAIN: Record<ScreenKey, { title: string; uber: string; here: string }> = {
   home: { title: 'Home', uber: '“Where to?” and your recent places', here: 'Where do you want to take Ram? The tiles are the places he has already been.' },
-  shipped: { title: 'Projects', uber: 'The second tab of the home screen', here: 'Projects Ram founded or co-founded. Tap one: the car drives there, then shows what he did.' },
+  shipped: { title: 'Projects', uber: 'The second tab of the home screen', here: 'Projects Ram founded, co-founded or led. Tap one: the car drives there, then shows what he did.' },
   journey: { title: 'Journey', uber: 'The map, with pickup and drop-off', here: 'One road from Mathura to today. Pick two places and the stops between them appear.' },
   search: { title: 'Plan your ride', uber: 'Search, with saved and recent places', here: 'Every place on Ram’s map, nearest first. One minute away is one month ago.' },
   choose: { title: 'Choose a trip', uber: 'Choose a ride', here: 'How to get there: the headline numbers in a quick ride and, for most rides, the full story too.' },

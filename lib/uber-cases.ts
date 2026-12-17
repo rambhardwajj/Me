@@ -1,3 +1,4 @@
+import { FIG } from './figures';
 import { EXPERIENCE, THEME_KEY, trip, type Job, type Trip, type TripId } from './uber';
 import { tripPhotos, type Photo } from './uber-photos';
 
@@ -9,13 +10,20 @@ import { tripPhotos, type Photo } from './uber-photos';
  *
  * TODO(Ram), still not written anywhere, so still not shown:
  *  - "What I would do differently", for every case. Fill `DIFFERENTLY` below, in your own words.
+ *  - The time period of every ratio (2x, +25%, −50% and so on). Fill `period` on that number below.
+ *  - LeetCase: how "users onboarded" and "70% activation" are counted (`counted`), and the live product's address (`live`).
  *  - The problem each case started from, in your words, where the resume does not state one.
  *  - Ingenious: it is not on this resume. Its page keeps the one line the site already had.
  */
+/** One line each, shown as the last part of the case page. An empty line shows nothing: no case gets a made-up lesson. */
 const DIFFERENTLY: Partial<Record<TripId, string>> = {
-  // trucost: '',
-  // newral: '',
-  // leetcase: '',
+  trucost: '', // TODO(Ram): what you would do differently at TruCost, in one line
+  newral: '', // TODO(Ram): what you would do differently at Newral, in one line
+  ciena: '', // TODO(Ram): what you would do differently at Ciena, in one line
+  leetcase: '', // TODO(Ram): what you would do differently on LeetCase, in one line
+  unbothrrd: '', // TODO(Ram): what you would do differently on unBothrrd, in one line
+  'super-30': '', // TODO(Ram): what you would do differently at Super 30, in one line
+  ingenious: '', // TODO(Ram): what you would do differently at Ingenious, in one line
 };
 
 export type CaseDetail = {
@@ -23,8 +31,20 @@ export type CaseDetail = {
   owned: string;
   /** The work, grouped the way the resume groups it. */
   work: { title: string; points: string[] }[];
-  /** Every number the resume gives for this case. */
-  numbers: { value: string; label: string }[];
+  /**
+   * The strongest points, shown first; every other point waits behind "More". Each one is either a point from `work`,
+   * word for word (it is then left out of the rest), or a fact the page already states elsewhere. Without it, all points show.
+   */
+  top?: string[];
+  /**
+   * Every number the resume gives for this case. `period` is the time a ratio was measured over ("in 6 months"):
+   * it is shown beside the number, and left out until Ram gives it.
+   */
+  numbers: { value: string; label: string; period?: string }[];
+  /** How the case's headline counts are counted, in one line. Shown under the results. */
+  counted?: string;
+  /** The live product, when there is one to try. */
+  live?: { label: string; href: string };
   /** How the work was done: methods and tools the resume names for it. */
   how?: string[];
 };
@@ -61,7 +81,14 @@ export const CASE_DETAIL: Partial<Record<TripId, CaseDetail>> = {
     how: ['Competitor price benchmarking', 'Advertiser outreach', 'Hiring and leading a dev team', 'Launch metrics reporting'],
   },
   newral: {
-    owned: 'Revenue growth, GTM, vendor management, partnerships and platform traffic, as Product Lead.',
+    // the title is not repeated here: "My role", just above it on the page, gives it in full
+    owned: 'Revenue growth, GTM, vendor management, partnerships and platform traffic.',
+    top: [
+      'Scaled the business from $0 to $6K MRR by structuring GTM, pricing, customer acquisition and monetisation alongside the Founder',
+      'Doubled user engagement by planning and prioritising in-product campaigns that lifted feature adoption and retention',
+      'Cut cloud costs by 50% with zero downtime by leading the AWS and GCP migration to ACE Cloud, and the vendor negotiations',
+      'Saved 90+ manual hours a month by building custom AI agents for data reconciliation and weekly review dashboards',
+    ],
     work: [
       {
         title: 'Strategy, GTM and business growth',
@@ -101,18 +128,25 @@ export const CASE_DETAIL: Partial<Record<TripId, CaseDetail>> = {
     ],
     numbers: [
       { value: '$0 to $6K', label: 'MRR' },
-      { value: '2x', label: 'User engagement' },
-      { value: '+25%', label: 'Platform traffic' },
-      { value: '−50%', label: 'Cloud costs, zero downtime' },
+      { value: '2x', label: 'User engagement' }, // TODO(Ram): period
+      { value: '+25%', label: 'Platform traffic' }, // TODO(Ram): period
+      { value: '−50%', label: 'Cloud costs, zero downtime' }, // TODO(Ram): period
       { value: '90+', label: 'Manual hours saved a month' },
-      { value: '+21%', label: 'Client satisfaction' },
-      { value: '+20%', label: 'Sprint efficiency' },
+      { value: '+21%', label: 'Client satisfaction' }, // TODO(Ram): period
+      { value: '+20%', label: 'Sprint efficiency' }, // TODO(Ram): period
       { value: '20', label: 'People led on Synappses' },
     ],
     how: ['GTM and pricing', 'Performance marketing', 'Audience segmentation', 'Vendor negotiation', 'AI agents', 'Jira', 'AWS and GCP'],
   },
   ciena: {
     owned: 'Enterprise-wide transformation and process automation, in Communications and Collaborations.',
+    top: [
+      // the award leads (Ram, 8 Dec 2026). It is the first of the results below, said as a sentence
+      'Won the EDST Customer’s First Award, as 4 of 14,000 employees and the first new grad to win it',
+      'Reduced SLA breaches by 35% by codifying escalation workflows into SOPs and tightening cross-functional governance',
+      'Eliminated $30K+ in annual software costs by auditing enterprise licences and de-provisioning unused accounts',
+      'Saved 4+ hours a day across 5+ global teams with Government Relations automation and robotic process workflows',
+    ],
     work: [
       {
         title: 'Enterprise transformation and process automation',
@@ -140,7 +174,7 @@ export const CASE_DETAIL: Partial<Record<TripId, CaseDetail>> = {
     ],
     numbers: [
       { value: '4 of 14,000', label: 'EDST Customer’s First Award, first new grad to win it' },
-      { value: '−35%', label: 'SLA breaches' },
+      { value: '−35%', label: 'SLA breaches' }, // TODO(Ram): period
       { value: '$30K+', label: 'Yearly software cost removed' },
       { value: '4+ hrs', label: 'Saved a day, across 5+ global teams' },
       { value: '30+', label: 'Knowledge-base videos' },
@@ -162,8 +196,12 @@ export const CASE_DETAIL: Partial<Record<TripId, CaseDetail>> = {
     ],
     numbers: [
       { value: '150', label: 'Users onboarded' },
-      { value: '70%', label: 'Activation' },
+      { value: '70%', label: 'Activation' }, // TODO(Ram): period
     ],
+    // TODO(Ram): one line on how these two are counted, for example what a user must do to count as onboarded and as activated
+    counted: '',
+    // TODO(Ram): the live product's address, then uncomment
+    // live: { label: 'Try LeetCase', href: '' },
     how: ['PRD', 'A/B testing', 'Consumer surveys', 'Roadmap'],
   },
   unbothrrd: {
@@ -172,7 +210,7 @@ export const CASE_DETAIL: Partial<Record<TripId, CaseDetail>> = {
       {
         title: 'Selling',
         points: [
-          'Generated ₹7.2L revenue on a ₹50K ads and stalls budget, through BTL pop-up stalls and an online storefront at Masters’ Union',
+          'Generated ₹7.2L revenue in 2 months on a ₹50K ads and stalls budget, through BTL pop-up stalls and an online storefront at Masters’ Union',
           'Tested products and pricing face to face at stalls, then iterated storefront creatives on conversion data',
         ],
       },
@@ -182,7 +220,8 @@ export const CASE_DETAIL: Partial<Record<TripId, CaseDetail>> = {
       },
     ],
     numbers: [
-      { value: '₹7.2L', label: 'Revenue' },
+      // revenue, over 2 months (Ram, 8 Dec 2026)
+      { value: '₹7.2L', label: 'Revenue', period: 'in 2 months' },
       { value: '₹50K', label: 'Ads and stalls budget' },
     ],
     how: ['Pop-up stalls', 'Pricing tests', 'Conversion data', 'Workflow automation'],
@@ -223,6 +262,15 @@ export const CASE_BOARD: { id: TripId; when: string; line: string; name?: string
   { id: 'unbothrrd', when: '2026 to present', line: 'A D2C brand run end to end, through pop-up stalls and a storefront.' },
   { id: 'super-30', name: 'Super 30', when: 'Jul 2025 to Feb 2026', line: 'Picked for a YC-funded Hacker House. Guided 30+ students for GSoC.' },
 ];
+
+/**
+ * How a case reads on the Work list, where that must differ from the line the phone shows.
+ * Newral: the title and the number are written exactly as on its case page and on the resume (Ram, 8 Dec 2026):
+ * "Software Engineer, then Tech Lead, then Product Lead", and "$0 to $6K MRR".
+ */
+export const WORK_LINE: Partial<Record<TripId, { sub: string; result: { value: string; sub: string } }>> = {
+  newral: { sub: 'Software Engineer, then Tech Lead, then Product Lead', result: { value: FIG.mrr, sub: 'MRR' } },
+};
 
 export type CaseStudy = {
   slug: TripId;

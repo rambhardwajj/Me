@@ -5,7 +5,7 @@ import DocShell from '@/components/uber/DocShell';
 import Mark from '@/components/uber/Mark';
 import { Icon } from '@/components/uber/icons';
 import { PROFILE } from '@/lib/data';
-import { CASE_IDS, WORK_HREF, caseHref, getCase } from '@/lib/uber-cases';
+import { CASE_IDS, WORK_HREF, WORK_LINE, caseHref, getCase } from '@/lib/uber-cases';
 
 const title = `Work · ${PROFILE.name}`;
 const description = 'Case studies from Ram Bhardwaj: TruCost, Newral, LeetCase, Ciena and more. Each one has its own page.';
@@ -24,6 +24,8 @@ export default function Work() {
         <ul className="ub-worklist">
           {CASE_IDS.map((id) => {
             const c = getCase(id)!;
+            const sub = WORK_LINE[id]?.sub ?? c.t.sub;
+            const result = WORK_LINE[id]?.result ?? c.t.result;
             return (
               <li key={id}>
                 <Link href={caseHref(id)}>
@@ -32,13 +34,13 @@ export default function Work() {
                   </span>
                   <span className="ub-worklist-text">
                     <b>{c.t.name}</b>
-                    <small>{c.t.sub}</small>
+                    <small>{sub}</small>
                   </span>
                   {/* the number never stands alone: what it counts is under it. No result, no slot */}
-                  {c.t.result && (
+                  {result && (
                     <span className="ub-worklist-res">
-                      <b>{c.t.result.value}</b>
-                      <small>{c.t.result.sub}</small>
+                      <b>{result.value}</b>
+                      <small>{result.sub}</small>
                     </span>
                   )}
                   <Icon name="chevRight" size={18} w={2.2} />

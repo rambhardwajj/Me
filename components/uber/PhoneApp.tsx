@@ -51,9 +51,9 @@ import {
 import { routeBetween } from './LifeMap';
 import { Icon, Pict, Solid } from './icons';
 import Mark from './Mark';
-import { IdeaGraphic } from './IdeaGraphics';
 import StreetMap from './StreetMap';
 import { rideMs } from './Corridor';
+import { setStorySound, useStorySound } from './storySound';
 import { requestMs, useRideStep } from './useRideStep';
 import { setGuideSeen, useGuideSeen } from './guide';
 
@@ -309,6 +309,7 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
   const [inboxRead, setInboxRead] = useState(false);
   const [strip, setStrip] = useState(true);
   const [toast, setToast] = useState('');
+  const storySound = useStorySound();
   const [copied, setCopied] = useState(false);
   /** The drive whose last stretch has begun: the phone says "Arriving now". */
   const [arriving, setArriving] = useState('');
@@ -568,7 +569,7 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
   const homeShipped = (
     <>
       <h2 className="rp-h2 first">Projects</h2>
-      <p className="rp-lede">Projects Ram founded or co-founded. Tap one to ride there, or open its details.</p>
+      <p className="rp-lede">Projects Ram founded, co-founded or led. Tap one to ride there, or open its details.</p>
       <div className="rp-rows">
         {SHIPPED.map((id) => {
           const t = getTrip(id);
@@ -878,9 +879,9 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
               <span className="rp-option-text">
                 <span className="rp-option-top">
                   <b>{RIDE[m].name}</b>
-                  <b>{RIDE[m].time}</b>
+                  <b>{t.id === 'story' && m === 'quick' ? '1 min' : RIDE[m].time}</b>
                 </span>
-                <small>{RIDE[m].line}</small>
+                <small>{t.id === 'story' && m === 'quick' ? '1 minute. Every stop in a line, said aloud' : RIDE[m].line}</small>
                 <span>
                   <span className={`rp-tag ${i ? 'brown' : 'blue'}`}>{RIDE[m].badge}</span>
                 </span>
@@ -1012,6 +1013,11 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
                 {RIDE.skip}
                 <Icon name="arrow" size={16} w={2.4} />
               </button>
+              {t.id === 'story' && desk && (
+                <button type="button" className="rp-voice" aria-pressed={storySound} aria-label={storySound ? 'Turn the voice off' : 'Turn the voice on'} onClick={() => setStorySound(!storySound)}>
+                  <Icon name={storySound ? 'volume' : 'mute'} size={22} w={2} />
+                </button>
+              )}
             </div>
           )}
           <div className="rp-details-top">
@@ -1336,33 +1342,13 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
             </button>
             <span>
               <small>{app.ideaPlay ? IDEA.film.playing : filmEnded ? IDEA.film.ended : IDEA.film.paused}</small>
-              <b>
-                {app.ideaStep + 1} of {IDEA.scenes.length} · {IDEA.scenes[app.ideaStep].tab}
-              </b>
+              <b>{IDEA.film.one}</b>
             </span>
             <button type="button" className="rp-film-again" onClick={app.replayIdea}>
               {IDEA.film.restart}
             </button>
           </div>
         )}
-        <ol className="rp-chaps">
-          {IDEA.scenes.map((sc, i) => (
-            <li key={sc.id} className={`c-${sc.id} ${i === app.ideaStep ? 'on' : ''}`}>
-              <button type="button" className="rp-chap" aria-current={i === app.ideaStep ? 'step' : undefined} onClick={() => app.goIdea(i)}>
-                <i aria-hidden="true">{i + 1}</i>
-                <span>
-                  <small>{sc.tab}</small>
-                  <b>{sc.title}</b>
-                </span>
-              </button>
-              <div className="rp-chap-g">
-                <IdeaGraphic id={sc.id} survey={app.survey} onSurvey={app.setSurvey} />
-              </div>
-              <p className="rp-chap-p">{sc.text}</p>
-              {sc.note && <p className="rp-chap-n">{sc.note}</p>}
-            </li>
-          ))}
-        </ol>
 
         <div className="rp-sharerow">
           <Icon name="out" size={24} w={1.8} />

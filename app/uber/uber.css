@@ -2716,3 +2716,50 @@ body:has(.ub-filmframe) nextjs-portal { display: none !important; }
 .ub-meet-frame { flex: 1; min-height: 0; border-radius: 14px; overflow: hidden; background: #ffffff; }
 .ub-meet-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
 @media (prefers-reduced-motion: reduce) { .ub-meet { animation: none; } }
+
+/* ---- case pages: the strongest points first, the rest behind "More"; a ratio's period under its label; how a count is counted ---- */
+.ub-case-work > .top { grid-template-columns: minmax(0, 1fr); }
+.ub-case-more { border-top: 1px solid var(--u-line); }
+.ub-case-more > summary { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 8px; padding: 0 16px; border-radius: 22px; border: 1px solid var(--u-line); font-size: 15px; font-weight: 600; cursor: pointer; list-style: none; }
+.ub-case-more > summary::-webkit-details-marker { display: none; }
+.ub-case-more > summary:focus-visible { outline: 3px solid var(--u-accent); outline-offset: 2px; }
+.ub-case-more > summary .ui { transition: transform 0.2s var(--u-ease); }
+.ub-case-more[open] > summary .ui { transform: rotate(180deg); }
+.ub-case-more > summary .open, .ub-case-more[open] > summary .closed { display: none; }
+.ub-case-more[open] > summary .open { display: inline; }
+.ub-case-more > div { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 8px 24px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--u-line); }
+.ub-case-more > div:first-of-type { border-top: 0; padding-top: 0; }
+.ub-case-nums dt small { display: block; margin-top: 2px; font-size: 13px; font-weight: 500; color: var(--u-muted); }
+.ub-case-counted { margin-top: 14px; font-size: 14.5px; line-height: 22px; color: var(--u-text-2); }
+.ub-case-live { margin-top: 16px; align-self: flex-start; }
+@media (max-width: 720px) { .ub-case-more > div { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .ub-case-more > summary .ui { transition: none; } }
+
+/* ---- the Projects tab beside the phone: four sheets of paper (Ram, 13 Dec 2026). A sheet opens the details; its tag opens the live site. */
+.ub-board.projects { padding: 22px 6px 10px; }
+.ub-board.projects .ub-sheets { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 30px; }
+.ub-board.projects .ub-sheets li { position: relative; }
+.ub-board.projects .ub-sheets button { width: 100%; text-align: left; cursor: pointer; }
+.ub-sheet-pic.whole { background: #fff; }
+.ub-sheet-pic.whole img { object-fit: contain; object-position: center; padding: 10px; }
+.ub-sheet-sub { flex: none; margin-top: -4px; font-size: 13.5px; line-height: 18px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ub-sheet-site { position: absolute; z-index: 4; right: 22px; top: 22px; display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 0 10px 0 12px; border-radius: 999px; background: var(--paper); color: var(--ink); font-size: 13px; font-weight: 600; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28); transition: transform 0.2s var(--u-ease), background 0.2s; }
+.ub-sheet-site svg { transform: rotate(-45deg); }
+.ub-sheet-site:hover { transform: translateY(-2px); background: var(--ink); color: var(--paper); }
+.ub-sheet-site:focus-visible { outline: 3px solid var(--u-accent); outline-offset: 3px; }
+
+/* ---- the ride through the whole story: each stop's line, under the scene, as it is said (Ram, 13 Dec 2026) */
+.cor-say { position: absolute; z-index: 3; left: 50%; bottom: 18px; width: max-content; max-width: min(720px, calc(100% - 48px)); margin: 0; transform: translateX(-50%); padding: 12px 20px 14px; border-radius: 14px; background: rgba(8, 8, 10, 0.82); color: #fff; font-size: 19px; line-height: 27px; font-weight: 500; letter-spacing: -0.005em; text-align: center; text-wrap: balance; backdrop-filter: blur(6px); animation: cor-say-in 0.35s var(--u-ease) backwards; }
+.cor-say small { display: block; margin-bottom: 2px; font-size: 12px; line-height: 16px; font-weight: 600; color: rgba(255, 255, 255, 0.62); }
+@keyframes cor-say-in { from { opacity: 0; transform: translateX(-50%) translateY(8px); } }
+/* the voice switch: a round speaker button in the corner of the "on the way" card */
+.rp-onway { position: relative; }
+.rp-voice { position: absolute; right: 14px; top: 14px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--u-surface); color: var(--u-text); transition: transform 0.15s; }
+.rp-voice:active { transform: scale(0.94); }
+.rp-voice[aria-pressed='false'] { color: var(--u-text-2); }
+@media (prefers-reduced-motion: reduce) { .cor-say { animation: none; } }
+
+/* ---- the idea is one film (Ram, 13 Dec 2026): no chapter strip, one bar under the picture */
+.ub-film-one { flex: none; height: 5px; border-radius: 3px; background: var(--u-track); overflow: hidden; }
+.ub-film-one i { display: block; height: 100%; background: var(--u-accent); transform-origin: left; transition: transform 0.25s linear; }
+.ub-film-screen video::cue { font-size: 20px; }
