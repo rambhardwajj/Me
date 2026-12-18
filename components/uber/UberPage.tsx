@@ -10,6 +10,7 @@ import ProjectDialog from './ProjectDialog';
 import { useGuideSeen } from './guide';
 import StagePanel, { HomeMap, homeMapOn } from './StagePanel';
 import HoverTip from './HoverTip';
+import ClickTip from './ClickTip';
 import { Icon } from './icons';
 import { useRide } from './useRide';
 import { useRideUrl } from './useRideUrl';
@@ -247,6 +248,7 @@ export default function UberPage({ fonts, children }: { fonts: string; children?
                   <PhoneApp ref={phone} persona={persona} onPersona={setPersona} dark={dark} onDark={chooseDark} app={ride} reducedMotion={reduced} live={arrived} desk={desk} />
                 </div>
               </div>
+              {desk && arrived && <ClickTip />}
             </div>
 
             </main>

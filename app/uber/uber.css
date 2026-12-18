@@ -2763,3 +2763,7 @@ body:has(.ub-filmframe) nextjs-portal { display: none !important; }
 .ub-film-one { flex: none; height: 5px; border-radius: 3px; background: var(--u-track); overflow: hidden; }
 .ub-film-one i { display: block; height: 100%; background: var(--u-accent); transform-origin: left; transition: transform 0.25s linear; }
 .ub-film-screen video::cue { font-size: 20px; }
+
+/* ---------- "Click" beside the mouse, over anything in the phone that can be pressed ---------- */
+.ub-click { position: absolute; left: 0; top: 0; z-index: 9; padding: 4px 10px; border-radius: 999px; background: var(--u-text); color: var(--u-bg); font-size: 13px; line-height: 18px; font-weight: 700; letter-spacing: 0; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.12s ease-out; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28); }
+.ub-click[data-on='true'] { opacity: 1; }
