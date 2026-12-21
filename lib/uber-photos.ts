@@ -1,6 +1,6 @@
 /**
- * Photos for the /uber page. Nothing is uploaded here: every photo is read from the site's own
- * journey (lib/data.ts) by its id, or is a product screenshot the main site already shows.
+ * Photos for the /uber page. Every photo is read from the site's own journey (lib/data.ts) by its id,
+ * is a product screenshot the main site already shows, or is a picture Ram supplied for a stop (the Ingenious logo).
  * A photo is attached to a stop only where the journey ties it to that stop.
  */
 import { JOURNEY } from './data';
@@ -30,6 +30,7 @@ function fromJourney(id: string): Photo | null {
 const SHOT: Record<string, Photo> = {
   trucost: { src: '/images/trucost.webp', alt: 'TruCost app screen', caption: 'TruCost, the rider app', contain: true },
   sortifystays: { src: '/images/sortifystays.webp', alt: 'SortifyStays logo', caption: 'SortifyStays', contain: true },
+  ingenious: { src: '/images/ingenious.webp', alt: 'Ingenious Research Solutions logo', caption: 'Ingenious Research Solutions', contain: true },
   leetcase: { src: '/images/leetcase.webp', alt: 'LeetCase product screen', caption: 'LeetCase', contain: true },
   synappses: { src: 'https://res.cloudinary.com/ewpg7mfj/image/upload/w_900/f_auto,q_auto/v1792334002/Screenshot_2026-10-18_at_8.02.57_PM_fhkljn.png', alt: 'Synappses website', caption: 'Synappses', contain: true },
   unbothrrd: { src: 'https://res.cloudinary.com/ewpg7mfj/image/upload/w_900/f_auto,q_auto/v1792334117/Screenshot_2026-10-18_at_8.04.50_PM_qodm99.png', alt: 'unBothrrd storefront', caption: 'unBothrrd, the storefront', contain: true },
@@ -59,7 +60,7 @@ const STOP_JOURNEY: Partial<Record<StopId, string>> = {
 };
 
 /** Stops whose picture is a product image, not a journey photo. */
-const STOP_SHOT: Partial<Record<StopId, Photo>> = { sortifystays: SHOT.sortifystays };
+const STOP_SHOT: Partial<Record<StopId, Photo>> = { sortifystays: SHOT.sortifystays, ingenious: SHOT.ingenious };
 
 /** A stop's own photo. Null means Ram has not supplied one yet: the gallery hangs a card saying so in its place. */
 export function stopPhoto(id: StopId): Photo | null {
@@ -69,7 +70,7 @@ export function stopPhoto(id: StopId): Photo | null {
 
 /** The gallery for each trip: Ram's own photos first. Entries starting with "shot:" are product screenshots. */
 const TRIP_SOURCES: Record<TripId, string[]> = {
-  ingenious: [],
+  ingenious: ['shot:ingenious'],
   trucost: ['trucost', 'shot:trucost'],
   newral: ['newral-pm', 'best-employee', 'wingathon', 'newral-tpl'],
   ciena: ['ciena-award', 'cienagpt', 'ciena-fte'],
