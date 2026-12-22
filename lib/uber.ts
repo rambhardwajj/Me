@@ -78,7 +78,7 @@ export type StopId =
   | 'super-30' | 'tech-lead' | 'wingathon' | 'product-manager' | 'leetcase' | 'ingenious' | 'sortifystays'
   // stops that are on their own place's ride only (see `detail` below)
   | 'super30-ships' | 'synappses-lms' | 'synappses-team' | 'synappses-deck'
-  | 'sortify-listings' | 'trucost-sold' | 'trucost-launch' | 'trucost-ads' | 'netflix-fraternity'
+  | 'sortify-listings' | 'trucost-launch' | 'trucost-ads' | 'netflix-fraternity'
   | 'unbothrrd-stalls' | 'unbothrrd-store' | 'leetcase-hints';
 
 export type Stop = {
@@ -133,7 +133,6 @@ const ALL_STOPS: Stop[] = [
   { id: 'wingathon', type: 'dot', name: 'YC VibeCon Wingathon winner', when: '2026-04', at: { x: 1267, y: 960 }, trip: 'newral', win: true },
   { id: 'product-manager', type: 'dot', name: 'Product Lead', when: '2026-05', at: { x: 1219, y: 960 }, trip: 'newral' },
   { id: 'trucost', type: 'place', name: 'TruCost', note: 'Ride-hailing app, built and sold', when: '2026-06', at: { x: 1171, y: 960 }, tag: { x: 1312, y: 1076 }, trip: 'trucost' },
-  { id: 'trucost-sold', type: 'dot', name: `App sold for ${FIG.sold}`, when: '2026-06', monthAssumed: true, at: { x: 1171, y: 960 }, trip: 'trucost', detail: true },
   { id: 'trucost-launch', type: 'dot', name: `${FIG.drivers} drivers at launch`, when: '2026-07', monthAssumed: true, at: { x: 1171, y: 960 }, trip: 'trucost', detail: true },
   { id: 'trucost-ads', type: 'dot', name: 'In-cab tablet ads', when: '2026-08', monthAssumed: true, at: { x: 1171, y: 960 }, trip: 'trucost', detail: true },
   { id: 'masters-union', type: 'place', name: 'Masters’ Union', note: 'Gurugram. PGP, now', when: '2026-07', at: { x: 1123, y: 960 }, tag: { x: 880, y: 1060 }, trip: 'masters-union' },
@@ -183,7 +182,6 @@ export const STOP_TITLE: Record<StopId, string> = {
   'synappses-team': 'Led a 20-member team',
   'synappses-deck': 'Designed the investor deck',
   'sortify-listings': 'Grew to 110 listings',
-  'trucost-sold': 'Sold the app to the founder',
   'trucost-launch': 'Launched on both app stores',
   'trucost-ads': 'Monetised with in-cab ads',
   'netflix-fraternity': 'Joined the Netflix Fraternity',
@@ -223,7 +221,6 @@ export const STOP_LINE: Record<StopId, string> = {
   'synappses-team': 'Across product, operations and GTM.',
   'synappses-deck': 'Product vision, market and growth strategy.',
   'sortify-listings': 'Onboarded 187 PG and hostel properties.',
-  'trucost-sold': `Built it, sold it for ${FIG.sold}, then stayed to scale it.`,
   'trucost-launch': `Hired and led the dev team. ${FIG.drivers} drivers onboarded.`,
   'trucost-ads': 'Ran advertiser outreach and deals for the tablet.',
   'netflix-fraternity': 'Core member, one of 4 picked from 430.',
