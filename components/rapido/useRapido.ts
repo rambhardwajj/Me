@@ -43,6 +43,8 @@ export function useRapido(reduced: boolean) {
   /** The place being pointed at in the phone, lit on the map beside it. */
   const [hot, setHot] = useState<PlaceId | null>(null);
   const moved = useRef(false);
+  /** The tutorial's step on Home, or null once it is skipped or finished. Kept nowhere, so every reload plays it again. */
+  const [guide, setGuide] = useState<number | null>(0);
 
   const go = useCallback((next: Screen) => {
     moved.current = true;
@@ -70,6 +72,8 @@ export function useRapido(reduced: boolean) {
   const book = (id: PlaceId, v: Vehicle) => {
     setStep(0);
     setRideNo((n) => n + 1);
+    // the first step is "tap a place", and that is now done
+    setGuide((g) => (g === null ? null : Math.max(g, 1)));
     go({ s: 'finding', id, v });
   };
   const finding = screen.s === 'finding';
@@ -93,6 +97,6 @@ export function useRapido(reduced: boolean) {
     go({ s: 'home' });
   };
 
-  return { screen, go, book, step, drive, skip, sharePin, arrive, skipRide, back, hot, setHot, moved };
+  return { screen, go, book, step, drive, skip, sharePin, arrive, skipRide, back, hot, setHot, moved, guide, setGuide };
 }
 export type Rapido = ReturnType<typeof useRapido>;

@@ -216,6 +216,8 @@ html:has(.rd) { background: #f9c935; }
 
 /* the ride: a map, and a sheet */
 .rd-ride { position: relative; flex: 1; min-height: 0; }
+/* the map's own labels stay under the sheet */
+.rd-ride .rm { z-index: 0; }
 .rd-float { position: absolute; z-index: 3; left: 16px; top: 28px; background: #fff; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.2); }
 .rd-sheet { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; max-height: 78%; overflow-y: auto; display: flex; flex-direction: column; padding: 20px 18px 12px; border-radius: 28px 28px 0 0; background: #fff; box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.14); }
 .rd-sheet > p { font-size: 16.5px; color: var(--rd-soft); }
@@ -316,6 +318,77 @@ html:has(.rd) { background: #f9c935; }
 .rd-insured small { display: block; font-size: 15px; line-height: 1.3; }
 .rd-parcel { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 26px 20px 8px; text-align: center; font-size: 18px; }
 
+/* ==========================================================================
+   the tutorial: everything but the thing to tap steps back, a finger taps it, and an ink card says why.
+   The finger (--u-hand) and its two movements (rp-tap, rp-tap-ring) are /uber's.
+   ========================================================================== */
+.rd-side { transition: filter 0.45s, opacity 0.45s; }
+.rd-side.hush { filter: blur(7px) saturate(0.8); opacity: 0.5; pointer-events: none; }
+.rd-home { margin-left: auto; }
+
+.rd-app :is(.rd-hello, .rd-top, .rd-where, .rd-body > *, .rd-tabs button) { transition: opacity 0.25s; }
+.rd-app[data-guide='where'] .rd-hello,
+.rd-app[data-guide]:not([data-guide='where']) .rd-top,
+.rd-app[data-guide] .rd-body > :not([data-guide-at]),
+.rd-app:is([data-guide='where'], [data-guide='tabs']) .rd-body > *,
+.rd-app[data-guide='drops'] [data-guide-at='services'],
+.rd-app[data-guide='services'] [data-guide-at='drops'],
+.rd-app[data-guide]:not([data-guide='tabs']) .rd-tabs button { opacity: 0.28; }
+
+/* where the finger lands. --tx and --ty place its tip on the thing to tap */
+.rd-app[data-guide='drops'] [data-guide-at='drops'] .rd-row:first-child,
+.rd-app[data-guide='where'] .rd-where,
+.rd-app[data-guide='services'] .rd-services button:nth-child(2),
+.rd-app[data-guide='tabs'] .rd-tabs button:nth-child(2),
+.rd-app:is([data-coach='choose'], [data-coach='pin']) .rd-go,
+.rd-app[data-coach='arrived'] .rd-home { position: relative; }
+.rd-app[data-guide='drops'] .rd-row:first-child { --tx: 74%; }
+.rd-app[data-guide='where'] .rd-where { --tx: 78%; }
+.rd-app[data-guide='services'] .rd-services { --ty: 36px; }
+.rd-app[data-guide='tabs'] .rd-tabs { --ty: 34%; }
+.rd-app[data-coach] .rd-go { --tx: 84%; }
+.rd-app[data-guide='drops'] [data-guide-at='drops'] .rd-row:first-child::before,
+.rd-app[data-guide='where'] .rd-where::before,
+.rd-app[data-guide='services'] .rd-services button:nth-child(2)::before,
+.rd-app[data-guide='tabs'] .rd-tabs button:nth-child(2)::before,
+.rd-app:is([data-coach='choose'], [data-coach='pin']) .rd-go::before,
+.rd-app[data-coach='arrived'] .rd-home::before { content: ''; position: absolute; z-index: 3; left: var(--tx, 50%); top: var(--ty, 50%); width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; border: 3px solid var(--rd-ink); background: color-mix(in srgb, var(--rd-yellow) 25%, transparent); pointer-events: none; animation: rp-tap-ring 1.6s ease-out infinite; }
+.rd-app[data-guide='drops'] [data-guide-at='drops'] .rd-row:first-child::after,
+.rd-app[data-guide='where'] .rd-where::after,
+.rd-app[data-guide='services'] .rd-services button:nth-child(2)::after,
+.rd-app[data-guide='tabs'] .rd-tabs button:nth-child(2)::after,
+.rd-app:is([data-coach='choose'], [data-coach='pin']) .rd-go::after,
+.rd-app[data-coach='arrived'] .rd-home::after { content: ''; position: absolute; z-index: 4; left: var(--tx, 50%); top: var(--ty, 50%); width: 42px; height: 49px; margin: -4px 0 0 -16px; background: var(--u-hand) no-repeat center / contain; filter: drop-shadow(0 5px 7px rgba(0, 0, 0, 0.35)); pointer-events: none; animation: rp-tap 1.6s ease-in-out infinite; }
+.rd-app[data-guide='drops'] [data-guide-at='drops'] .rd-row:first-child { background: #fff6d6; }
+.rd-app[data-guide='services'] .rd-services button:nth-child(2) { background: #fff0bd; }
+/* room under the button for the finger, so the sheet does not start to scroll */
+.rd-app[data-coach='choose'] .rd-sheet { padding-bottom: 36px; }
+.rd-app[data-coach='arrived'] .rd-scroll { padding-bottom: 150px; }
+
+.rd-guide { position: absolute; z-index: 5; left: 14px; right: 14px; padding: 16px 18px 12px; border-radius: 24px; background: var(--rd-ink); color: #fff; box-shadow: 0 14px 34px rgba(23, 21, 15, 0.4); animation: rp-guide-in 0.3s ease-out; }
+.rd-guide.at-drops, .rd-guide.at-tabs { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+.rd-guide.at-where { top: 214px; }
+.rd-guide.at-services { top: 28px; }
+.rd-guide b { display: block; font-size: 20px; line-height: 1.2; font-weight: 750; }
+.rd-guide p { margin-top: 3px; font-size: 16px; line-height: 1.35; }
+.rd-guide .rd-guide-n { display: flex; gap: 5px; margin: 0 0 10px; }
+.rd-guide-n i { width: 7px; height: 7px; border-radius: 4px; background: #5d594d; transition: width 0.2s, background-color 0.2s; }
+.rd-guide-n i.seen { background: #b9b4a5; }
+.rd-guide-n i.on { width: 22px; background: var(--rd-yellow); }
+.rd-guide-acts { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+.rd-guide button { min-height: 44px; font-size: 16px; font-weight: 650; }
+.rd-guide .go { padding: 0 24px; border-radius: 14px; background: var(--rd-yellow); color: var(--rd-ink); font-weight: 750; }
+.rd-guide :focus-visible { outline-color: var(--rd-yellow); }
+/* beside the back button, so the sheet and the way out both stay clear */
+/* it moves in without fading: the map is loading at the same moment, and a fade can hang there unread */
+.rd-guide.coach { animation-name: rd-nudge; left: 72px; top: 28px; padding: 12px 16px 2px; border-radius: 20px; }
+@keyframes rd-nudge { from { transform: translateY(-10px); } }
+.rd-guide.coach small { font-size: 14px; font-weight: 700; color: var(--rd-yellow); }
+.rd-guide.coach b { font-size: 18px; }
+.rd-guide.coach p { font-size: 15px; }
+.rd-guide.coach button { font-size: 15px; text-decoration: underline; text-underline-offset: 4px; }
+.rd-guide.coach.at-arrived { left: 14px; top: auto; bottom: 14px; }
+
 /* ------------------------------------------------------------------ phone and tablet widths: the app is the page */
 @media (max-width: 1023.98px), (max-height: 559.98px) {
   .rd-canvas { inset: 0; width: auto; height: 100vh; height: 100dvh; transform: none; }
@@ -324,6 +397,8 @@ html:has(.rd) { background: #f9c935; }
   .rd-top, .rd-title { padding-top: 22px; }
   .rd-bar { padding-top: 16px; }
   .rd-float { top: 16px; }
+  .rd-guide.at-where { top: 202px; }
+  .rd-guide.coach:not(.at-arrived) { top: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .rd-launch { display: none; }

@@ -76,6 +76,34 @@ export const RIDE = {
   deeper: { auto: 'Go deeper by Auto', cab: 'Full case study by Cab' } as Record<Exclude<Vehicle, 'bike'>, string>,
 };
 
+/* ------------------------------------------------------------------ the tutorial */
+
+/** It runs on every page load, as /uber's does, and ends only when it is skipped or finished. */
+export const GUIDE = {
+  title: 'How this app works',
+  next: 'Next',
+  done: 'Got it',
+  skip: 'Skip tutorial',
+  end: 'End tutorial',
+  kicker: 'Tutorial',
+  again: 'Play the tutorial again',
+  /** On Home: `at` is the part of the screen the finger taps. */
+  steps: [
+    { at: 'drops', title: 'Tap any place to start', text: 'Try TruCost. I ride you there and show my work.' },
+    { at: 'where', title: 'Or search for a place', text: 'Every company, project and college, in one list.' },
+    { at: 'services', title: 'Want to talk? Tap Parcel', text: 'Email me or book a call from there.' },
+    { at: 'tabs', title: 'My journey is in Metro', text: 'Safety has the people who vouch for me. Profile is about me.' },
+  ],
+  /** It keeps going through a ride: one card for each moment. `{name}` is the place. */
+  ride: {
+    choose: { title: 'Pick a ride, then book it', text: 'The first one is the quickest read.' },
+    finding: { title: 'Finding your captain', text: 'A few seconds. Nothing to tap yet.' },
+    pin: { title: 'Share the PIN', text: 'Then we leave for {name}.' },
+    riding: { title: 'We are on the way', text: 'Drag the map, or skip the ride.' },
+    arrived: { title: 'Scroll to read, then go Home', text: 'The home button is at the top right.' },
+  },
+} as const;
+
 /* ------------------------------------------------------------------ the metro line */
 
 export type LineId = 'stage' | 'code' | 'product';

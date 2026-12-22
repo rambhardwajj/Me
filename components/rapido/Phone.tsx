@@ -7,9 +7,9 @@ import { REROUTES, STOPS, STOP_LINE, STOP_TITLE, monthLabel, type Stop } from '@
 import { CASE_DETAIL } from '@/lib/uber-cases';
 import { PORTRAIT, tripPhotos } from '@/lib/uber-photos';
 import { ABOUT, RECOMMENDATIONS, RESERVE, trip } from '@/lib/uber';
-import { HOME, LINES, METRO, PARCEL, PLACES, PROFILE_TAB, PROJECTS, RESULT, RIDE, SAFETY, SERVICES, STUDIES, TABS, TRIBUTE, WORK, lineOf, vehiclesFor, type PlaceId, type Vehicle } from '@/lib/rapido';
+import { GUIDE, HOME, LINES, METRO, PARCEL, PLACES, PROFILE_TAB, PROJECTS, RESULT, RIDE, SAFETY, SERVICES, STUDIES, TABS, TRIBUTE, WORK, lineOf, vehiclesFor, type PlaceId, type Vehicle } from '@/lib/rapido';
 import { rideMs } from '@/components/uber/Corridor';
-import { Icon } from '@/components/uber/icons';
+import { Icon, Solid } from '@/components/uber/icons';
 import Mark from '@/components/uber/Mark';
 import StreetMap from '@/components/uber/StreetMap';
 import { VehicleIcon } from './icons';
@@ -45,13 +45,18 @@ function Tiles({ ids, app }: { ids: PlaceId[]; app: Rapido }) {
   );
 }
 
-function Bar({ title, app }: { title: string; app: Rapido }) {
+function Bar({ title, app, home }: { title: string; app: Rapido; home?: boolean }) {
   return (
     <header className="rd-bar">
       <button type="button" className="rd-round" onClick={app.back} aria-label="Back">
         <Icon name="back" size={20} w={2.4} />
       </button>
       <h2 tabIndex={-1}>{title}</h2>
+      {home && (
+        <button type="button" className="rd-round rd-home" onClick={() => app.go({ s: 'home' })} aria-label="Home">
+          <Solid name="home" size={21} />
+        </button>
+      )}
     </header>
   );
 }
@@ -70,7 +75,7 @@ function Home({ app }: { app: Rapido }) {
             <p>{HOME.role}</p>
           </div>
         </div>
-        <button type="button" className="rd-where" onClick={() => app.go({ s: 'search' })}>
+        <button type="button" className="rd-where" data-guide-at="where" onClick={() => app.go({ s: 'search' })}>
           <Icon name="search" size={22} w={2.6} />
           <span>
             <b>{HOME.where}</b>
@@ -80,13 +85,13 @@ function Home({ app }: { app: Rapido }) {
       </div>
       <div className="rd-body">
         <h3>{HOME.recent}</h3>
-        <div className="rd-list">
+        <div className="rd-list" data-guide-at="drops">
           {WORK.map((id) => (
             <Row key={id} id={id} app={app} sub={RESULT[id]} />
           ))}
         </div>
         <h3>{HOME.services}</h3>
-        <div className="rd-services">
+        <div className="rd-services" data-guide-at="services">
           {SERVICES.map((x) => (
             <button key={x.id} type="button" onClick={() => app.go({ s: x.id })}>
               <VehicleIcon name={x.id} size={42} />
@@ -159,7 +164,7 @@ function RideFlow({ at, app, reduced }: { at: RideScreen; app: Rapido; reduced: 
         from={t.from}
         to={t.to}
         vehicle={'v' in at && at.v !== 'bike' ? 'car' : 'bike'}
-        pad={{ top: 50, bottom: pad }}
+        pad={{ top: app.guide === null ? 50 : 150, bottom: pad }}
         movable
         searching={finding && app.step === 0}
         zoomOnCar={pin || at.s === 'riding'}
@@ -298,7 +303,7 @@ function Arrived({ at, app }: { at: Extract<Screen, { s: 'arrived' }>; app: Rapi
   const next = PLACES[(PLACES.indexOf(at.id) + 1) % PLACES.length];
   return (
     <>
-      <Bar title={t.name} app={app} />
+      <Bar title={t.name} app={app} home />
       <div className="rd-scroll">
         <div className="rd-arr">
           <p className="rd-reached">
@@ -560,6 +565,17 @@ function Captain({ app }: { app: Rapido }) {
           <Icon name="chat" size={18} w={2.4} />
           {PROFILE_TAB.mini}
         </button>
+        <button
+          type="button"
+          className="rd-line"
+          onClick={() => {
+            app.setGuide(0);
+            app.go({ s: 'home' });
+          }}
+        >
+          <Icon name="again" size={18} w={2.4} />
+          {GUIDE.again}
+        </button>
         <Link className="rd-line" href="/" prefetch={false}>
           <Icon name="out" size={18} w={2.4} />
           {PROFILE_TAB.main}
@@ -567,6 +583,53 @@ function Captain({ app }: { app: Rapido }) {
         <p className="rd-tribute">{TRIBUTE}</p>
       </div>
     </div>
+  );
+}
+
+/** The launch screen is gone by now: see .rd-launch in rapido.css. */
+const LAUNCH_MS = 1900;
+
+/** The tutorial's cards: steps on Home, then one card for each moment of a ride. */
+function Guide({ app, step, coach, name }: { app: Rapido; step: number | null; coach: keyof typeof GUIDE.ride | null; name: string }) {
+  if (coach) {
+    const c = GUIDE.ride[coach];
+    return (
+      <section key={coach} className={`rd-guide coach at-${coach}`} role="status" aria-label={GUIDE.title}>
+        <small>{GUIDE.kicker}</small>
+        <b>{c.title}</b>
+        <p>{fill(c.text, name)}</p>
+        <button type="button" onClick={() => app.setGuide(null)}>
+          {GUIDE.end}
+        </button>
+      </section>
+    );
+  }
+  if (step === null) return null;
+  const x = GUIDE.steps[step];
+  const last = step === GUIDE.steps.length - 1;
+  return (
+    <section className={`rd-guide at-${x.at}`} role="dialog" aria-label={GUIDE.title}>
+      <p className="rd-guide-n">
+        <span className="sr">
+          Step {step + 1} of {GUIDE.steps.length}
+        </span>
+        {GUIDE.steps.map((s, i) => (
+          <i key={s.at} className={i === step ? 'on' : i < step ? 'seen' : ''} aria-hidden="true" />
+        ))}
+      </p>
+      <div aria-live="polite">
+        <b>{x.title}</b>
+        <p>{x.text}</p>
+      </div>
+      <div className="rd-guide-acts">
+        <button type="button" onClick={() => app.setGuide(null)}>
+          {GUIDE.skip}
+        </button>
+        <button type="button" className="go" onClick={() => app.setGuide(last ? null : step + 1)}>
+          {last ? GUIDE.done : GUIDE.next}
+        </button>
+      </div>
+    </section>
   );
 }
 
@@ -580,6 +643,28 @@ export default function Phone({ app, reduced }: { app: Rapido; reduced: boolean 
     if (!moved.current || at.s === 'search') return;
     root.current?.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
   }, [moment, moved, at.s]);
+  // the tutorial waits for the launch screen to clear
+  const [live, setLive] = useState(false);
+  useEffect(() => {
+    const id = window.setTimeout(() => setLive(true), reduced ? 0 : LAUNCH_MS);
+    return () => window.clearTimeout(id);
+  }, [reduced]);
+  const teach = live && app.guide !== null;
+  const step = teach && at.s === 'home' ? app.guide : null;
+  const coach = teach && 'id' in at ? (at.s === 'finding' && app.step >= RIDE.finding.length ? 'pin' : at.s) : null;
+  const target = step === null ? undefined : GUIDE.steps[step].at;
+  useEffect(() => {
+    if (!target || target === 'tabs') return;
+    // only the phone's own list moves, never the page. Sizes are divided by the scale the phone is drawn at
+    const sc = root.current?.querySelector<HTMLElement>('.rd-scroll');
+    const el = sc?.querySelector<HTMLElement>(`[data-guide-at="${target}"]`);
+    if (!sc || !el) return;
+    const a = sc.getBoundingClientRect();
+    const b = el.getBoundingClientRect();
+    const scale = a.height / sc.offsetHeight || 1;
+    const top = target === 'services' ? sc.scrollTop + (b.top - a.top) / scale - (sc.clientHeight - b.height / scale) / 2 : 0;
+    sc.scrollTo({ top, behavior: reduced ? 'instant' : 'smooth' });
+  }, [target, reduced]);
   const body = (): ReactNode => {
     if ('id' in at) return at.s === 'arrived' ? <Arrived at={at} app={app} /> : <RideFlow at={at} app={app} reduced={reduced} />;
     if (at.s === 'search') return <Search app={app} />;
@@ -591,7 +676,7 @@ export default function Phone({ app, reduced }: { app: Rapido; reduced: boolean 
   };
   const tab = TABS.some((t) => t.id === at.s);
   return (
-    <div className="rd-app" ref={root}>
+    <div className="rd-app" ref={root} data-guide={target} data-coach={coach ?? undefined}>
       <div className="rd-screen" key={key}>
         {body()}
       </div>
@@ -605,6 +690,7 @@ export default function Phone({ app, reduced }: { app: Rapido; reduced: boolean 
           ))}
         </nav>
       )}
+      <Guide app={app} step={step} coach={coach} name={'id' in at ? trip(at.id).name : ''} />
     </div>
   );
 }

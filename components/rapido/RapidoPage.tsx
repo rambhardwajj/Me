@@ -27,6 +27,8 @@ export default function RapidoPage({ fonts, children }: { fonts: string; childre
   const desk = useMedia(DESK, true);
   const reduced = useMedia('(prefers-reduced-motion: reduce)', false);
   const app = useRapido(reduced);
+  /** While the tutorial is on Home, the panel beside the phone steps back: one thing to look at. */
+  const hush = app.guide !== null && app.screen.s === 'home';
   const canvas = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -53,7 +55,7 @@ export default function RapidoPage({ fonts, children }: { fonts: string; childre
           </div>
         </div>
         {desk && (
-          <div className="rd-side">
+          <div className={`rd-side ${hush ? 'hush' : ''}`} inert={hush}>
             <Stage app={app} reduced={reduced} />
             <p className="rd-foot">
               {/* the booking calendar is the one thing on this side that is pressed */}
