@@ -1,6 +1,6 @@
 /**
  * Photos for the /uber page. Every photo is read from the site's own journey (lib/data.ts) by its id,
- * is a product screenshot the main site already shows, or is a picture Ram supplied for a stop (the Ingenious logo).
+ * is a product screenshot the main site already shows, or is a picture Ram supplied for a stop (new-photos, 21 and 22 Dec 2026).
  * A photo is attached to a stop only where the journey ties it to that stop.
  */
 import { JOURNEY } from './data';
@@ -31,6 +31,11 @@ const SHOT: Record<string, Photo> = {
   trucost: { src: '/images/trucost.webp', alt: 'TruCost app screen', caption: 'TruCost, the rider app', contain: true },
   sortifystays: { src: '/images/sortifystays.webp', alt: 'SortifyStays logo', caption: 'SortifyStays', contain: true },
   ingenious: { src: '/images/ingenious.webp', alt: 'Ingenious Research Solutions logo', caption: 'Ingenious Research Solutions', contain: true },
+  'leetcase-hints': { src: '/images/leetcase-hints.webp', alt: 'LeetCase case workspace with the hints panel', caption: 'LeetCase, hints and the guided solve', contain: true },
+  'unbothrrd-stalls': { src: '/images/unbothrrd-stalls.webp', alt: 'The team at a pop-up stall', caption: 'Pop-up stalls' },
+  'unbothrrd-store': { src: '/images/unbothrrd-store.webp', alt: 'unBothrrd online storefront', caption: 'unBothrrd, the online storefront', contain: true },
+  'synappses-lms': { src: '/images/synappses-lms.webp', alt: 'Synappses website and dashboard', caption: 'Synappses, the AI LMS', contain: true },
+  'synappses-team': { src: '/images/synappses-team.webp', alt: 'The Synappses team, drawn as an illustration', caption: 'The Synappses team' },
   leetcase: { src: '/images/leetcase.webp', alt: 'LeetCase product screen', caption: 'LeetCase', contain: true },
   synappses: { src: 'https://res.cloudinary.com/ewpg7mfj/image/upload/w_900/f_auto,q_auto/v1792334002/Screenshot_2026-10-18_at_8.02.57_PM_fhkljn.png', alt: 'Synappses website', caption: 'Synappses', contain: true },
   unbothrrd: { src: 'https://res.cloudinary.com/ewpg7mfj/image/upload/w_900/f_auto,q_auto/v1792334117/Screenshot_2026-10-18_at_8.04.50_PM_qodm99.png', alt: 'unBothrrd storefront', caption: 'unBothrrd, the storefront', contain: true },
@@ -60,7 +65,15 @@ const STOP_JOURNEY: Partial<Record<StopId, string>> = {
 };
 
 /** Stops whose picture is a product image, not a journey photo. */
-const STOP_SHOT: Partial<Record<StopId, Photo>> = { sortifystays: SHOT.sortifystays, ingenious: SHOT.ingenious };
+const STOP_SHOT: Partial<Record<StopId, Photo>> = {
+  sortifystays: SHOT.sortifystays,
+  ingenious: SHOT.ingenious,
+  'leetcase-hints': SHOT['leetcase-hints'],
+  'synappses-lms': SHOT['synappses-lms'],
+  'synappses-team': SHOT['synappses-team'],
+  'unbothrrd-stalls': SHOT['unbothrrd-stalls'],
+  'unbothrrd-store': SHOT['unbothrrd-store'],
+};
 
 /** A stop's own photo. Null means Ram has not supplied one yet: the gallery hangs a card saying so in its place. */
 export function stopPhoto(id: StopId): Photo | null {
@@ -74,9 +87,9 @@ const TRIP_SOURCES: Record<TripId, string[]> = {
   trucost: ['trucost', 'shot:trucost'],
   newral: ['newral-pm', 'best-employee', 'wingathon', 'newral-tpl'],
   ciena: ['ciena-award', 'cienagpt', 'ciena-fte'],
-  leetcase: ['shot:leetcase'],
-  unbothrrd: ['shot:unbothrrd'],
-  synappses: ['shot:synappses'],
+  leetcase: ['shot:leetcase', 'shot:leetcase-hints'],
+  unbothrrd: ['shot:unbothrrd-stalls', 'shot:unbothrrd-store', 'shot:unbothrrd'],
+  synappses: ['shot:synappses-lms', 'shot:synappses-team', 'shot:synappses'],
   sortifystays: ['shot:sortifystays'],
   'super-30': ['hacker-house'],
   dance: ['world-battle', 'dance-wins', 'choreographer'],
