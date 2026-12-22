@@ -130,9 +130,11 @@ type Props = {
   /** Close in on the car: from the moment the ride is confirmed, and all through the drive. */
   zoomOnCar?: boolean;
   reducedMotion?: boolean;
+  /** What drives the route: /uber's car, or /rapido's bike. */
+  vehicle?: 'car' | 'bike';
 };
 
-export default function StreetMap({ ride = null, from, to, pad = {}, detail, controls, movable, browse, pinsOnly, hot = null, onHot, onPick, hoverCard, dock, drive = null, paused, skip, pace, onPass, onDone, carAt = null, searching, zoomOnCar, reducedMotion }: Props) {
+export default function StreetMap({ ride = null, from, to, pad = {}, detail, controls, movable, browse, pinsOnly, hot = null, onHot, onPick, hoverCard, dock, drive = null, paused, skip, pace, onPass, onDone, carAt = null, searching, zoomOnCar, vehicle = 'car', reducedMotion }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const glBox = useRef<HTMLDivElement>(null);
   const map = useRef<GlMap | null>(null);
@@ -485,19 +487,31 @@ export default function StreetMap({ ride = null, from, to, pad = {}, detail, con
             {carXY && !own.far && (
               <g className="lm-carbox" transform={`translate(${sx(carXY)} ${sy(carXY)})`}>
                 <circle className="lm-car-glow" r={26} />
-                <g transform={`rotate(${turn})`}>
-                  <rect className="lm-car-shadow" x={-19} y={-9} width={40} height={22} rx={9} />
-                  <rect className="lm-car-mirror" x={5} y={-13.5} width={4} height={4} rx={1.5} />
-                  <rect className="lm-car-mirror" x={5} y={9.5} width={4} height={4} rx={1.5} />
-                  <rect className="lm-car" x={-20} y={-11} width={40} height={22} rx={9} />
-                  <path className="lm-car-glass" d="M6 -8h3.5c3.5 0 5 2 5 4.5v7c0 2.5-1.5 4.5-5 4.5H6z" />
-                  <rect className="lm-car-glass" x={-14.5} y={-7.5} width={5.5} height={15} rx={2.5} />
-                  <rect className="lm-car-roof" x={-7.5} y={-8.5} width={12} height={17} rx={3.5} />
-                  <rect className="lm-car-lamp" x={17.5} y={-8.5} width={2.5} height={4.5} rx={1.2} />
-                  <rect className="lm-car-lamp" x={17.5} y={4} width={2.5} height={4.5} rx={1.2} />
-                  <rect className="lm-car-tail" x={-20} y={-8} width={2} height={4} rx={1} />
-                  <rect className="lm-car-tail" x={-20} y={4} width={2} height={4} rx={1} />
-                </g>
+                {vehicle === 'bike' ? (
+                  <g className="lm-bike" transform={`rotate(${turn})`}>
+                    <rect x={-21} y={-3} width={13} height={6} rx={3} />
+                    <rect x={9} y={-3} width={13} height={6} rx={3} />
+                    <rect className="body" x={-13} y={-5} width={26} height={10} rx={5} />
+                    <path className="bar" d="M9 -10V10" />
+                    <path className="arms" d="M-3 -6.5L8 -9M-3 6.5L8 9" />
+                    <ellipse className="rider" cx={-4} cy={0} rx={5} ry={8} />
+                    <circle className="helmet" cx={-2} cy={0} r={5} />
+                  </g>
+                ) : (
+                  <g transform={`rotate(${turn})`}>
+                    <rect className="lm-car-shadow" x={-19} y={-9} width={40} height={22} rx={9} />
+                    <rect className="lm-car-mirror" x={5} y={-13.5} width={4} height={4} rx={1.5} />
+                    <rect className="lm-car-mirror" x={5} y={9.5} width={4} height={4} rx={1.5} />
+                    <rect className="lm-car" x={-20} y={-11} width={40} height={22} rx={9} />
+                    <path className="lm-car-glass" d="M6 -8h3.5c3.5 0 5 2 5 4.5v7c0 2.5-1.5 4.5-5 4.5H6z" />
+                    <rect className="lm-car-glass" x={-14.5} y={-7.5} width={5.5} height={15} rx={2.5} />
+                    <rect className="lm-car-roof" x={-7.5} y={-8.5} width={12} height={17} rx={3.5} />
+                    <rect className="lm-car-lamp" x={17.5} y={-8.5} width={2.5} height={4.5} rx={1.2} />
+                    <rect className="lm-car-lamp" x={17.5} y={4} width={2.5} height={4.5} rx={1.2} />
+                    <rect className="lm-car-tail" x={-20} y={-8} width={2} height={4} rx={1} />
+                    <rect className="lm-car-tail" x={-20} y={4} width={2} height={4} rx={1} />
+                  </g>
+                )}
               </g>
             )}
           </svg>
