@@ -424,18 +424,28 @@ export default function StagePanel({ app, persona, reducedMotion }: Props) {
         {/* the side in pictures, tall like reels: scroll sideways through them. A reel plays Ram's own video when he has sent one */}
         <ul className="ub-reels" key={f.id} aria-label={`${f.label}, in pictures`} tabIndex={0}>
           {f.reels.map((r, i) => {
-            const s = stop(r.stop);
-            const ph = stopPhoto(r.stop);
+            const s = r.stop ? stop(r.stop) : null;
+            const own = r.stop ? stopPhoto(r.stop) : null;
+            const title = r.title ?? (r.stop ? stopStory(r.stop).title : '') ?? '';
+            const ph: Photo | null = r.photo ? { src: r.photo, alt: title, caption: title } : own;
             return (
-              <li key={r.stop} style={{ ['--n' as string]: i }}>
+              <li key={r.id ?? r.stop} className={r.whole && ph ? 'whole' : undefined} style={{ ['--n' as string]: i }}>
+                {/* a wide picture is shown whole: the same picture, blurred, fills the rest of the tall tile */}
+                {r.whole && ph && !r.video && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img className="ub-reel-back" src={ph.src} alt="" aria-hidden="true" decoding="async" />
+                )}
                 {r.video ? (
                   <video src={r.video} poster={ph?.src} muted loop playsInline autoPlay={!reducedMotion} preload="metadata" />
+                ) : ph ? (
+                  <Shot photo={ph} eager />
                 ) : (
-                  ph && <Shot photo={ph} eager />
+                  // no photo yet: the tile says so, as the ride's wall does
+                  <i className="ub-reel-owed">{RIDE.owedPhoto}</i>
                 )}
                 <span>
-                  <small>{s.when.slice(0, 4)}</small>
-                  <b>{stopStory(r.stop).title || s.name}</b>
+                  {s && <small>{s.when.slice(0, 4)}</small>}
+                  <b>{title || s?.name}</b>
                 </span>
               </li>
             );

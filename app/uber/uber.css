@@ -2767,3 +2767,10 @@ body:has(.ub-filmframe) nextjs-portal { display: none !important; }
 /* ---------- "Click" beside the mouse, over anything in the phone that can be pressed ---------- */
 .ub-click { position: absolute; left: 0; top: 0; z-index: 9; padding: 4px 10px; border-radius: 999px; background: var(--u-text); color: var(--u-bg); font-size: 13px; line-height: 18px; font-weight: 700; letter-spacing: 0; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.12s ease-out; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28); }
 .ub-click[data-on='true'] { opacity: 1; }
+
+/* ---------- a reel whose photo Ram has not sent yet ---------- */
+.ub-reel-owed { position: absolute; inset: 0; display: grid; place-items: center; padding: 0 22px 90px; text-align: center; font-style: normal; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--u-text-2); background: repeating-linear-gradient(135deg, transparent 0 14px, color-mix(in srgb, var(--u-text) 5%, transparent) 14px 28px), var(--u-surface); }
+/* a wide picture in a tall reel: shown whole in the middle, over a blurred copy of itself */
+.ub-reels .ub-reel-back { position: absolute; inset: -24px; width: calc(100% + 48px); height: calc(100% + 48px); object-fit: cover; filter: blur(22px) brightness(0.62) saturate(1.1); }
+.ub-reels li.whole .ub-shot, .ub-reels li.whole .ub-shot.contain { object-fit: contain; top: -6%; }
+.ub-reels li.whole:hover .ub-shot { transform: none; }

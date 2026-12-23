@@ -21,10 +21,10 @@ import STORY_SAY from '@/lib/uber-story.json';
  */
 
 /** One stretch between two frames, and the wait at each frame, in milliseconds. The phone's car keeps the same time. */
-const TRAVEL = 1700;
-const WAIT = 1100;
+const TRAVEL = 1450;
+const WAIT = 950;
 /** A long ride (the whole story) moves a little quicker, so it does not outstay its welcome. */
-const timing = (legs: number) => (legs > 8 ? { travel: 1300, wait: 800 } : { travel: TRAVEL, wait: WAIT });
+const timing = (legs: number) => (legs > 8 ? { travel: 1100, wait: 700 } : { travel: TRAVEL, wait: WAIT });
 
 type Item = { s: Stop; kicker: string; trip: TripId };
 
@@ -70,8 +70,8 @@ function plan(t: Trip, frames: Item[]): { travel: number; waits: number[]; total
   const legs = Math.max(1, frames.length);
   const pace = timing(legs);
   const whole = t.id === 'story';
-  const travel = whole ? 850 : pace.travel;
-  const waits = whole ? frames.map((f) => Math.round((SAY[f.s.id]?.seconds ?? 0.8) * 1000) + 450) : frames.map((_, i) => (i === 0 ? 0 : pace.wait));
+  const travel = whole ? 720 : pace.travel;
+  const waits = whole ? frames.map((f) => Math.round((SAY[f.s.id]?.seconds ?? 0.8) * 1000) + 350) : frames.map((_, i) => (i === 0 ? 0 : pace.wait));
   return { travel, waits, total: legs * travel + waits.reduce((a, b) => a + b, 0) };
 }
 

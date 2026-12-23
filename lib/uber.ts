@@ -1041,8 +1041,8 @@ export const SERVICES = {
   book: 'Book Ram for',
   main: [
     { name: '0 to 1 launches', line: 'TruCost, LeetCase', icon: 'car', trip: 'trucost' },
-    { name: 'Go to market', line: `Newral, ${FIG.mrr} MRR`, icon: 'chart', trip: 'newral' },
-    { name: 'Pricing', line: 'Fares and offers at TruCost', icon: 'bag', trip: 'trucost' },
+    { name: 'GTM and Growth', line: `Newral, ${FIG.mrr} MRR`, icon: 'chart', trip: 'newral' },
+    { name: 'Pricing and Monetisation', line: 'Fares and offers at TruCost', icon: 'bag', trip: 'trucost' },
     { name: 'Growth', line: 'Engagement doubled, traffic up 25% at Newral', icon: 'doc', trip: 'newral' },
   ] as { name: string; line: string; icon: Pictogram; trip: TripId }[],
   also: 'Also on board',
@@ -1322,7 +1322,22 @@ export type FacetId = 'engineering' | 'dance' | 'management';
  * (Instagram for dance, posts and the Hacker House for engineering, Newral and the D2C brand for management) once he sends them.
  * TODO(Ram): `lede` is a stand-in until he sends his own introduction.
  */
-export type Reel = { stop: StopId; /** A video file of Ram's own, shown in place of the photo. */ video?: string };
+/**
+ * One picture in a side's strip. Most are a stop of the journey, shown with that stop's photo and title; `title` replaces
+ * the title where the strip needs to say more. An event that is not a stop (it is not in the resume, so it is not on the
+ * road or any ride) carries `id` and Ram's own words as its title, and shows a card until he sends its photo.
+ */
+export type Reel = {
+  stop?: StopId;
+  id?: string;
+  title?: string;
+  /** A picture for this strip only, in place of the stop's own. */
+  photo?: string;
+  /** A wide picture is shown whole in the tall tile, over a blurred copy of itself, instead of being cut to fit. */
+  whole?: boolean;
+  /** A video file of Ram's own, shown in place of the photo. */
+  video?: string;
+};
 export const ABOUT = {
   title: 'About Ram',
   lede: 'Engineer, dancer, and now a product manager.',
@@ -1346,7 +1361,19 @@ export const ABOUT = {
       title: 'Engineer first',
       text: 'Rank 1 coder of 400+ in my MCA. A Day-0 placement at Ciena, then its company-wide award as a new grad: 4 of 14,000.',
       trip: 'ciena',
-      reels: [{ stop: 'edst' }, { stop: 'rank-1' }, { stop: 'cienagpt' }, { stop: 'super-30' }, { stop: 'wingathon' }, { stop: 'ciena' }],
+      // Ram's order (23 Dec 2026): the whole road from the MCA to joining Newral as an engineer
+      reels: [
+        { stop: 'amity', title: 'Started my MCA at Amity' },
+        { stop: 'rank-1' },
+        { stop: 'ingenious', title: 'Research intern, Ingenious' },
+        { stop: 'ciena' },
+        { stop: 'full-time' },
+        { stop: 'edst' },
+        { stop: 'cienagpt' },
+        { stop: 'super-30' },
+        { stop: 'super30-ships', title: 'Shipping on nights and weekends' },
+        { stop: 'newral', title: 'Joined Newral as a software engineer' },
+      ],
     },
     {
       id: 'dance',
@@ -1354,7 +1381,8 @@ export const ABOUT = {
       title: 'The stage came first',
       text: 'Won 10 college dance competitions, choreographed for the Ramjas Dance Society, and reached the World Top 16 in Chicago.',
       trip: 'dance',
-      reels: [{ stop: 'world-battle' }, { stop: 'dance-wins' }, { stop: 'choreography' }],
+      // Ram's order (23 Dec 2026). The last one is not in the resume: its name is read from the banner in the photo he sent (MUvelt, an inter-fraternity dance competition)
+      reels: [{ stop: 'ramjas', title: 'Joined Ramjas College' }, { stop: 'dance-wins' }, { stop: 'world-battle' }, { stop: 'choreography' }, { id: 'mu-velt', title: 'Winner, MUvelt at Masters’ Union', photo: '/images/mu-velt.webp' }],
     },
     {
       id: 'management',
@@ -1362,7 +1390,16 @@ export const ABOUT = {
       title: 'From engineer to product',
       text: `Product Lead at Newral: ${FIG.mrr} MRR. Built and sold a ride-hailing app. Now running a ${FIG.sales} D2C brand at Masters’ Union.`,
       trip: 'newral',
-      reels: [{ stop: 'product-manager' }, { stop: 'tech-lead' }, { stop: 'trucost' }, { stop: 'masters-union' }, { stop: 'leetcase' }],
+      // Ram's order (23 Dec 2026). The last one is in his words only: it is not in the resume. TODO(Ram): what it was, year, photo
+      reels: [
+        { stop: 'tech-lead' },
+        { stop: 'synappses-team', title: `Led a ${FIG.team}-member team`, whole: true },
+        { stop: 'product-manager', title: `Product Lead, ${FIG.mrr} MRR`, whole: true },
+        { stop: 'unbothrrd-stalls', title: `unBothrrd, a ${FIG.sales} business` },
+        { stop: 'trucost', title: 'TruCost, built for a client and sold', whole: true },
+        { stop: 'leetcase', title: `LeetCase launched, ${FIG.leetUsers} users onboarded`, whole: true },
+        { id: 'greenr', title: 'Cameo and collaboration with Greenr', photo: '/images/greenr.webp' },
+      ],
     },
   ] as { id: FacetId; label: string; title: string; text: string; trip: TripId; reels: Reel[] }[],
 };
