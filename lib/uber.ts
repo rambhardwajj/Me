@@ -77,8 +77,8 @@ export type StopId =
   | 'dance-wins' | 'world-battle' | 'choreography' | 'rank-1' | 'full-time' | 'edst' | 'cienagpt'
   | 'super-30' | 'tech-lead' | 'wingathon' | 'product-manager' | 'leetcase' | 'ingenious' | 'sortifystays'
   // stops that are on their own place's ride only (see `detail` below)
-  | 'super30-ships' | 'synappses-lms' | 'synappses-team' | 'synappses-deck'
-  | 'sortify-listings' | 'trucost-launch' | 'trucost-ads' | 'netflix-fraternity'
+  | 'super30-ships' | 'synappses-lms' | 'synappses-team'
+  | 'trucost-launch' | 'trucost-ads'
   | 'unbothrrd-stalls' | 'unbothrrd-store' | 'leetcase-hints';
 
 export type Stop = {
@@ -127,16 +127,13 @@ const ALL_STOPS: Stop[] = [
   { id: 'synappses-lms', type: 'dot', name: 'Synappses, an AI LMS for coaching centres', when: '2025-11', monthAssumed: true, at: { x: 1556, y: 960 }, trip: 'synappses', detail: true },
   { id: 'tech-lead', type: 'dot', name: 'Tech Lead and Employee of the Year', when: '2025-12', at: { x: 1459, y: 960 }, trip: 'newral', win: true },
   { id: 'sortifystays', type: 'dot', name: 'SortifyStays, Product Lead', note: 'Gurugram. PG and hostel discovery', when: '2025-12', at: { x: 1363, y: 960 }, trip: 'sortifystays' },
-  { id: 'sortify-listings', type: 'dot', name: '110 unique listings', when: '2026-02', monthAssumed: true, at: { x: 1363, y: 960 }, trip: 'sortifystays', detail: true },
   { id: 'synappses-team', type: 'dot', name: 'A 20-member team', when: '2026-02', monthAssumed: true, at: { x: 1363, y: 960 }, trip: 'synappses', detail: true },
-  { id: 'synappses-deck', type: 'dot', name: 'Investor pitch deck', when: '2026-03', monthAssumed: true, at: { x: 1363, y: 960 }, trip: 'synappses', detail: true },
   { id: 'wingathon', type: 'dot', name: 'YC VibeCon Wingathon winner', when: '2026-04', at: { x: 1267, y: 960 }, trip: 'newral', win: true },
   { id: 'product-manager', type: 'dot', name: 'Product Lead', when: '2026-05', at: { x: 1219, y: 960 }, trip: 'newral' },
   { id: 'trucost', type: 'place', name: 'TruCost', note: 'Ride-hailing app, built and sold', when: '2026-06', at: { x: 1171, y: 960 }, tag: { x: 1312, y: 1076 }, trip: 'trucost' },
   { id: 'trucost-launch', type: 'dot', name: `${FIG.drivers} drivers at launch`, when: '2026-07', monthAssumed: true, at: { x: 1171, y: 960 }, trip: 'trucost', detail: true },
   { id: 'trucost-ads', type: 'dot', name: 'In-cab tablet ads', when: '2026-08', monthAssumed: true, at: { x: 1171, y: 960 }, trip: 'trucost', detail: true },
   { id: 'masters-union', type: 'place', name: 'Masters’ Union', note: 'Gurugram. PGP, now', when: '2026-07', at: { x: 1123, y: 960 }, tag: { x: 880, y: 1060 }, trip: 'masters-union' },
-  { id: 'netflix-fraternity', type: 'dot', name: 'Netflix Fraternity, 4 of 430', when: '2026-08', monthAssumed: true, at: { x: 1123, y: 960 }, trip: 'masters-union', detail: true },
   { id: 'leetcase', type: 'dot', name: 'LeetCase launched', when: '2026-08', at: { x: 1100, y: 886 }, trip: 'leetcase' },
   { id: 'unbothrrd-stalls', type: 'dot', name: 'Pop-up stalls', when: '2026-08', monthAssumed: true, at: { x: 1100, y: 886 }, trip: 'unbothrrd', detail: true },
   { id: 'unbothrrd-store', type: 'dot', name: 'Online storefront', when: '2026-09', monthAssumed: true, at: { x: 1100, y: 886 }, trip: 'unbothrrd', detail: true },
@@ -180,11 +177,8 @@ export const STOP_TITLE: Record<StopId, string> = {
   'super30-ships': 'Shipped products after work',
   'synappses-lms': 'Product Manager, Synappses',
   'synappses-team': 'Led a 20-member team',
-  'synappses-deck': 'Designed the investor deck',
-  'sortify-listings': 'Grew to 110 listings',
   'trucost-launch': 'Launched on both app stores',
   'trucost-ads': 'Monetised with in-cab ads',
-  'netflix-fraternity': 'Joined the Netflix Fraternity',
   'unbothrrd-stalls': 'Sold at pop-up stalls',
   'unbothrrd-store': 'Ran the online storefront',
   'leetcase-hints': 'Shipped a guided solve flow',
@@ -219,11 +213,8 @@ export const STOP_LINE: Record<StopId, string> = {
   'super30-ships': 'Built on nights and weekends, beside a full-time job.',
   'synappses-lms': 'An AI LMS that takes coaching centres online.',
   'synappses-team': 'Across product, operations and GTM.',
-  'synappses-deck': 'Product vision, market and growth strategy.',
-  'sortify-listings': 'Onboarded 187 PG and hostel properties.',
   'trucost-launch': `Hired and led the dev team. ${FIG.drivers} drivers onboarded.`,
   'trucost-ads': 'Ran advertiser outreach and deals for the tablet.',
-  'netflix-fraternity': 'Core member, one of 4 picked from 430.',
   'unbothrrd-stalls': 'Tested products and pricing face to face.',
   'unbothrrd-store': 'Iterated creatives on conversion data.',
   'leetcase-hints': 'Hints, tested with A/B tests and surveys.',
