@@ -5,13 +5,20 @@ import { SKILLS } from '@/lib/uber';
 
 /** Where each skill floats, in percent of the panel, and how far it leans: scattered by hand around the portrait, not on a line. */
 const SPOT = [
-  { x: 14, y: 43, tilt: -6 },
-  { x: 34, y: 30, tilt: 4 },
-  { x: 58, y: 33, tilt: -3 },
-  { x: 81, y: 41, tilt: 5 },
-  { x: 11, y: 74, tilt: 3 },
-  { x: 24, y: 59, tilt: -2 },
-  { x: 83, y: 68, tilt: -4 },
+  { x: 14, y: 31, tilt: -6 },
+  { x: 33, y: 27, tilt: 4 },
+  { x: 53, y: 32, tilt: -3 },
+  { x: 72, y: 27, tilt: 5 },
+  { x: 89, y: 33, tilt: -4 },
+  { x: 23, y: 44, tilt: 3 },
+  { x: 44, y: 45, tilt: -2 },
+  { x: 65, y: 44, tilt: 4 },
+  { x: 85, y: 47, tilt: -5 },
+  { x: 11, y: 58, tilt: 5 },
+  { x: 26, y: 69, tilt: -3 },
+  { x: 79, y: 61, tilt: 2 },
+  { x: 88, y: 75, tilt: -4 },
+  { x: 13, y: 83, tilt: 3 },
 ];
 
 /** How long each skill holds the light before the next one takes it. */

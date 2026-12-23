@@ -2798,3 +2798,15 @@ body:has(.ub-filmframe) nextjs-portal { display: none !important; }
 .ub-tabs button.it { padding: 0; background: none; border-left: 0; border-right: 0; border-top: 0; font-family: inherit; cursor: pointer; }
 .ub-tabs button.it:hover:not(.on) { color: var(--u-text); }
 .ub-tabs button.it:focus-visible { outline: 2px solid var(--u-accent); outline-offset: 4px; border-radius: 4px; }
+/* About: three short lines beside the hello, in place of the long intro */
+.ub-abt-intro { align-items: center; }
+.ub-abt-intro > div { columns: 1; max-width: none; }
+.ub-abt-intro p { margin-bottom: 2px; font-size: 22px; line-height: 31px; font-weight: 500; letter-spacing: -0.01em; color: var(--u-text); }
+.ub-abt-intro p:last-child { margin-bottom: 0; }
+/* the three lines come up one after another, then take the light in turn */
+.ub-abt-intro p { animation: ub-intro-in 0.7s var(--u-ease) backwards, ub-intro-lit 6s 1.2s ease-in-out infinite backwards; }
+.ub-abt-intro p:nth-child(2) { animation-delay: 0.22s, 3.2s; }
+.ub-abt-intro p:nth-child(3) { animation-delay: 0.44s, 5.2s; }
+@keyframes ub-intro-in { from { opacity: 0; transform: translateY(18px); filter: blur(6px); } }
+@keyframes ub-intro-lit { 0%, 34%, 100% { color: var(--u-text-2); transform: none; } 6%, 28% { color: var(--u-text); transform: translateX(8px); } }
+@media (prefers-reduced-motion: reduce) { .ub-abt-intro p { animation: none; } }

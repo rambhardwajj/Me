@@ -615,7 +615,7 @@ export default function StagePanel({ app, persona, reducedMotion }: Props) {
             {ex.title}
             {onTrip && !app.sheet && <span> · {onTrip.name}</span>}
           </h2>
-          {where !== 'inbox' && where !== 'services' && where !== 'activity' && (
+          {where !== 'inbox' && where !== 'services' && where !== 'activity' && where !== 'account' && (
             <p className="ub-cap-say">
               <b>In Uber:</b> {ex.uber}. <b>Here:</b> {ex.here}
             </p>

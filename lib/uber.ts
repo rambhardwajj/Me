@@ -1074,6 +1074,13 @@ export const SKILLS: { name: string; value: string; line: string }[] = [
   { name: 'Growth', value: '2x engagement', line: 'and 25% more platform traffic at Newral' },
   { name: 'AI', value: '90+ hours', line: 'of manual work saved a month with custom AI agents' },
   { name: 'Tech', value: 'Rank 1 of 400+', line: 'coders in the MCA batch at Amity' },
+  { name: 'Monetisation', value: 'In-cab tablet ads', line: 'and pricing strategy at TruCost' },
+  { name: 'Leadership', value: `${FIG.team}-member team`, line: 'led across functions at Newral' },
+  { name: '0 to 1', value: 'TruCost, LeetCase', line: 'Taken from a first PRD to a live product' },
+  { name: 'Data', value: '3 tool decisions', line: 'guided by Power BI dashboards on app usage at Ciena' },
+  { name: 'D2C', value: FIG.sales, line: 'revenue in 2 months at unBothrrd, on a ₹50K budget' },
+  { name: 'Operations', value: '$30K+ a year', line: 'of software spend cut at Ciena, with 35% fewer SLA breaches' },
+  { name: 'Customers', value: 'CSAT up 21%', line: 'with an automated customer feedback system at Newral' },
   { name: 'Collaboration', value: '4 of 14,000', line: 'Customer’s First award at Ciena' },
 ];
 
@@ -1392,13 +1399,11 @@ export const ABOUT = {
    * Ram's own introduction (sent 5 Dec 2026), cut down for the page. Every figure is the resume's: his spoken version
    * also had a user count and "in four months" / "in two months", which the resume does not carry, so they are left out.
    */
+  // Ram's own three lines (23 Dec 2026): the longer intro was too much text
   intro: [
-    'I started as a software engineer and moved into product management.',
-    'At Ciena I cut SLA breaches by 35%, saved over $30K a year, and won the Customer’s First award: 4 people out of 14,000.',
-    `At Newral I joined as an engineer, went on to lead product with a team of ${FIG.team}, and took the business from ${FIG.mrr} in MRR.`,
-    `At Masters’ Union I built a D2C brand to ${FIG.sales} in sales.`,
-    'Away from work I dance. I represented India at Footworkology in Chicago and finished in the world Top 16.',
-    'Next, I want to own a product where the user experience and the business numbers both matter.',
+    'I love being on stage.',
+    'I can build anything in tech.',
+    'Right now, I’m in love with growth and strategy.',
   ],
   facets: [
     {
