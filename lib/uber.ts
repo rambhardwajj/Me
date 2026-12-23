@@ -126,7 +126,7 @@ const ALL_STOPS: Stop[] = [
   { id: 'newral', type: 'place', name: 'Newral', note: 'Noida. Engineer, then product', when: '2025-10', at: { x: 1556, y: 960 }, tag: { x: 1658, y: 1040 }, trip: 'newral' },
   { id: 'synappses-lms', type: 'dot', name: 'Synappses, an AI LMS for coaching centres', when: '2025-11', monthAssumed: true, at: { x: 1556, y: 960 }, trip: 'synappses', detail: true },
   { id: 'tech-lead', type: 'dot', name: 'Tech Lead and Employee of the Year', when: '2025-12', at: { x: 1459, y: 960 }, trip: 'newral', win: true },
-  { id: 'sortifystays', type: 'dot', name: 'SortifyStays, Product Lead', note: 'Gurugram. PG and hostel discovery', when: '2025-12', at: { x: 1363, y: 960 }, trip: 'sortifystays' },
+  { id: 'sortifystays', type: 'dot', name: 'SortifyStays, Product Lead', note: 'Gurugram. PG and hostel discovery', when: '2025-12', at: { x: 1363, y: 960 }, trip: 'sortifystays', detail: true }, // off the story road at Ram's word (23 Dec 2026); kept for its own ride
   { id: 'synappses-team', type: 'dot', name: 'A 12-member team', when: '2026-02', monthAssumed: true, at: { x: 1363, y: 960 }, trip: 'synappses', detail: true },
   { id: 'wingathon', type: 'dot', name: 'YC VibeCon Wingathon winner', when: '2026-04', at: { x: 1267, y: 960 }, trip: 'newral', win: true },
   { id: 'product-manager', type: 'dot', name: 'Product Lead', when: '2026-05', at: { x: 1219, y: 960 }, trip: 'newral' },
@@ -210,7 +210,7 @@ export const STOP_LINE: Record<StopId, string> = {
   sortifystays: 'Led product for PG and hostel discovery.',
   wingathon: 'Built and pitched the best product in 24 hours.',
   'product-manager': `Grew the business from ${FIG.mrr} MRR with the Founder.`,
-  trucost: 'Product Manager on contract, for a ride-hailing app.',
+  trucost: 'Product Owner on contract, for a ride-hailing app.',
   'masters-union': `Built unBothrrd to ${FIG.sales} revenue on a ₹50K budget.`,
   leetcase: 'Took it from a PRD to a live MVP.',
   you: 'Studying at Masters’ Union and building LeetCase.',
@@ -285,7 +285,7 @@ export const TRIPS: Trip[] = [
     pickup: 'Product Manager, 2026',
     blurb: 'A ride-hailing app with an in-cab tablet that earns from advertisers during the ride.',
     leg: [
-      { title: 'Took the contract as Product Manager', when: 'June 2026' },
+      { title: 'Took the contract as Product Owner', when: 'June 2026' },
       { title: 'Both apps live on the App Store and Play Store', when: 'By September 2026' }, // the contract's last month on the resume
     ],
     result: { sub: 'Sold to the founder', value: `${FIG.sold}` },
@@ -959,7 +959,7 @@ export const HOME = {
 /** The Shipped tab: products Ram built or led, newest first. */
 /** Synappses is not a row of its own: it was a project inside Newral, and is told there. */
 // Ram's list (5 Dec 2026): the projects he founded. TruCost and Newral are jobs, and live on the home screen.
-// SortifyStays was taken off this list at Ram's word (23 Dec 2026); it is still a stop on the story road
+// SortifyStays was taken off this list, and off the story road, at Ram's word (23 Dec 2026)
 export const SHIPPED: TripId[] = ['leetcase', 'unbothrrd', 'cameo', 'synappses'];
 /** The live site of a project, as on the main portfolio (lib/data.ts). SortifyStays has no public link yet. */
 export const PROJECT_SITE: Partial<Record<TripId, { label: string; href: string }>> = {
@@ -1318,6 +1318,8 @@ export type Job = {
   roles: { title: string; when: string }[];
   /** The headline result, where there is a sourced one. */
   result?: string;
+  /** Not a full-time role: drawn as a branch off the line, not a stop on it. */
+  branch?: boolean;
 };
 
 /**
@@ -1325,7 +1327,7 @@ export type Job = {
  * Synappses is not listed here: it was a product inside Newral, and Ram wants it shown under Shipped only.
  */
 export const EXPERIENCE: Job[] = [
-  { company: 'TruCost', what: 'Ride-hailing app with an in-cab tablet', icon: 'car', logo: '/images/logos/trucost.webp', trip: 'trucost', roles: [{ title: 'Product Manager, on contract', when: 'Jun 2026 to Sep 2026' }], result: `${FIG.drivers} drivers onboarded, sold for ${FIG.sold}` },
+  { company: 'TruCost', what: 'Ride-hailing app with an in-cab tablet', icon: 'car', logo: '/images/logos/trucost.webp', trip: 'trucost', roles: [{ title: 'Product Owner, on contract', when: 'Jun 2026 to Sep 2026' }], result: `${FIG.drivers} drivers onboarded, sold for ${FIG.sold}` },
   {
     company: 'Newral',
     what: 'Product studio behind Synappses, Noida',
@@ -1338,7 +1340,7 @@ export const EXPERIENCE: Job[] = [
     ],
     result: `${FIG.mrr} MRR, cloud costs down 50%`,
   },
-  { company: '100xSchool, Super 30', what: 'Hacker House funded by YC', icon: 'code', logo: '/images/logos/100xschool.webp', trip: 'super-30', roles: [{ title: 'Students Affairs Head', when: '2026' }, { title: 'Hacker House builder', when: 'Jul 2025 to Feb 2026' }], result: '1 of 30 builders nationwide' },
+  { company: '100xSchool, Super 30', what: 'Hacker House funded by YC', icon: 'code', logo: '/images/logos/100xschool.webp', trip: 'super-30', branch: true, roles: [{ title: 'Students Affairs Head', when: '2026' }, { title: 'Hacker House builder', when: 'Jul 2025 to Feb 2026' }], result: '1 of 30 builders nationwide' },
   {
     company: 'Ciena',
     what: 'NYSE-listed networking company, Gurugram',

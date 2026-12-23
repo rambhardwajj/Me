@@ -4,7 +4,6 @@ import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import { PROFILE } from '@/lib/data';
 import {
   ABOUT,
-  ACTIVITY,
   EXPERIENCE,
   EXPLAIN,
   LOGO,
@@ -211,7 +210,7 @@ export function HomeMap({ reducedMotion, hush }: { reducedMotion: boolean; hush?
 }
 
 export default function StagePanel({ app, persona, reducedMotion }: Props) {
-  const { where, onTrip, route, screen, hot, setHot, tripMode, facet } = app;
+  const { where, onTrip, route, screen, hot, setHot, tripMode, facet, setFacet } = app;
   /** The stop the car is passing on a ride. */
   const [pass, setPass] = useState<{ key: string; stop: StopId }>({ key: '', stop: 'you' });
   const ex = EXPLAIN[where];
@@ -416,8 +415,11 @@ export default function StagePanel({ app, persona, reducedMotion }: Props) {
         </div>
         <ul className="ub-tabs" aria-label="The sides of Ram">
           {ABOUT.facets.map((x) => (
-            <li key={x.id} aria-current={x.id === f.id ? 'true' : undefined} className={`it ${x.id === f.id ? 'on' : ''}`}>
-              {x.label}
+            <li key={x.id}>
+              {/* Ram asked for these three to switch from here too (23 Dec 2026), as the phone's own tabs do */}
+              <button type="button" aria-pressed={x.id === f.id} className={`it ${x.id === f.id ? 'on' : ''}`} onClick={() => setFacet(x.id)}>
+                {x.label}
+              </button>
             </li>
           ))}
         </ul>
@@ -466,8 +468,7 @@ export default function StagePanel({ app, persona, reducedMotion }: Props) {
       </ul>
     );
   } else if (where === 'activity') {
-    /* ---------------------------------------------------------------- Experience: a timeline, newest first, with what comes next on top */
-    const next = getTrip(ACTIVITY.upcomingTrip);
+    /* ---------------------------------------------------------------- Experience: a timeline, newest first; a side engagement hangs off the line as a branch */
     // the whole time at a place, from its oldest role's start to its newest role's end
     const span = (j: (typeof EXPERIENCE)[number]) => {
       const first = j.roles[j.roles.length - 1].when.split(' to ')[0];
@@ -476,20 +477,8 @@ export default function StagePanel({ app, persona, reducedMotion }: Props) {
     };
     body = (
       <ol className="ub-tl">
-        <li className="next" style={{ ['--i' as string]: 0 }}>
-          <span className="ub-tl-when">{ACTIVITY.upcoming}</span>
-          <span className="ub-tl-node" aria-hidden="true">
-            <Icon name="arrow" size={16} w={2.6} />
-          </span>
-          <div className="ub-tl-card">
-            <span className="ub-tl-main">
-              <b>{next.name}</b>
-              <small>{next.sub}</small>
-            </span>
-          </div>
-        </li>
         {EXPERIENCE.map((j, i) => (
-          <li key={j.company} style={{ ['--i' as string]: i + 1 }}>
+          <li key={j.company} className={j.branch ? 'branch' : undefined} style={{ ['--i' as string]: i }}>
             <span className="ub-tl-when">{span(j)}</span>
             <span className="ub-tl-node" aria-hidden="true">
               {j.logo ? (
@@ -626,7 +615,7 @@ export default function StagePanel({ app, persona, reducedMotion }: Props) {
             {ex.title}
             {onTrip && !app.sheet && <span> · {onTrip.name}</span>}
           </h2>
-          {where !== 'inbox' && where !== 'services' && (
+          {where !== 'inbox' && where !== 'services' && where !== 'activity' && (
             <p className="ub-cap-say">
               <b>In Uber:</b> {ex.uber}. <b>Here:</b> {ex.here}
             </p>

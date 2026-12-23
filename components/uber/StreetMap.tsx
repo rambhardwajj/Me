@@ -175,7 +175,7 @@ export default function StreetMap({ ride = null, from, to, pad = {}, detail, con
   if (knots[knots.length - 1] < 1) knots.push(1);
   const legs = knots.length - 1;
   const TRAVEL = path.ride ? 1450 : legs > 8 ? 850 : 1200;
-  const WAIT = path.ride ? 950 : 1100;
+  const WAIT = path.ride ? 550 : 1100;
   const driveMs = legs * TRAVEL + (legs - 1) * WAIT;
   const clock = useDriveClock(drive, reducedMotion ? 0 : (pace ?? driveMs), { paused, skip, onDone });
   const tNow = clock * driveMs;
