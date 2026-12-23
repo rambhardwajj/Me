@@ -132,9 +132,11 @@ type Props = {
   reducedMotion?: boolean;
   /** What drives the route: /uber's car, or /rapido's bike. */
   vehicle?: 'car' | 'bike';
+  /** A new number puts the map back where it was fitted, undoing the visitor's own drag and zoom. Left out, nothing changes. */
+  recentre?: number;
 };
 
-export default function StreetMap({ ride = null, from, to, pad = {}, detail, controls, movable, browse, pinsOnly, hot = null, onHot, onPick, hoverCard, dock, drive = null, paused, skip, pace, onPass, onDone, carAt = null, searching, zoomOnCar, vehicle = 'car', reducedMotion }: Props) {
+export default function StreetMap({ ride = null, from, to, pad = {}, detail, controls, movable, browse, pinsOnly, hot = null, onHot, onPick, hoverCard, dock, drive = null, paused, skip, pace, onPass, onDone, carAt = null, searching, zoomOnCar, vehicle = 'car', reducedMotion, recentre }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const glBox = useRef<HTMLDivElement>(null);
   const map = useRef<GlMap | null>(null);
@@ -205,7 +207,7 @@ export default function StreetMap({ ride = null, from, to, pad = {}, detail, con
   const carFrac = driving ? p : !drive && park !== null ? park : !drive && zoomOnCar ? 0 : null;
 
   /* ------------------------------------------------------------ the camera */
-  const viewKey = `${ride?.id ?? ''}:${from}:${to}:${browse ? 'b' : ''}`;
+  const viewKey = `${ride?.id ?? ''}:${from}:${to}:${browse ? 'b' : ''}${recentre ?? ''}`;
   const own = mine.key === viewKey ? mine : { key: viewKey, z: 0, far: false, dx: 0, dy: 0 };
   // Mathura is far south of everything else. A road that runs on from it into Delhi is framed around Delhi, where
   // the places are, and the stretch down to Mathura runs off the edge (a chip points to it, and a drive follows the car)

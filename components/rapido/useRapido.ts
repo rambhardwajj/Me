@@ -3,22 +3,28 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PLACES, RIDE, vehiclesFor, type PlaceId, type Vehicle } from '@/lib/rapido';
 
-export type TabId = 'home' | 'metro' | 'safety' | 'profile';
+export type TabId = 'home' | 'parcel' | 'metro' | 'profile';
 export type Screen =
-  | { s: TabId | 'parcel' | 'search' }
-  | { s: 'choose'; id: PlaceId }
+  | { s: TabId | 'safety' | 'services' }
+  /** `v`: a vehicle picked before the place, carried into the choice of ride. */
+  | { s: 'search'; v?: Vehicle }
+  | { s: 'choose'; id: PlaceId; v?: Vehicle }
+  | { s: 'pickup'; id: PlaceId; v: Vehicle }
   | { s: 'finding'; id: PlaceId; v: Vehicle }
+  | { s: 'captain'; id: PlaceId; v: Vehicle }
   | { s: 'riding'; id: PlaceId; v: Vehicle }
   | { s: 'arrived'; id: PlaceId; v: Vehicle };
 
-const PAGES = ['metro', 'safety', 'profile', 'parcel', 'search'] as const;
+const PAGES = ['metro', 'safety', 'profile', 'parcel', 'search', 'services'] as const;
+/** A ride that has been booked and has not arrived. */
+export const booked = (x: Screen): x is Extract<Screen, { s: 'pickup' | 'finding' | 'captain' | 'riding' }> => x.s === 'pickup' || x.s === 'finding' || x.s === 'captain' || x.s === 'riding';
 
 /** The name of a moment, after the # in the address. A ride in progress has none of its own: Back returns to where it was asked for. */
 function keyOf(x: Screen): string | null {
   if (x.s === 'home') return '';
   if (x.s === 'choose') return x.id;
   if (x.s === 'arrived') return `${x.id}/${x.v}`;
-  if (x.s === 'finding' || x.s === 'riding') return null;
+  if (booked(x)) return null;
   return x.s;
 }
 /** #ciena opens the choice of ride to Ciena, #ciena/cab its full case study. Anything unknown is Home. */
@@ -35,8 +41,10 @@ function read(hash: string): Screen {
 /** Where the visitor is. The phone changes it; the panel beside it only follows. */
 export function useRapido(reduced: boolean) {
   const [screen, setScreen] = useState<Screen>({ s: 'home' });
-  /** Which moment of the request is on: 0 looking, 1 found, 2 waiting for the PIN. */
-  const [step, setStep] = useState(0);
+  /** The search for a captain: false while looking, true for the moment one is found. */
+  const [found, setFound] = useState(false);
+  /** The visitor is choosing a longer read: the search waits. */
+  const [hold, setHold] = useState(false);
   /** Names each ride, so the same one can be taken twice. */
   const [rideNo, setRideNo] = useState(0);
   const [skip, setSkip] = useState<string | null>(null);
@@ -46,10 +54,15 @@ export function useRapido(reduced: boolean) {
   /** The tutorial's step on Home, or null once it is skipped or finished. Kept nowhere, so every reload plays it again. */
   const [guide, setGuide] = useState<number | null>(0);
 
+  /** Where a page opened over another (search, safety, the services list) goes back to. */
+  const under = useRef<Screen>({ s: 'home' });
   const go = useCallback((next: Screen) => {
     moved.current = true;
     setHot(null);
-    setScreen(next);
+    setScreen((was) => {
+      if (was.s === 'home' || was.s === 'parcel' || was.s === 'metro' || was.s === 'profile' || was.s === 'choose') under.current = was;
+      return next;
+    });
     const key = keyOf(next);
     if (key === null) return;
     const now = window.location.hash.replace(/^#/, '');
@@ -69,34 +82,44 @@ export function useRapido(reduced: boolean) {
     };
   }, []);
 
+  /** Book: the pickup point is checked first. */
   const book = (id: PlaceId, v: Vehicle) => {
-    setStep(0);
-    setRideNo((n) => n + 1);
-    // the first step is "tap a place", and that is now done
+    // the first step of the tutorial is "tap a place", and that is now done
     setGuide((g) => (g === null ? null : Math.max(g, 1)));
+    go({ s: 'pickup', id, v });
+  };
+  /** Start (or restart, with another vehicle) the search for a captain. */
+  const search = (id: PlaceId, v: Vehicle) => {
+    setFound(false);
+    setHold(false);
+    setRideNo((n) => n + 1);
     go({ s: 'finding', id, v });
   };
   const finding = screen.s === 'finding';
+  const fid = finding ? screen.id : null;
+  const fv = finding ? screen.v : null;
+  const searchMs = reduced ? 300 : RIDE.searching.ms;
   useEffect(() => {
-    if (!finding) return;
-    let sum = 0;
-    const ids = RIDE.finding.map((f, i) => {
-      sum += reduced ? 150 : f.ms;
-      return window.setTimeout(() => setStep(i + 1), sum);
-    });
-    return () => ids.forEach((t) => window.clearTimeout(t));
-  }, [finding, rideNo, reduced]);
+    if (!fid || !fv || hold) return;
+    const a = window.setTimeout(() => setFound(true), searchMs);
+    const b = window.setTimeout(() => go({ s: 'captain', id: fid, v: fv }), searchMs + (reduced ? 0 : 700));
+    return () => {
+      window.clearTimeout(a);
+      window.clearTimeout(b);
+    };
+  }, [fid, fv, rideNo, hold, searchMs, reduced, go]);
+  const skipSearch = () => screen.s === 'finding' && go({ ...screen, s: 'captain' });
 
   const drive = screen.s === 'riding' ? `${screen.id}:${rideNo}` : null;
-  const sharePin = () => screen.s === 'finding' && go({ ...screen, s: 'riding' });
-  const arrive = () => (screen.s === 'riding' || screen.s === 'finding') && go({ ...screen, s: 'arrived' });
+  const sharePin = () => screen.s === 'captain' && go({ ...screen, s: 'riding' });
+  const arrive = () => booked(screen) && go({ ...screen, s: 'arrived' });
   const skipRide = () => (drive ? setSkip(drive) : arrive());
   const back = () => {
-    if (screen.s === 'finding' || screen.s === 'riding') return go({ s: 'choose', id: screen.id });
-    if (screen.s === 'arrived') return go({ s: 'choose', id: screen.id });
+    if (screen.s === 'search' || screen.s === 'services' || screen.s === 'safety') return go(under.current);
+    if (booked(screen) || screen.s === 'arrived') return go({ s: 'choose', id: screen.id });
     go({ s: 'home' });
   };
 
-  return { screen, go, book, step, drive, skip, sharePin, arrive, skipRide, back, hot, setHot, moved, guide, setGuide };
+  return { screen, go, book, search, found, hold, setHold, rideNo, searchMs, skipSearch, drive, skip, sharePin, arrive, skipRide, back, hot, setHot, moved, guide, setGuide };
 }
 export type Rapido = ReturnType<typeof useRapido>;
