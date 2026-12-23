@@ -1360,7 +1360,7 @@ export const ABOUT = {
     {
       id: 'engineering',
       label: 'Engineering',
-      title: 'Engineer first',
+      title: 'Build anything in Tech & AI',
       text: 'Rank 1 coder of 400+ in my MCA. A Day-0 placement at Ciena, then its company-wide award as a new grad: 4 of 14,000.',
       trip: 'ciena',
       // Ram's order (23 Dec 2026): the whole road from the MCA to joining Newral as an engineer
@@ -1381,7 +1381,7 @@ export const ABOUT = {
     {
       id: 'dance',
       label: 'Dance',
-      title: 'The stage came first',
+      title: 'Own the stage',
       text: 'Won 10 college dance competitions, choreographed for the Ramjas Dance Society, and reached the World Top 16 in Chicago.',
       trip: 'dance',
       // Ram's order (23 Dec 2026). The last one is not in the resume: its name is read from the banner in the photo he sent (MUvelt, an inter-fraternity dance competition)
@@ -1390,7 +1390,7 @@ export const ABOUT = {
     {
       id: 'management',
       label: 'Management',
-      title: 'From engineer to product',
+      title: 'Growth & Strategy',
       text: `Product Lead at Newral: ${FIG.mrr} MRR. Built and sold a ride-hailing app. Now running a ${FIG.sales} D2C brand at Masters’ Union.`,
       trip: 'newral',
       // Ram's order (23 Dec 2026). The last one is not in the resume; it is from his own account: Greenr, a chain of 12 cafes, took up the inventory management tool and was onboarded with its 180 brands. TODO(Ram): year

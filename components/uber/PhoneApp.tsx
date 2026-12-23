@@ -1537,10 +1537,6 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
           <span>{GUIDE.again.title}</span>
           <small>Guide</small>
         </button>
-        <button type="button" className="rp-arow" onClick={share}>
-          <Icon name="share" size={22} w={1.8} />
-          <span>{ACCOUNT.share.title}</span>
-        </button>
         <Link className="rp-arow" href="/" prefetch={false}>
           <Icon name="out" size={22} w={1.8} />
           <span>{ACCOUNT.mainSite.title}</span>
