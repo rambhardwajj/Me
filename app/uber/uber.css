@@ -2774,3 +2774,19 @@ body:has(.ub-filmframe) nextjs-portal { display: none !important; }
 .ub-reels .ub-reel-back { position: absolute; inset: -24px; width: calc(100% + 48px); height: calc(100% + 48px); object-fit: cover; filter: blur(22px) brightness(0.62) saturate(1.1); }
 .ub-reels li.whole .ub-shot, .ub-reels li.whole .ub-shot.contain { object-fit: contain; top: -6%; }
 .ub-reels li.whole:hover .ub-shot { transform: none; }
+
+/* ---------- Services beside the phone: Ram's portrait at the bottom centre, his skills floating around him ---------- */
+.ub-skills { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.ub-skill-me { position: absolute; left: 50%; bottom: -34px; height: 330px; width: auto; transform: translateX(-50%) rotate(-2deg); pointer-events: none; filter: drop-shadow(0 22px 34px rgba(0, 0, 0, 0.4)); }
+.ub-skill-field { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+.ub-skill-field li { position: absolute; transform: translate(-50%, -50%); cursor: default; animation: ub-skill-float 6s calc(var(--n) * -0.9s) ease-in-out infinite; }
+.ub-skill-field li span { display: block; padding: 10px 20px; border-radius: 999px; background: var(--u-surface); border: 1px solid var(--u-line); color: var(--u-text-2); font-size: 19px; line-height: 24px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; transform: rotate(var(--tilt)); transition: transform 0.45s var(--u-ease), background-color 0.3s, color 0.3s, box-shadow 0.3s; }
+.ub-skill-field li.on { z-index: 1; }
+.ub-skill-field li.on span { transform: rotate(0deg) scale(1.24); background: var(--u-text); border-color: var(--u-text); color: var(--u-bg); box-shadow: 0 10px 30px color-mix(in srgb, var(--u-accent) 45%, transparent); }
+.ub-skill-proof { position: absolute; left: 0; right: 0; top: 0; margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; animation: ub-skill-in 0.45s var(--u-ease); }
+.ub-skill-proof small { font-size: 15px; line-height: 20px; font-weight: 700; color: var(--u-accent); }
+.ub-skill-proof b { font-family: var(--u-display, inherit); font-size: 68px; line-height: 72px; font-weight: 800; letter-spacing: -0.03em; color: var(--u-text); }
+.ub-skill-proof span { max-width: 560px; font-size: 18px; line-height: 24px; color: var(--u-text-2); }
+@keyframes ub-skill-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes ub-skill-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+@media (prefers-reduced-motion: reduce) { .ub-skill-field li, .ub-skill-proof { animation: none; } .ub-skill-field li span { transition: none; } }

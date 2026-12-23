@@ -79,7 +79,7 @@ export type StopId =
   // stops that are on their own place's ride only (see `detail` below)
   | 'super30-ships' | 'synappses-lms' | 'synappses-team'
   | 'trucost-launch' | 'trucost-ads'
-  | 'unbothrrd-stalls' | 'unbothrrd-store' | 'leetcase-hints';
+  | 'unbothrrd-stalls' | 'unbothrrd-store' | 'leetcase-hints' | 'cameo-shelf' | 'cameo-greenr';
 
 export type Stop = {
   id: StopId;
@@ -137,6 +137,8 @@ const ALL_STOPS: Stop[] = [
   { id: 'leetcase', type: 'dot', name: 'LeetCase launched', when: '2026-08', at: { x: 1100, y: 886 }, trip: 'leetcase' },
   { id: 'unbothrrd-stalls', type: 'dot', name: 'Pop-up stalls', when: '2026-08', monthAssumed: true, at: { x: 1100, y: 886 }, trip: 'unbothrrd', detail: true },
   { id: 'unbothrrd-store', type: 'dot', name: 'Online storefront', when: '2026-09', monthAssumed: true, at: { x: 1100, y: 886 }, trip: 'unbothrrd', detail: true },
+  { id: 'cameo-shelf', type: 'dot', name: 'Cafe shelf space for D2C brands', when: '2026-10', monthAssumed: true, at: { x: 1100, y: 886 }, trip: 'cameo', detail: true },
+  { id: 'cameo-greenr', type: 'dot', name: 'Greenr onboarded: 12 cafes, 180 brands', when: '2026-11', monthAssumed: true, at: { x: 1100, y: 886 }, trip: 'cameo', detail: true },
   { id: 'leetcase-hints', type: 'dot', name: 'Hints and a guided solve flow', when: '2026-09', monthAssumed: true, at: { x: 1100, y: 886 }, trip: 'leetcase', detail: true },
   { id: 'you', type: 'you', name: 'You are here', note: `Ram, ${NOW_LABEL}`, when: NOW, at: { x: 1100, y: 790 }, trip: 'story' },
 ];
@@ -181,6 +183,8 @@ export const STOP_TITLE: Record<StopId, string> = {
   'trucost-ads': 'Monetised with in-cab ads',
   'unbothrrd-stalls': 'Sold at pop-up stalls',
   'unbothrrd-store': 'Ran the online storefront',
+  'cameo-shelf': 'Built Cameo, shelf space in cafes',
+  'cameo-greenr': 'Onboarded Greenr',
   'leetcase-hints': 'Shipped a guided solve flow',
 };
 /**
@@ -217,6 +221,8 @@ export const STOP_LINE: Record<StopId, string> = {
   'trucost-ads': 'Ran advertiser outreach and deals for the tablet.',
   'unbothrrd-stalls': 'Tested products and pricing face to face.',
   'unbothrrd-store': 'Iterated creatives on conversion data.',
+  'cameo-shelf': 'Brands rent a slot in a cafe; guests try and tap to buy.',
+  'cameo-greenr': 'A chain of 12 cafes, with its 180 brands.',
   'leetcase-hints': 'Hints, tested with A/B tests and surveys.',
 };
 /** The eight places with square pins, plus "You are here". */
@@ -225,7 +231,7 @@ export const PLACES = STOPS.filter((s) => s.type !== 'dot');
 /* ------------------------------------------------------------------ trips */
 
 export type TripId =
-  | 'trucost' | 'newral' | 'ciena' | 'leetcase' | 'unbothrrd' | 'synappses' | 'sortifystays' | 'super-30' | 'dance'
+  | 'trucost' | 'newral' | 'ciena' | 'leetcase' | 'unbothrrd' | 'cameo' | 'synappses' | 'sortifystays' | 'super-30' | 'dance'
   | 'st-dominics' | 'ramjas' | 'amity' | 'masters-union' | 'ingenious'
   | 'idle-minutes' | 'story';
 
@@ -399,6 +405,25 @@ export const TRIPS: Trip[] = [
     receipt: [
       { label: 'Revenue', value: `${FIG.sales}` },
       { label: 'Ads and stalls budget', value: '₹50K' },
+    ],
+  },
+  {
+    // Not in the resume: written from Ram's own account and his screenshot of the Cameo site (23 Dec 2026). He is its Co-Founder.
+    id: 'cameo',
+    name: 'Cameo',
+    sub: 'Cafe shelf space for D2C brands',
+    icon: 'bag',
+    from: 'you',
+    to: 'masters-union', // it has no stop of its own on the map; it starts in Gurugram
+    noMinutes: true,
+    pickup: 'Co-Founder, 2026',
+    blurb: 'Brands rent a shelf slot in a cafe. Guests try the product and tap to buy, and every tap is counted.',
+    result: { sub: 'Brands onboarded with Greenr, a chain of 12 cafes', value: '180' },
+    proof: { title: 'Greenr, a chain of 12 cafes, onboarded', note: 'They came in for the inventory management tool' },
+    did: ['Onboarded Greenr, a chain of 12 cafes, with its 180 brands', 'Greenr came in for the inventory management tool, then collaborated'],
+    receipt: [
+      { label: 'Cafes', value: '12' },
+      { label: 'Brands onboarded', value: '180' },
     ],
   },
   {
@@ -934,11 +959,13 @@ export const HOME = {
 /** The Shipped tab: products Ram built or led, newest first. */
 /** Synappses is not a row of its own: it was a project inside Newral, and is told there. */
 // Ram's list (5 Dec 2026): the projects he founded. TruCost and Newral are jobs, and live on the home screen.
-export const SHIPPED: TripId[] = ['leetcase', 'unbothrrd', 'synappses', 'sortifystays'];
+// SortifyStays was taken off this list at Ram's word (23 Dec 2026); it is still a stop on the story road
+export const SHIPPED: TripId[] = ['leetcase', 'unbothrrd', 'cameo', 'synappses'];
 /** The live site of a project, as on the main portfolio (lib/data.ts). SortifyStays has no public link yet. */
 export const PROJECT_SITE: Partial<Record<TripId, { label: string; href: string }>> = {
   leetcase: { label: 'leetcase.rambhardwaj.in', href: 'https://leetcase.rambhardwaj.in/' },
   unbothrrd: { label: 'unbothrrd.shop', href: 'https://unbothrrd.shop/' },
+  cameo: { label: 'cameo-mu.vercel.app', href: 'https://cameo-mu.vercel.app/' },
   synappses: { label: 'synappses.in', href: 'https://synappses.in/' },
 };
 
@@ -1035,6 +1062,20 @@ export const RIDE = {
 };
 
 /* ------------------------------------------------------------------ Services */
+
+/**
+ * What Ram is good at, shown beside the phone on Services: his seven words (23 Dec 2026), each with one proof.
+ * Every proof is a line of the resume; UI has no number there, so it points at the LeetCase flow he shipped.
+ */
+export const SKILLS: { name: string; value: string; line: string }[] = [
+  { name: 'Product', value: FIG.mrr, line: 'MRR at Newral, as Product Lead' },
+  { name: 'UI', value: 'LeetCase', line: 'Hints and a guided solve flow, shaped by A/B tests and surveys' },
+  { name: 'Strategy', value: 'GTM and pricing', line: 'Structured at Newral, and fares and offers designed at TruCost' },
+  { name: 'Growth', value: '2x engagement', line: 'and 25% more platform traffic at Newral' },
+  { name: 'AI', value: '90+ hours', line: 'of manual work saved a month with custom AI agents' },
+  { name: 'Tech', value: 'Rank 1 of 400+', line: 'coders in the MCA batch at Amity' },
+  { name: 'Collaboration', value: '4 of 14,000', line: 'Customer’s First award at Ciena' },
+];
 
 export const SERVICES = {
   title: 'Services',
@@ -1201,6 +1242,7 @@ export const ACCENT: Record<TripId, string> = {
   ciena: '#7DE2A0',
   leetcase: '#0E8345',
   unbothrrd: '#FF7A45',
+  cameo: '#3B6FD4',
   synappses: '#276EF1',
   sortifystays: '#F59E0B',
   'super-30': '#7DE2A0',
@@ -1244,7 +1286,7 @@ export const EXPLAIN: Record<ScreenKey, { title: string; uber: string; here: str
   choose: { title: 'Choose a trip', uber: 'Choose a ride', here: 'How to get there: the headline numbers in a quick ride and, for most rides, the full story too.' },
   finding: { title: 'Ride requested', uber: 'Finding your ride', here: 'Finding your experience. Ram is already on the way.' },
   details: { title: 'Trip details', uber: 'Fare breakdown and receipt', here: 'What the work was, and what it returned.' },
-  services: { title: 'Services', uber: 'The services grid', here: 'What Ram can be booked for: 0 to 1 launches, go to market, pricing and growth.' },
+  services: { title: 'Services', uber: 'The services grid', here: 'What Ram is good at: product, UI, strategy, growth, AI, tech and collaboration.' },
   activity: { title: 'Experience', uber: 'Activity: past and upcoming trips', here: 'Every place Ram has worked, newest first, with the dates. The upcoming trip is what he would build at Uber.' },
   account: { title: 'About Ram', uber: 'Account: your profile', here: 'The person behind the app, in three sides: engineering, dance and management.' },
   inbox: { title: 'LinkedIn reviews', uber: 'Messages and compliments', here: 'What people Ram worked with wrote about him on LinkedIn.' },
@@ -1426,5 +1468,6 @@ export const LOGO: Partial<Record<TripId, string>> = {
   leetcase: '/images/logos/leetcase.webp',
   sortifystays: '/images/logos/sortifystays.webp',
   unbothrrd: '/images/logos/unbothrrd.webp',
+  cameo: '/images/logos/cameo.webp',
   synappses: '/images/logos/synappses.webp',
 };

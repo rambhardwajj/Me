@@ -14,7 +14,6 @@ import {
   REROUTES,
   RESERVE,
   RIDE,
-  SERVICES,
   SHIPPED,
   PROJECT_SITE,
   STAGE,
@@ -41,6 +40,7 @@ import Mark from './Mark';
 import StreetMap from './StreetMap';
 import { useRideStep } from './useRideStep';
 import IdeaFilm from './IdeaFilm';
+import Skills from './Skills';
 import MeetPicker from './MeetPicker';
 import Corridor, { Walk } from './Corridor';
 import { GEO_HOME, PLACE_GEO, rideTo } from '@/lib/uber-geo';
@@ -521,11 +521,13 @@ export default function StagePanel({ app, persona, reducedMotion }: Props) {
         ))}
       </ol>
     );
+  } else if (where === 'services') {
+    /* ---------------------------------------------------------------- Services: Ram, with his skills arced over him */
+    body = <Skills reducedMotion={reducedMotion} />;
   } else {
     /* ---------------------------------------------------------------- a grid of trips for this screen */
     const lists: Partial<Record<typeof where, TripId[]>> = {
       shipped: SHIPPED,
-      services: [...new Set([...SERVICES.main, ...SERVICES.more].map((x) => x.trip))],
     };
     const ids = lists[where] ?? [];
     body = (
@@ -617,14 +619,14 @@ export default function StagePanel({ app, persona, reducedMotion }: Props) {
         <>
       <header className="ub-cap">
         <div className="ub-cap-top">
-          {where !== 'inbox' && <p className="ub-kicker">{STAGE.nowShowing}</p>}
+          {where !== 'inbox' && where !== 'services' && <p className="ub-kicker">{STAGE.nowShowing}</p>}
         </div>
         <div className="ub-cap-row" key={where}>
           <h2 aria-live="polite">
             {ex.title}
             {onTrip && !app.sheet && <span> · {onTrip.name}</span>}
           </h2>
-          {where !== 'inbox' && (
+          {where !== 'inbox' && where !== 'services' && (
             <p className="ub-cap-say">
               <b>In Uber:</b> {ex.uber}. <b>Here:</b> {ex.here}
             </p>
