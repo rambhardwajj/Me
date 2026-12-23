@@ -444,7 +444,7 @@ export default function StagePanel({ app, persona, reducedMotion }: Props) {
                   <i className="ub-reel-owed">{RIDE.owedPhoto}</i>
                 )}
                 <span>
-                  {s && <small>{s.when.slice(0, 4)}</small>}
+                  {(s || r.year) && <small>{r.year ?? s?.when.slice(0, 4)}</small>}
                   <b>{title || s?.name}</b>
                 </span>
               </li>

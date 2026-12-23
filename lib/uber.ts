@@ -14,7 +14,7 @@
  *  3. The promo code and the hidden story it unlocks (the Chicago dance battle). Not built until both exist.
  *  4. unBothrrd: the months it ran, so it can become its own stop on the map (it hangs on Masters' Union for now).
  *  5. Synappses: settled by the resume in this folder (4 Dec 2026), which Ram named the source of truth. A project inside
- *     Newral; the resume lists him as its Co-Founder, leading a 20-member team. Newral's figure is $0 to $6K MRR.
+ *     Newral; the resume lists him as its Co-Founder, leading a 20-member team (Ram, 23 Dec 2026: the team was 12, and the page says 12). Newral's figure is $0 to $6K MRR.
  *     The earlier "5K to 70K users" and "$3K to $10K in 4 months" are not on this resume and are no longer shown.
  *  6. Netflix Fraternity: the month, so it can become its own stop (shown inside the Masters' Union trip for now).
  *  7. Exact months for stops placed by year only: 10+ dance wins, the world dance battle, President of the dance society,
@@ -127,7 +127,7 @@ const ALL_STOPS: Stop[] = [
   { id: 'synappses-lms', type: 'dot', name: 'Synappses, an AI LMS for coaching centres', when: '2025-11', monthAssumed: true, at: { x: 1556, y: 960 }, trip: 'synappses', detail: true },
   { id: 'tech-lead', type: 'dot', name: 'Tech Lead and Employee of the Year', when: '2025-12', at: { x: 1459, y: 960 }, trip: 'newral', win: true },
   { id: 'sortifystays', type: 'dot', name: 'SortifyStays, Product Lead', note: 'Gurugram. PG and hostel discovery', when: '2025-12', at: { x: 1363, y: 960 }, trip: 'sortifystays' },
-  { id: 'synappses-team', type: 'dot', name: 'A 20-member team', when: '2026-02', monthAssumed: true, at: { x: 1363, y: 960 }, trip: 'synappses', detail: true },
+  { id: 'synappses-team', type: 'dot', name: 'A 12-member team', when: '2026-02', monthAssumed: true, at: { x: 1363, y: 960 }, trip: 'synappses', detail: true },
   { id: 'wingathon', type: 'dot', name: 'YC VibeCon Wingathon winner', when: '2026-04', at: { x: 1267, y: 960 }, trip: 'newral', win: true },
   { id: 'product-manager', type: 'dot', name: 'Product Lead', when: '2026-05', at: { x: 1219, y: 960 }, trip: 'newral' },
   { id: 'trucost', type: 'place', name: 'TruCost', note: 'Ride-hailing app, built and sold', when: '2026-06', at: { x: 1171, y: 960 }, tag: { x: 1312, y: 1076 }, trip: 'trucost' },
@@ -176,7 +176,7 @@ export const STOP_TITLE: Record<StopId, string> = {
   you: 'Today',
   'super30-ships': 'Shipped products after work',
   'synappses-lms': 'Product Manager, Synappses',
-  'synappses-team': 'Led a 20-member team',
+  'synappses-team': 'Led a 12-member team',
   'trucost-launch': 'Launched on both app stores',
   'trucost-ads': 'Monetised with in-cab ads',
   'unbothrrd-stalls': 'Sold at pop-up stalls',
@@ -1139,15 +1139,15 @@ export const ACCOUNT = {
   /**
    * OWED 2: three short parts, in Ram's own words. A part with no text is not shown, and with none written
    * the whole card stays off the page (see LOST_READY).
-   * TODO(Ram): what did not work, why, and what you learned. Fill `text` below; nothing else needs to change.
+   * Written from Ram's own account (23 Dec 2026). He gave no lesson, only what he did next, so the third part says that.
    */
   lost: {
     title: 'Lost and found',
-    line: 'What did not work, and what I learned',
+    line: 'What did not work, and what I did next',
     parts: [
-      { heading: 'What did not work', text: '' },
-      { heading: 'Why', text: '' },
-      { heading: 'What I learned', text: '' },
+      { heading: 'What did not work', text: 'Dance as a career. I went all in: I trained hard, won 13 inter-college competitions, and represented India at Footworkology in Chicago as a World Top 16 finalist.' },
+      { heading: 'Why', text: 'Making money from dance was tough, and it was never my end goal.' },
+      { heading: 'What I did next', text: 'I shifted to engineering.' },
     ],
   },
   appearance: 'Appearance',
@@ -1250,7 +1250,7 @@ export const EXPLAIN: Record<ScreenKey, { title: string; uber: string; here: str
   inbox: { title: 'LinkedIn reviews', uber: 'Messages and compliments', here: 'What people Ram worked with wrote about him on LinkedIn.' },
   switch: { title: 'Riding with', uber: 'Switching the rider profile', here: 'Same person, a different vehicle. Each one comes with its own proof.' },
   reserve: { title: 'Reserve Ram', uber: 'Reserve a ride for later', here: 'The one action that counts: send Ram a message.' },
-  lost: { title: 'Lost and found', uber: 'Lost and found', here: 'What did not work, and what he learned.' },
+  lost: { title: 'Lost and found', uber: 'Lost and found', here: 'What did not work, and what he did next.' },
   idea: { title: 'The 20 idle minutes', uber: 'Nothing yet. This is a proposal', here: 'Ram’s idea for Uber. Try the back-seat tablet, and watch what it does to the driver’s trip.' },
 };
 
@@ -1320,7 +1320,7 @@ export type FacetId = 'engineering' | 'dance' | 'management';
  * Who Ram is, in three sides: engineering, dance, management (his choice of three, 5 Dec 2026; there were five).
  * Every fact is from his resume. Each side has a strip of reels beside the phone: photos for now, and his own videos
  * (Instagram for dance, posts and the Hacker House for engineering, Newral and the D2C brand for management) once he sends them.
- * TODO(Ram): `lede` is a stand-in until he sends his own introduction.
+ * `lede` is written from Ram's brief (23 Dec 2026): "dancer turned engineer turned manager kind of thing".
  */
 /**
  * One picture in a side's strip. Most are a stop of the journey, shown with that stop's photo and title; `title` replaces
@@ -1331,6 +1331,8 @@ export type Reel = {
   stop?: StopId;
   id?: string;
   title?: string;
+  /** The year, for an event that is not a stop. */
+  year?: string;
   /** A picture for this strip only, in place of the stop's own. */
   photo?: string;
   /** A wide picture is shown whole in the tall tile, over a blurred copy of itself, instead of being cut to fit. */
@@ -1340,7 +1342,7 @@ export type Reel = {
 };
 export const ABOUT = {
   title: 'About Ram',
-  lede: 'Engineer, dancer, and now a product manager.',
+  lede: 'Dancer turned engineer turned product manager.',
   hello: 'Hi, I’m Ram.',
   /**
    * Ram's own introduction (sent 5 Dec 2026), cut down for the page. Every figure is the resume's: his spoken version
@@ -1373,6 +1375,7 @@ export const ABOUT = {
         { stop: 'super-30' },
         { stop: 'super30-ships', title: 'Shipping on nights and weekends' },
         { stop: 'newral', title: 'Joined Newral as a software engineer' },
+        { stop: 'wingathon' },
       ],
     },
     {
@@ -1382,7 +1385,7 @@ export const ABOUT = {
       text: 'Won 10 college dance competitions, choreographed for the Ramjas Dance Society, and reached the World Top 16 in Chicago.',
       trip: 'dance',
       // Ram's order (23 Dec 2026). The last one is not in the resume: its name is read from the banner in the photo he sent (MUvelt, an inter-fraternity dance competition)
-      reels: [{ stop: 'ramjas', title: 'Joined Ramjas College' }, { stop: 'dance-wins' }, { stop: 'world-battle' }, { stop: 'choreography' }, { id: 'mu-velt', title: 'Winner, MUvelt at Masters’ Union', photo: '/images/mu-velt.webp' }],
+      reels: [{ stop: 'ramjas', title: 'Joined Ramjas College' }, { stop: 'dance-wins' }, { stop: 'world-battle' }, { stop: 'choreography' }, { id: 'mu-velt', year: '2026', title: 'Won MUvelt, the dance battle at Masters’ Union', photo: '/images/mu-velt.webp' }],
     },
     {
       id: 'management',
@@ -1390,7 +1393,7 @@ export const ABOUT = {
       title: 'From engineer to product',
       text: `Product Lead at Newral: ${FIG.mrr} MRR. Built and sold a ride-hailing app. Now running a ${FIG.sales} D2C brand at Masters’ Union.`,
       trip: 'newral',
-      // Ram's order (23 Dec 2026). The last one is in his words only: it is not in the resume. TODO(Ram): what it was, year, photo
+      // Ram's order (23 Dec 2026). The last one is not in the resume; it is from his own account: Greenr, a chain of 12 cafes, took up the inventory management tool and was onboarded with its 180 brands. TODO(Ram): year
       reels: [
         { stop: 'tech-lead' },
         { stop: 'synappses-team', title: `Led a ${FIG.team}-member team`, whole: true },
@@ -1398,7 +1401,7 @@ export const ABOUT = {
         { stop: 'unbothrrd-stalls', title: `unBothrrd, a ${FIG.sales} business` },
         { stop: 'trucost', title: 'TruCost, built for a client and sold', whole: true },
         { stop: 'leetcase', title: `LeetCase launched, ${FIG.leetUsers} users onboarded`, whole: true },
-        { id: 'greenr', title: 'Cameo and collaboration with Greenr', photo: '/images/greenr.webp' },
+        { id: 'greenr', title: 'Onboarded Greenr, a chain of 12 cafes, with its 180 brands', photo: '/images/greenr.webp' },
       ],
     },
   ] as { id: FacetId; label: string; title: string; text: string; trip: TripId; reels: Reel[] }[],

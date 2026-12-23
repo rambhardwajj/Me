@@ -121,7 +121,7 @@ export const CASE_DETAIL: Partial<Record<TripId, CaseDetail>> = {
         title: 'Synappses, a project inside Newral',
         points: [
           'An AI SaaS LMS that helps B2B coaching centres digitalise their teaching',
-          'Led a 20-member cross-functional team across product, operations and GTM',
+          'Led a 12-member cross-functional team across product, operations and GTM',
           'Designed the investor pitch deck: product vision, market opportunity and growth strategy',
         ],
       },
@@ -134,7 +134,7 @@ export const CASE_DETAIL: Partial<Record<TripId, CaseDetail>> = {
       { value: '90+', label: 'Manual hours saved a month' },
       { value: '+21%', label: 'Client satisfaction' }, // TODO(Ram): period
       { value: '+20%', label: 'Sprint efficiency' }, // TODO(Ram): period
-      { value: '20', label: 'People led on Synappses' },
+      { value: '12', label: 'People led on Synappses' },
     ],
     how: ['GTM and pricing', 'Performance marketing', 'Audience segmentation', 'Vendor negotiation', 'AI agents', 'Jira', 'AWS and GCP'],
   },
