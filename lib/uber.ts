@@ -1336,11 +1336,11 @@ export const EXPERIENCE: Job[] = [
     trip: 'newral',
     roles: [
       // the resume gives one span for Newral, not a date for each role
-      { title: 'Software Engineer, then Tech Lead, then Product Lead', when: 'Oct 2025 to May 2026' },
+      { title: 'Software Engineer, Tech Lead, Product Lead', when: 'Oct 2025 to May 2026' },
     ],
     result: `${FIG.mrr} MRR, cloud costs down 50%`,
   },
-  { company: '100xSchool, Super 30', what: 'Hacker House funded by YC', icon: 'code', logo: '/images/logos/100xschool.webp', trip: 'super-30', branch: true, roles: [{ title: 'Students Affairs Head', when: '2026' }, { title: 'Hacker House builder', when: 'Jul 2025 to Feb 2026' }], result: '1 of 30 builders nationwide' },
+  { company: '100xSchool, Super 30', what: 'Hacker House funded by YC', icon: 'code', logo: '/images/logos/100xschool.webp', trip: 'super-30', branch: true, roles: [{ title: 'Hacker House builder', when: 'Jul 2025 to Feb 2026' }], result: '1 of 30 builders nationwide' },
   {
     company: 'Ciena',
     what: 'NYSE-listed networking company, Gurugram',
@@ -1348,7 +1348,7 @@ export const EXPERIENCE: Job[] = [
     logo: '/images/logos/ciena.webp',
     trip: 'ciena',
     roles: [
-      { title: 'IT Applications Analyst, Communications and Collaborations', when: 'Jul 2024 to Oct 2025' },
+      { title: 'IT Applications Analyst', when: 'Jul 2024 to Oct 2025' },
       { title: 'IT/Ops Intern', when: 'Jan 2024 to Jun 2024' },
     ],
     result: '4 of 14,000 won the annual award',
