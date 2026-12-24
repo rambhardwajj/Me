@@ -266,7 +266,7 @@ export const CAREER_TRIPS: Trip[] = [
     icon: 'car',
     from: 'you',
     to: 'trucost',
-    pickup: 'Product Manager, 2026',
+    pickup: 'Product Owner, 2026',
     blurb: 'A ride-hailing app with an in-cab tablet that earns from advertisers during the ride.',
     leg: [
       { title: 'Took the contract as Product Owner', when: 'June 2026' },

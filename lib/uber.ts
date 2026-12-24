@@ -48,7 +48,7 @@ const IDEA_TRIP: Trip = {
   icon: 'bulb',
   from: 'trucost',
   to: 'you',
-  pickup: 'Product Manager, 2026',
+  pickup: 'Product Owner, 2026',
   blurb: 'One idea for Uber, grounded in what Ram ran at TruCost: let riders top up their driver’s earnings.',
   did: ['A back-seat tablet shows a short brand survey', 'The rider completes it during the ride', 'Most of the fee goes to that driver, on that trip'],
   receipt: [

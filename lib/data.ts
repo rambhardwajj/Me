@@ -155,7 +155,7 @@ export const EXPERIENCE: Job[] = [
     summary: `Shipped Android and iOS ride-hailing apps with an in-cab tablet, onboarded ${FIG.drivers} drivers and closed a contract.`,
     roles: [
       {
-        title: 'Product Manager',
+        title: 'Product Owner',
         start: '2026-06',
         end: '2026-09',
         groups: [
@@ -557,7 +557,7 @@ export const JOURNEY: Moment[] = [
     year: '2026',
     date: 'Jun 2026',
     kind: 'Role',
-    title: 'Product Manager, TruCost',
+    title: 'Product Owner, TruCost',
     org: 'Contract · Skyex AI Mobility Technologies Pvt. Ltd.',
     body: 'An Uber-style ride-hailing service with a headrest tablet paired to the driver’s phone, running ads and surveys during the ride.',
     points: [`Shipped Android and iOS apps, live on both stores, with ${FIG.drivers} drivers onboarded`, 'Negotiated and closed a contract', 'Hired and led the development team'],
@@ -643,7 +643,7 @@ export const PROJECTS: Project[] = [
     url: 'https://trucostrides.com/',
     domain: 'trucostrides.com',
     accent: '#8b5cf6',
-    role: 'Product Manager (Contract)',
+    role: 'Product Owner (Contract)',
     period: 'Jun – Sep 2026',
     client: 'Skyex AI Mobility Technologies',
     pitch: 'An ad-funded ride-hailing app, with a screen that pays for the ride.',

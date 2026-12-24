@@ -39,7 +39,7 @@ export const CASES: Case[] = [
   {
     slug: 'trucost',
     context: 'An Uber-style ride-hailing service with a headrest tablet paired to the driver’s phone, running ads and surveys during the ride.',
-    role: 'Contract Product Manager for Skyex AI Mobility. Single point of contact for scope, priorities and sign-offs; hired and led the dev team.',
+    role: 'Contract Product Owner for Skyex AI Mobility. Single point of contact for scope, priorities and sign-offs; hired and led the dev team.',
     image: '/images/trucost.webp',
     decisions: [
       {
