@@ -184,7 +184,7 @@ export type LineId = 'stage' | 'code' | 'product';
 export const LINES: Record<LineId, { name: string; from: StopId; to: StopId }> = {
   stage: { name: 'Stage Line', from: 'st-dominics', to: 'amity' },
   code: { name: 'Engineer Line', from: 'amity', to: 'product-manager' },
-  product: { name: 'Product Line', from: 'product-manager', to: 'you' },
+  product: { name: 'Strategy & Growth Line', from: 'product-manager', to: 'you' },
 };
 export const METRO = { title: 'Travel', change: 'Change here', ride: 'Ride there' };
 const at = (id: StopId) => STOPS.findIndex((s) => s.id === id);

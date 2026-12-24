@@ -79,7 +79,7 @@ html:has(.rd) { background: #ffc31d; }
 .rd-front h1 span { display: block; white-space: nowrap; }
 .rd-front-copy > div { width: 300px; padding-bottom: 6px; }
 .rd-front-copy p { font-size: 18px; line-height: 1.35; }
-.rd-legend { display: flex; gap: 14px; margin-top: 14px; list-style: none; font-size: 14px; font-weight: 650; white-space: nowrap; }
+.rd-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 14px; list-style: none; font-size: 14px; font-weight: 650; white-space: nowrap; }
 .rd-legend li::before { content: ''; display: inline-block; width: 14px; height: 6px; margin-right: 6px; border-radius: 3px; vertical-align: 2px; background: var(--c); }
 .rd .stage { --c: var(--rd-stage); }
 .rd .code { --c: var(--rd-code); }
