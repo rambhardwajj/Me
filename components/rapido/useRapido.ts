@@ -60,12 +60,14 @@ export function useRapido(reduced: boolean) {
     moved.current = true;
     setHot(null);
     setScreen((was) => {
-      if (was.s === 'home' || was.s === 'parcel' || was.s === 'metro' || was.s === 'profile' || was.s === 'choose') under.current = was;
+      if (was.s === 'home' || was.s === 'parcel' || was.s === 'metro' || was.s === 'profile' || was.s === 'choose' || was.s === 'captain' || was.s === 'riding') under.current = was;
       return next;
     });
     const key = keyOf(next);
-    if (key === null) return;
     const now = window.location.hash.replace(/^#/, '');
+    // back on a ride from Safety: the address names the ride's place again
+    if (key === null && 'id' in next && now !== next.id) return window.history.pushState(null, '', `${window.location.pathname}${window.location.search}#${next.id}`);
+    if (key === null) return;
     if (key !== now) window.history.pushState(null, '', `${window.location.pathname}${window.location.search}${key ? `#${key}` : ''}`);
   }, []);
 
@@ -116,7 +118,14 @@ export function useRapido(reduced: boolean) {
   const skipRide = () => (drive ? setSkip(drive) : arrive());
   const back = () => {
     if (screen.s === 'search' || screen.s === 'services' || screen.s === 'safety') return go(under.current);
-    if (booked(screen) || screen.s === 'arrived') return go({ s: 'choose', id: screen.id });
+    // a ride goes back one step at a time: on the road, the captain at the pickup, the pickup point, the choice of ride
+    if (screen.s === 'riding') {
+      setRideNo((n) => n + 1); // sharing the PIN again starts the ride afresh
+      return go({ ...screen, s: 'captain' });
+    }
+    if (screen.s === 'captain' || screen.s === 'finding') return go({ ...screen, s: 'pickup' });
+    if (screen.s === 'pickup') return go({ s: 'choose', id: screen.id, v: screen.v });
+    if (screen.s === 'arrived') return go({ s: 'choose', id: screen.id });
     go({ s: 'home' });
   };
 

@@ -3,12 +3,12 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import { PROFILE } from '@/lib/data';
-import { REROUTES, STOPS, STOP_LINE, STOP_TITLE, monthLabel, rideEvents, stop, stopsOf, type Stop, type StopId } from '@/lib/career';
+import { STOPS, STOP_LINE, STOP_TITLE, monthLabel, rideEvents, stop, stopsOf, type Stop, type StopId } from '@/lib/career';
 import { CASE_BOARD, getCase } from '@/lib/uber-cases';
 import { GEO_HOME } from '@/lib/uber-geo';
 import { PORTRAIT, stopPhoto, stopStory, tripPhotos, type Photo } from '@/lib/uber-photos';
 import { ABOUT, ACCOUNT, EXPERIENCE, HERO_FACTS, INBOX_SOURCE, LOST_PARTS, LOST_READY, PERSONAS, PROJECT_SITE, RECOMMENDATIONS, RESERVE, SERVICES, SKILLS, trip } from '@/lib/uber';
-import { BADGE, CAPTAIN_BADGES, GRID, GUIDE, HOME, LINES, METRO, PARCEL, PLACES, PROFILE_TAB, RIDE, SAFETY, STUDIES, TABS, TRIBUTE, WORK, caseAt, lineOf, vehiclesFor, type PlaceId, type Vehicle } from '@/lib/rapido';
+import { BADGE, CAPTAIN_BADGES, CHANGES, GRID, GUIDE, HOME, LINES, METRO, PARCEL, PLACES, PROFILE_TAB, RIDE, SAFETY, STUDIES, TABS, TRIBUTE, WORK, caseAt, lineOf, vehiclesFor, type PlaceId, type Vehicle } from '@/lib/rapido';
 import { rideMs } from '@/components/uber/Corridor';
 import { Pict } from '@/components/uber/icons';
 import Mark from '@/components/uber/Mark';
@@ -23,7 +23,6 @@ const yearOf = (id: PlaceId) => {
   const t = trip(id);
   return stop(t.to === 'you' ? t.from : t.to).when.slice(0, 4);
 };
-const CHANGES = Object.fromEntries(REROUTES.map((r) => [r.before, r.text])) as Partial<Record<StopId, string>>;
 const YOU = stop('you');
 const mailto = (subject: string) => `mailto:${PROFILE.email}?subject=${encodeURIComponent(subject)}`;
 const askMini = () => window.dispatchEvent(new Event('mini-ram:open'));
@@ -84,6 +83,18 @@ function Bar({ title, app, home }: { title: string; app: Rapido; home?: boolean 
     </header>
   );
 }
+
+/** Back, at the head of a tab. */
+function TabBack({ app }: { app: Rapido }) {
+  return (
+    <button type="button" className="rd-circle rd-tabback" onClick={app.back} aria-label="Back to Home">
+      <Sign name="chevL" size={20} w={2} />
+    </button>
+  );
+}
+
+/** Where Back goes from each step of a ride. */
+const BACK_TO = { choose: 'Back', pickup: 'Back to the rides', finding: 'Back to the pickup point', captain: 'Back to the pickup point', riding: 'Back to the captain' } as const;
 
 function Share({ label, className = 'rd-line', icon }: { label: string; className?: string; icon?: boolean }) {
   const [done, setDone] = useState(false);
@@ -914,11 +925,9 @@ function RideFlow({ at, app, reduced }: { at: RideScreen; app: Rapido; reduced: 
         reducedMotion={reduced}
         recentre={centre}
       />
-      {(at.s === 'choose' || at.s === 'pickup') && (
-        <button type="button" className="rd-circle rd-float" onClick={app.back} aria-label={at.s === 'choose' ? 'Back to Home' : 'Back to the rides'}>
-          <Sign name={at.s === 'choose' ? 'chevL' : 'arrowL'} size={20} w={2} />
-        </button>
-      )}
+      <button type="button" className="rd-circle rd-float" onClick={app.back} aria-label={BACK_TO[at.s]}>
+        <Sign name={at.s === 'choose' ? 'chevL' : 'arrowL'} size={20} w={2} />
+      </button>
       <div className="rd-mapbtns">
         <button type="button" className="rd-circle" onClick={() => setCentre((n) => n + 1)} aria-label="Centre the map">
           <Sign name="locate" size={20} w={1.8} />
@@ -1225,6 +1234,7 @@ function Metro({ app }: { app: Rapido }) {
   return (
     <div className="rd-scroll">
       <div className="rd-title">
+        <TabBack app={app} />
         <h2 tabIndex={-1}>{METRO.title}</h2>
         <p>{STORY.blurb}</p>
         <Rows rows={STORY.receipt ?? []} />
@@ -1234,7 +1244,8 @@ function Metro({ app }: { app: Rapido }) {
           const line = lineOf(s);
           const change = CHANGES[s.id];
           // the rail below a station already runs in the next line's colour
-          const next = STOPS[i + 1] ? lineOf(STOPS[i + 1]) : null;
+          const after = STOPS[i + 1];
+          const next = !after ? null : after.id === LINES.product.from ? line : lineOf(after);
           const on = open === s.id;
           const tell = on ? stopStory(s.id) : null;
           const photo = on ? stopPhoto(s.id) : null;
@@ -1307,7 +1318,7 @@ function Safety({ app }: { app: Rapido }) {
   );
 }
 
-function Parcel() {
+function Parcel({ app }: { app: Rapido }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {
@@ -1319,6 +1330,7 @@ function Parcel() {
   return (
     <div className="rd-scroll">
       <div className="rd-title">
+        <TabBack app={app} />
         <h2 tabIndex={-1}>{PARCEL.title}</h2>
         <p>{RESERVE.line}</p>
       </div>
@@ -1362,6 +1374,7 @@ function Captaincy({ app }: { app: Rapido }) {
   return (
     <div className="rd-scroll">
       <div className="rd-title me">
+        <TabBack app={app} />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={PORTRAIT.src} alt="" width={72} height={72} />
         <div>
@@ -1608,7 +1621,7 @@ export default function Phone({ app, reduced }: { app: Rapido; reduced: boolean 
     if (at.s === 'services') return <Services app={app} />;
     if (at.s === 'metro') return <Metro app={app} />;
     if (at.s === 'safety') return <Safety app={app} />;
-    if (at.s === 'parcel') return <Parcel />;
+    if (at.s === 'parcel') return <Parcel app={app} />;
     if (at.s === 'profile') return <Captaincy app={app} />;
     return <Home app={app} reduced={reduced} />;
   };

@@ -12,7 +12,7 @@
  * Kept off this page on purpose (see the positioning report, Dec 2026): "guaranteed", "5 minutes", "#1", "lowest price".
  */
 
-import { STOPS, type CareerTripId, type Stop, type StopId } from './career';
+import { REROUTES, STOPS, type CareerTripId, type Stop, type StopId } from './career';
 import { ABOUT, ACCOUNT, HOME as SHARED_HOME, PERSONAS, SHIPPED, TILES } from './uber';
 import { CASE_DETAIL, CASE_MOVED } from './uber-cases';
 
@@ -183,13 +183,15 @@ export const GUIDE = {
 export type LineId = 'stage' | 'code' | 'product';
 export const LINES: Record<LineId, { name: string; from: StopId; to: StopId }> = {
   stage: { name: 'Stage Line', from: 'st-dominics', to: 'amity' },
-  code: { name: 'Engineer Line', from: 'amity', to: 'product-manager' },
-  product: { name: 'Strategy & Growth Line', from: 'product-manager', to: 'you' },
+  code: { name: 'Engineer Line', from: 'amity', to: 'newral' },
+  product: { name: 'Strategy & Growth Line', from: 'newral', to: 'you' },
 };
 export const METRO = { title: 'Travel', change: 'Change here', ride: 'Ride there' };
 const at = (id: StopId) => STOPS.findIndex((s) => s.id === id);
-/** The line that brings you into a station. */
-export const lineOf = (s: Stop): LineId => (at(s.id) <= at('amity') ? 'stage' : at(s.id) <= at('product-manager') ? 'code' : 'product');
+/** Where the line changes, and what the road did there. Ram counts all of Newral as Strategy & Growth (24 Dec 2026), so on this map the second change is at Newral. */
+export const CHANGES: Partial<Record<StopId, string>> = Object.fromEntries(REROUTES.map((r) => [r.before === 'product-manager' ? 'newral' : r.before, r.text]));
+/** The line a station is listed under. */
+export const lineOf = (s: Stop): LineId => (at(s.id) <= at('amity') ? 'stage' : at(s.id) < at('newral') ? 'code' : 'product');
 
 /* ------------------------------------------------------------------ Safety, Parcel, Profile */
 

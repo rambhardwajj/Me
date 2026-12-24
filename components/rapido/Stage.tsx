@@ -1,9 +1,9 @@
 'use client';
 
-import { REROUTES, STOPS, monthLabel, type Stop, type StopId } from '@/lib/career';
+import { STOPS, monthLabel, type Stop, type StopId } from '@/lib/career';
 import { ABOUT, RECOMMENDATIONS, trip } from '@/lib/uber';
 import { PORTRAIT, tripPhotos } from '@/lib/uber-photos';
-import { LINES, SAFETY, STAGE, VEHICLES, lineOf, type LineId, type PlaceId } from '@/lib/rapido';
+import { CHANGES, LINES, SAFETY, STAGE, VEHICLES, lineOf, type LineId, type PlaceId } from '@/lib/rapido';
 import Corridor from '@/components/uber/Corridor';
 import Mark from '@/components/uber/Mark';
 import MeetPicker from '@/components/uber/MeetPicker';
@@ -47,7 +47,6 @@ function track(from: number, to: number): string {
   return d;
 }
 /** The two places where the career changed lines: the turns the career file names. */
-const CHANGES = new Map(REROUTES.map((r) => [r.before, r.text]));
 const index = (id: StopId) => STOPS.findIndex((s) => s.id === id);
 const date = (s: Stop) => (s.type === 'you' ? 'Today' : s.monthAssumed ? s.when.slice(0, 4) : monthLabel(s.when, true));
 
@@ -56,7 +55,7 @@ function MetroMap({ hot }: { hot: PlaceId | null }) {
   const lit = hot ? STOPS.filter((s) => s.trip === hot).map((s) => s.id) : [];
   const on = new Set<StopId>(hot ? (lit.length ? lit : [trip(hot).to]) : []);
   return (
-    <div className={`rd-map ${hot ? 'pointing' : ''}`} style={{ width: W, height: H }} role="img" aria-label={`Ram’s career as a metro map, from Mathura to today, with ${STOPS.length} stations. Two changes: ${[...CHANGES.values()].join(', then ')}. The Travel tab in the phone lists every station.`}>
+    <div className={`rd-map ${hot ? 'pointing' : ''}`} style={{ width: W, height: H }} role="img" aria-label={`Ram’s career as a metro map, from Mathura to today, with ${STOPS.length} stations. Two changes: ${Object.values(CHANGES).join(', then ')}. The Travel tab in the phone lists every station.`}>
       <svg width={W} height={H} aria-hidden="true">
         {(Object.keys(LINES) as LineId[]).map((id) => (
           <path key={id} className={`tk ${id}`} d={track(index(LINES[id].from), index(LINES[id].to))} pathLength={1} />
@@ -65,7 +64,7 @@ function MetroMap({ hot }: { hot: PlaceId | null }) {
       {STOPS.map((s, i) => {
         const p = spot(i);
         return (
-          <span key={s.id} className={`st ${lineOf(s)} ${s.type} ${CHANGES.has(s.id) ? 'change' : ''} ${on.has(s.id) ? 'on' : ''}`} style={{ left: p.x, top: p.y }} aria-hidden="true">
+          <span key={s.id} className={`st ${lineOf(s)} ${s.type} ${CHANGES[s.id] ? 'change' : ''} ${on.has(s.id) ? 'on' : ''}`} style={{ left: p.x, top: p.y }} aria-hidden="true">
             <i>{s.type === 'place' && <Mark id={s.trip} size={28} />}</i>
             <b>{s.name}</b>
             <small>{date(s)}</small>

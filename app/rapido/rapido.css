@@ -557,6 +557,8 @@ i.rd-grab { cursor: default; }
 .rd-screen.is-tab .rd-scroll { padding-bottom: 96px; }
 .rd-title { padding: calc(var(--top) + 12px) 16px 4px; }
 .rd-app .rd-title h2 { font-size: 22px; }
+.rd-title .rd-tabback { margin: -4px 0 12px; }
+.rd-title.me .rd-tabback { margin: 0; }
 .rd-title p { margin-top: 4px; font-size: 14px; color: var(--rd-text2); }
 .rd-title .rd-receipt { margin-top: 8px; font-size: 13.5px; }
 .rd-title.me { display: flex; align-items: center; gap: 14px; }
@@ -694,7 +696,7 @@ i.rd-grab { cursor: default; }
 /* over the map, clear of the sheet and of the way out. It moves in without fading: the map is loading at the same
    moment, and a fade can hang there unread */
 .rd-guide.coach { animation-name: rd-nudge; left: 14px; top: calc(var(--top) + 2px); padding: 10px 14px 0; border-radius: 16px; }
-.rd-guide.coach:is(.at-choose, .at-pickup) { left: 62px; }
+.rd-guide.coach:not(.at-arrived) { left: 62px; }
 @keyframes rd-nudge { from { transform: translateY(-10px); } }
 .rd-guide.coach small { font-size: 12px; font-weight: 700; color: var(--rd-yellow); }
 .rd-guide.coach b { font-size: 15px; }
