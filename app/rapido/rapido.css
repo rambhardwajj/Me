@@ -78,7 +78,7 @@ html:has(.rd) { background: #ffc31d; }
 .rd-front h1 span { display: block; white-space: nowrap; }
 .rd-front-copy > div { width: 300px; padding-bottom: 6px; }
 .rd-front-copy p { font-size: 18px; line-height: 1.35; }
-.rd-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 14px; list-style: none; font-size: 14px; font-weight: 650; white-space: nowrap; }
+.rd-legend { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-top: 16px; list-style: none; font-size: 14px; font-weight: 650; white-space: nowrap; }
 .rd-legend li::before { content: ''; display: inline-block; width: 14px; height: 6px; margin-right: 6px; border-radius: 3px; vertical-align: 2px; background: var(--c); }
 .rd .stage { --c: var(--rd-stage); }
 .rd .code { --c: var(--rd-code); }
@@ -86,11 +86,31 @@ html:has(.rd) { background: #ffc31d; }
 
 .rd-map { position: relative; }
 .rd-map svg { position: absolute; inset: 0; overflow: visible; }
-.rd-map .tk { fill: none; stroke: var(--c); stroke-width: 11; stroke-linecap: round; stroke-dasharray: 1; animation: rd-draw 0.9s ease-in-out backwards; }
-.rd-map .tk.stage { animation-delay: 0.2s; }
-.rd-map .tk.code { animation-delay: 1s; }
-.rd-map .tk.product { animation-delay: 1.8s; }
-@keyframes rd-draw { from { stroke-dashoffset: 1; opacity: 0; } 5% { opacity: 1; } to { stroke-dashoffset: 0; } }
+.rd-map path { fill: none; stroke: var(--c); stroke-width: 11; stroke-linecap: round; }
+/* the way ahead, always there, so the map reads while the line is still on its way */
+.rd-map .bed { opacity: 0.2; }
+/* The road is travelled again and again: one 10s round, shared with the legend above so the two never drift apart.
+   Stage to 16%, Engineer to 38%, Strategy & Growth to 60%, then it rests at "You are here" and clears. */
+.rd-map .tk { stroke-dasharray: 1; animation: rd-line-stage var(--round) linear infinite both; }
+.rd-map .tk.code { animation-name: rd-line-code; }
+.rd-map .tk.product { animation-name: rd-line-product; }
+.rd-front { --round: 10s; }
+@keyframes rd-line-stage { 0%, 2% { stroke-dashoffset: 1; opacity: 0; } 2.1% { stroke-dashoffset: 1; opacity: 1; } 16%, 94% { stroke-dashoffset: 0; opacity: 1; } 99%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes rd-line-code { 0%, 16% { stroke-dashoffset: 1; opacity: 0; } 16.1% { stroke-dashoffset: 1; opacity: 1; } 38%, 94% { stroke-dashoffset: 0; opacity: 1; } 99%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes rd-line-product { 0%, 38% { stroke-dashoffset: 1; opacity: 0; } 38.1% { stroke-dashoffset: 1; opacity: 1; } 60%, 94% { stroke-dashoffset: 0; opacity: 1; } 99%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+/* the line being travelled lifts its name off the page */
+.rd-legend li { position: relative; isolation: isolate; animation: rd-lift-stage var(--round) ease-out infinite both; }
+.rd-legend li::after { content: ''; position: absolute; z-index: -1; inset: -5px -9px; border-radius: 999px; background: #fff; box-shadow: 0 8px 16px rgba(60, 40, 0, 0.24); animation: rd-card-stage var(--round) ease-out infinite both; }
+.rd-legend .code { animation-name: rd-lift-code; }
+.rd-legend .code::after { animation-name: rd-card-code; }
+.rd-legend .product { animation-name: rd-lift-product; }
+.rd-legend .product::after { animation-name: rd-card-product; }
+@keyframes rd-lift-stage { 0%, 1% { transform: none; } 4%, 15% { transform: translateY(-6px); } 18%, 100% { transform: none; } }
+@keyframes rd-card-stage { 0%, 1% { opacity: 0; } 4%, 15% { opacity: 1; } 18%, 100% { opacity: 0; } }
+@keyframes rd-lift-code { 0%, 15% { transform: none; } 18%, 37% { transform: translateY(-6px); } 40%, 100% { transform: none; } }
+@keyframes rd-card-code { 0%, 15% { opacity: 0; } 18%, 37% { opacity: 1; } 40%, 100% { opacity: 0; } }
+@keyframes rd-lift-product { 0%, 37% { transform: none; } 40%, 62% { transform: translateY(-6px); } 65%, 100% { transform: none; } }
+@keyframes rd-card-product { 0%, 37% { opacity: 0; } 40%, 62% { opacity: 1; } 65%, 100% { opacity: 0; } }
 .rd-map .st { position: absolute; width: 132px; margin-left: -66px; padding-top: 28px; display: flex; flex-direction: column; align-items: center; text-align: center; }
 .rd-map .st :is(b, small) { transition: opacity 0.2s; }
 .rd-map .st i { position: absolute; top: 0; width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 4px solid var(--c); transform: translateY(-50%); display: grid; place-items: center; transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -707,6 +727,9 @@ i.rd-grab { cursor: default; }
   .rd-guide.at-where { top: 214px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  /* the finished map, standing still */
+  .rd .rd-map .tk, .rd .rd-legend li, .rd .rd-legend li::after { animation: none !important; }
+  .rd .rd-legend li::after { opacity: 0; }
   .rd-launch { display: none; }
   .rd *, .rd *::before, .rd *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition: none !important; }
 }

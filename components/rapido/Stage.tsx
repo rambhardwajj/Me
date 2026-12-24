@@ -57,9 +57,9 @@ function MetroMap({ hot }: { hot: PlaceId | null }) {
   return (
     <div className={`rd-map ${hot ? 'pointing' : ''}`} style={{ width: W, height: H }} role="img" aria-label={`Ram’s career as a metro map, from Mathura to today, with ${STOPS.length} stations. Two changes: ${Object.values(CHANGES).join(', then ')}. The Travel tab in the phone lists every station.`}>
       <svg width={W} height={H} aria-hidden="true">
-        {(Object.keys(LINES) as LineId[]).map((id) => (
-          <path key={id} className={`tk ${id}`} d={track(index(LINES[id].from), index(LINES[id].to))} pathLength={1} />
-        ))}
+        {(['bed', 'tk'] as const).map((layer) =>
+          (Object.keys(LINES) as LineId[]).map((id) => <path key={layer + id} className={`${layer} ${id}`} d={track(index(LINES[id].from), index(LINES[id].to))} pathLength={1} />),
+        )}
       </svg>
       {STOPS.map((s, i) => {
         const p = spot(i);
