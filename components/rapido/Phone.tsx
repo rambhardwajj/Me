@@ -1604,6 +1604,9 @@ export default function Phone({ app, reduced }: { app: Rapido; reduced: boolean 
     const top = target === 'explore' ? sc.scrollTop + (b.top - a.top) / scale - (sc.clientHeight - b.height / scale) / 2 : 0;
     sc.scrollTo({ top, behavior: reduced ? 'instant' : 'smooth' });
   }, [target, reduced]);
+  // the dot on Travel goes once the tab has been opened, and is back on the next visit
+  const [travelled, setTravelled] = useState(false);
+  if (at.s === 'metro' && !travelled) setTravelled(true);
   const body = (): ReactNode => {
     if ('id' in at) return at.s === 'arrived' ? <Arrived at={at} app={app} /> : <RideFlow at={at} app={app} reduced={reduced} />;
     if (at.s === 'search') return <Search at={at} app={app} />;
@@ -1626,6 +1629,11 @@ export default function Phone({ app, reduced }: { app: Rapido; reduced: boolean 
             <button key={t.id} type="button" className={at.s === t.id ? 'on' : ''} aria-current={at.s === t.id ? 'page' : undefined} onClick={() => app.go({ s: t.id as TabId })}>
               <Sign name={t.id === 'home' ? (at.s === 'home' ? 'home' : 'home2') : t.id === 'metro' ? 'travel' : t.id === 'meet' ? 'calendar' : t.id} size={24} w={1.6} />
               {t.name}
+              {t.id === 'metro' && !travelled && (
+                <i className="rd-unread">
+                  <span className="sr">, {METRO.unread}</span>
+                </i>
+              )}
             </button>
           ))}
         </nav>

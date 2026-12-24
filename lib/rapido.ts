@@ -202,7 +202,7 @@ export const LINES: Record<LineId, { name: string; from: StationId; to: StationI
   product: { name: 'Product Line', from: 'newral', to: 'trucost' },
   growth: { name: 'Strategy & Growth Line', from: 'trucost', to: 'you' },
 };
-export const METRO = { title: 'Travel', change: 'Change here', ride: 'Ride there', school: 'In Mathura.' };
+export const METRO = { title: 'Travel', change: 'Change here', ride: 'Ride there', unread: 'not opened yet', school: 'In Mathura.' };
 const at = (id: StationId) => STATIONS.findIndex((s) => s.id === id);
 /** Where the line changes, and what the road did there. Ram counts all of Newral as product (24 Dec 2026), so on this map that turn is at Newral. */
 export const CHANGES: Partial<Record<StationId, string>> = {
@@ -239,8 +239,8 @@ export const PROFILE_TAB = {
 
 export const TABS = [
   { id: 'home', name: 'Ride' },
-  { id: 'meet', name: 'Meet' },
   { id: 'metro', name: 'Travel' },
+  { id: 'meet', name: 'Meet' },
   { id: 'profile', name: 'Profile' },
 ] as const;
 
