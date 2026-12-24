@@ -20,7 +20,7 @@ const COMMENTS: Record<string, string> = {
 /** One comment per browser session. */
 const MAX_BUBBLES = 1;
 
-const SUGGESTIONS = ['What is Ram doing now?', 'What are his biggest wins?', 'Tell me about LeetCase', 'Why hire Ram as a PM?'];
+const SUGGESTIONS = ['What is Ram doing now?', 'What are his biggest wins?', 'Tell me about LeetCase', 'Why hire Ram?'];
 
 /** `failed` holds the question an answer could not be fetched for, so it can be asked again. */
 type Msg = { role: 'user' | 'assistant'; content: string; failed?: string };

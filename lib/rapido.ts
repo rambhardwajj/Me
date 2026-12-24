@@ -13,7 +13,7 @@
  */
 
 import { REROUTES, STOPS, stop, type CareerTripId, type Stop, type StopId } from './career';
-import { ABOUT, ACCOUNT, HOME as SHARED_HOME, PERSONAS, SHIPPED, TILES } from './uber';
+import { ACCOUNT, HOME as SHARED_HOME, PERSONAS, SHIPPED, TILES } from './uber';
 import { CASE_DETAIL, CASE_MOVED } from './uber-cases';
 
 export type PlaceId = Exclude<CareerTripId, 'story'>;
@@ -37,7 +37,7 @@ export const BADGE = Object.fromEntries(TILES.filter((t) => t.badge).map((t) => 
 export const HOME = {
   where: 'Where do you want to go?',
   /** The pill over the map: who is at the pickup point. */
-  at: { name: ACCOUNT.name, line: `${ACCOUNT.status}. ${ABOUT.lede}` },
+  at: { name: ACCOUNT.name.split(' ')[0], line: ACCOUNT.status },
   other: 'Search for other places',
   explore: 'Explore',
   all: 'View All',
@@ -226,7 +226,7 @@ export const SAFETY = {
 
 export const MEET = {
   title: 'Meet',
-  subject: 'Meet Captain Ram: Product Manager role',
+  subject: 'Meet Captain Ram: Strategy and Product Growth role',
   copy: 'Copy email address',
 };
 

@@ -1680,8 +1680,11 @@ html:has(.ub[data-theme='light']) { background: #f7f4ec; }
 .rp-recent { height: auto; min-height: 64px; padding-top: 10px; padding-bottom: 10px; }
 .rp-recent-text small { white-space: normal; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
 /* "Open to PM roles": it leaves after five seconds, and its close button is a full 44px */
-.rp-strip { left: 64px; right: 64px; height: 44px; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+.rp-strip { left: 12px; right: 12px; height: 44px; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
 .rp-strip button { flex: none; margin: 0; }
+.rp-strip span { font-size: 13px; }
+/* the roles take two lines on About: the pill grows with them */
+.rp-me .rp-status { height: auto; min-height: 24px; padding-top: 4px; padding-bottom: 4px; line-height: 1.3; }
 /* nothing under 12px */
 .rp-tribute, .rp-tabbar button, .rp-place-when small, .rm-pin small, .ub-arr-end small, .ub-arr-line small, .rp-steps li i, .ub-pre-steps li i { font-size: 12px; }
 .rm-ev text { font-size: 12px; }

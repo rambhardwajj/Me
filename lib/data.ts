@@ -13,12 +13,12 @@ export const PROFILE = {
   headline: 'Product Manager',
   // Hero photo, cropped around the face to a 4:5 portrait.
   portrait: 'https://res.cloudinary.com/ewpg7mfj/image/upload/c_fill,g_face,ar_4:5,w_900,z_0.7/f_auto,q_auto/v1792300638/P1182901_nwx7t6.jpg',
-  availability: 'Open to Product Manager roles',
+  availability: 'Open to Strategy and Product Growth roles',
   pitch:
     `I’m Ram, a Product Manager and former software engineer. I’ve scaled a venture from ${FIG.mrr} MRR, built and sold a ride-hailing app with ${FIG.drivers} drivers onboarded, and built a D2C brand to ${FIG.sales} in sales.`,
   location: 'Gurugram, India',
   timezone: 'Asia/Kolkata',
-  status: 'Open to product leadership, founder’s office & strategy roles', // TODO: confirm target roles
+  status: 'Open to Strategy and Product Growth roles',
   current: 'PGP in Technology & Business Management, Masters’ Union',
   intro:
     'Product Manager and former software engineer who builds and scales SaaS and mobile products from 0 → 100, owning the full lifecycle from user research and PRDs to Android and iOS releases.',

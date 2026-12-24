@@ -346,7 +346,7 @@ export const HOME = {
   forYou: 'Experience and Institutes',
   elevate: 'Elevate your team',
   cards: ['idle-minutes', 'story'] as TripId[],
-  availability: 'Open to PM roles',
+  availability: 'Open to Strategy and Product Growth roles',
   tabs: { ram: 'Ram', shipped: 'Projects', journey: 'Journey' },
 };
 
@@ -575,7 +575,7 @@ export const INBOX_SOURCE = 'Recommendations from LinkedIn, word for word';
 
 export const ACCOUNT = {
   name: 'Ram Bhardwaj',
-  status: 'Open to PM roles',
+  status: 'Open to Strategy and Product Growth roles',
   chapters: { title: 'Chapters explored' },
   dance: { title: 'The dance side', line: 'Represented India at a world final in Chicago', trip: 'dance' as TripId },
   /**
@@ -609,13 +609,13 @@ export const CHAPTERS = TRIPS.filter((t) => t.chapter).map((t) => t.id);
 
 export const RESERVE = {
   title: 'Reserve Ram',
-  line: 'Open to Product Manager roles. He replies fastest by email.',
+  line: 'Open to Strategy and Product Growth roles. He replies fastest by email.',
   email: 'Email Ram',
   linkedin: 'Message on LinkedIn',
   resume: 'Download the resume (PDF)',
   copy: 'Copy',
   copied: 'Copied',
-  subject: 'Reserve Ram: Product Manager at Uber',
+  subject: 'Reserve Ram: Strategy and Product Growth at Uber',
   /** Ready-made messages, sent with one tap as a ride app's pickup messages are: each starts an email to Ram with that subject. */
   quickTitle: 'One-tap messages',
   quick: ['Let’s talk this week', 'Send me your resume', 'Tell me more about TruCost'],

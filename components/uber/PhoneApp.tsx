@@ -374,7 +374,7 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
     if (sheet) root.current?.querySelector<HTMLElement>('.rp-sheet.modal [data-first]')?.focus({ preventScroll: true });
   }, [sheet]);
 
-  // "Open to PM roles" says its piece and leaves, so it never sits over the tiles
+  // The roles Ram is open to: it says its piece and leaves, so it never sits over the tiles
   useEffect(() => {
     if (!strip) return;
     const t = setTimeout(() => setStrip(false), 5000);
