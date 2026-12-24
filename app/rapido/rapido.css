@@ -26,6 +26,7 @@
   --rd-wash: #f4f5f8;
   --rd-rule: #e2e4ea;
   --rd-soft: #4f545c;
+  --rd-merit: #0a7a3e;
   --rd-stage: #c01f5b;
   --rd-code: #1c50c8;
   --rd-product: var(--rd-ink);
@@ -80,6 +81,7 @@ html:has(.rd) { background: #ffc31d; }
 .rd-front-copy p { font-size: 18px; line-height: 1.35; }
 .rd-legend { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-top: 16px; list-style: none; font-size: 14px; font-weight: 650; white-space: nowrap; }
 .rd-legend li::before { content: ''; display: inline-block; width: 14px; height: 6px; margin-right: 6px; border-radius: 3px; vertical-align: 2px; background: var(--c); }
+.rd .merit { --c: var(--rd-merit); }
 .rd .stage { --c: var(--rd-stage); }
 .rd .code { --c: var(--rd-code); }
 .rd .product { --c: var(--rd-product); }
@@ -89,28 +91,34 @@ html:has(.rd) { background: #ffc31d; }
 .rd-map path { fill: none; stroke: var(--c); stroke-width: 11; stroke-linecap: round; }
 /* the way ahead, always there, so the map reads while the line is still on its way */
 .rd-map .bed { opacity: 0.2; }
-/* The road is travelled again and again: one 10s round, shared with the legend above so the two never drift apart.
-   Stage to 16%, Engineer to 38%, Strategy & Growth to 60%, then it rests at "You are here" and clears. */
-.rd-map .tk { stroke-dasharray: 1; animation: rd-line-stage var(--round) linear infinite both; }
+/* The road is travelled again and again: one 11s round, shared with the legend above so the two never drift apart.
+   Each line has its share of the round, then it rests at "You are here" and clears. */
+.rd-front { --round: 11s; }
+.rd-map .tk { stroke-dasharray: 1; animation: rd-line-merit var(--round) linear infinite both; }
+.rd-map .tk.stage { animation-name: rd-line-stage; }
 .rd-map .tk.code { animation-name: rd-line-code; }
 .rd-map .tk.product { animation-name: rd-line-product; }
-.rd-front { --round: 10s; }
-@keyframes rd-line-stage { 0%, 2% { stroke-dashoffset: 1; opacity: 0; } 2.1% { stroke-dashoffset: 1; opacity: 1; } 16%, 94% { stroke-dashoffset: 0; opacity: 1; } 99%, 100% { stroke-dashoffset: 0; opacity: 0; } }
-@keyframes rd-line-code { 0%, 16% { stroke-dashoffset: 1; opacity: 0; } 16.1% { stroke-dashoffset: 1; opacity: 1; } 38%, 94% { stroke-dashoffset: 0; opacity: 1; } 99%, 100% { stroke-dashoffset: 0; opacity: 0; } }
-@keyframes rd-line-product { 0%, 38% { stroke-dashoffset: 1; opacity: 0; } 38.1% { stroke-dashoffset: 1; opacity: 1; } 60%, 94% { stroke-dashoffset: 0; opacity: 1; } 99%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes rd-line-merit { 0%, 2% { stroke-dashoffset: 1; opacity: 0; } 2.1% { stroke-dashoffset: 1; opacity: 1; } 12%, 94% { stroke-dashoffset: 0; opacity: 1; } 99%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes rd-line-stage { 0%, 12% { stroke-dashoffset: 1; opacity: 0; } 12.1% { stroke-dashoffset: 1; opacity: 1; } 26%, 94% { stroke-dashoffset: 0; opacity: 1; } 99%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes rd-line-code { 0%, 26% { stroke-dashoffset: 1; opacity: 0; } 26.1% { stroke-dashoffset: 1; opacity: 1; } 45%, 94% { stroke-dashoffset: 0; opacity: 1; } 99%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes rd-line-product { 0%, 45% { stroke-dashoffset: 1; opacity: 0; } 45.1% { stroke-dashoffset: 1; opacity: 1; } 64%, 94% { stroke-dashoffset: 0; opacity: 1; } 99%, 100% { stroke-dashoffset: 0; opacity: 0; } }
 /* the line being travelled lifts its name off the page */
-.rd-legend li { position: relative; isolation: isolate; animation: rd-lift-stage var(--round) ease-out infinite both; }
-.rd-legend li::after { content: ''; position: absolute; z-index: -1; inset: -5px -9px; border-radius: 999px; background: #fff; box-shadow: 0 8px 16px rgba(60, 40, 0, 0.24); animation: rd-card-stage var(--round) ease-out infinite both; }
+.rd-legend li { position: relative; isolation: isolate; animation: rd-lift-merit var(--round) ease-out infinite both; }
+.rd-legend li::after { content: ''; position: absolute; z-index: -1; inset: -5px -9px; border-radius: 999px; background: #fff; box-shadow: 0 8px 16px rgba(60, 40, 0, 0.24); animation: rd-card-merit var(--round) ease-out infinite both; }
+.rd-legend .stage { animation-name: rd-lift-stage; }
+.rd-legend .stage::after { animation-name: rd-card-stage; }
 .rd-legend .code { animation-name: rd-lift-code; }
 .rd-legend .code::after { animation-name: rd-card-code; }
 .rd-legend .product { animation-name: rd-lift-product; }
 .rd-legend .product::after { animation-name: rd-card-product; }
-@keyframes rd-lift-stage { 0%, 1% { transform: none; } 4%, 15% { transform: translateY(-6px); } 18%, 100% { transform: none; } }
-@keyframes rd-card-stage { 0%, 1% { opacity: 0; } 4%, 15% { opacity: 1; } 18%, 100% { opacity: 0; } }
-@keyframes rd-lift-code { 0%, 15% { transform: none; } 18%, 37% { transform: translateY(-6px); } 40%, 100% { transform: none; } }
-@keyframes rd-card-code { 0%, 15% { opacity: 0; } 18%, 37% { opacity: 1; } 40%, 100% { opacity: 0; } }
-@keyframes rd-lift-product { 0%, 37% { transform: none; } 40%, 62% { transform: translateY(-6px); } 65%, 100% { transform: none; } }
-@keyframes rd-card-product { 0%, 37% { opacity: 0; } 40%, 62% { opacity: 1; } 65%, 100% { opacity: 0; } }
+@keyframes rd-lift-merit { 0%, 1% { transform: none; } 4%, 11% { transform: translateY(-6px); } 14%, 100% { transform: none; } }
+@keyframes rd-card-merit { 0%, 1% { opacity: 0; } 4%, 11% { opacity: 1; } 14%, 100% { opacity: 0; } }
+@keyframes rd-lift-stage { 0%, 11% { transform: none; } 14%, 25% { transform: translateY(-6px); } 28%, 100% { transform: none; } }
+@keyframes rd-card-stage { 0%, 11% { opacity: 0; } 14%, 25% { opacity: 1; } 28%, 100% { opacity: 0; } }
+@keyframes rd-lift-code { 0%, 25% { transform: none; } 28%, 44% { transform: translateY(-6px); } 47%, 100% { transform: none; } }
+@keyframes rd-card-code { 0%, 25% { opacity: 0; } 28%, 44% { opacity: 1; } 47%, 100% { opacity: 0; } }
+@keyframes rd-lift-product { 0%, 44% { transform: none; } 47%, 66% { transform: translateY(-6px); } 69%, 100% { transform: none; } }
+@keyframes rd-card-product { 0%, 44% { opacity: 0; } 47%, 66% { opacity: 1; } 69%, 100% { opacity: 0; } }
 .rd-map .st { position: absolute; width: 132px; margin-left: -66px; padding-top: 28px; display: flex; flex-direction: column; align-items: center; text-align: center; }
 .rd-map .st :is(b, small) { transition: opacity 0.2s; }
 .rd-map .st i { position: absolute; top: 0; width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 4px solid var(--c); transform: translateY(-50%); display: grid; place-items: center; transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -603,10 +611,12 @@ i.rd-grab { cursor: default; }
 .rd-job .rd-badge { margin: 6px 0 0; white-space: normal; }
 
 .rd-metro { list-style: none; padding: 18px 16px 30px; }
+.rd .merit { --c: var(--rd-merit); }
 .rd .stage { --c: var(--rd-stage); }
 .rd .code { --c: var(--rd-code); }
 .rd .product { --c: var(--rd-product); }
 .rd-metro li { position: relative; padding: 0 0 18px 38px; --n: var(--c); }
+.rd-metro .next-stage { --n: var(--rd-stage); }
 .rd-metro .next-code { --n: var(--rd-code); }
 .rd-metro .next-product { --n: var(--rd-product); }
 .rd-metro li::before { content: ''; position: absolute; left: 9px; top: 12px; bottom: -12px; width: 6px; background: var(--n); }

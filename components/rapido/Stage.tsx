@@ -1,9 +1,9 @@
 'use client';
 
-import { STOPS, monthLabel, type Stop, type StopId } from '@/lib/career';
+import { monthLabel } from '@/lib/career';
 import { ABOUT, RECOMMENDATIONS, trip } from '@/lib/uber';
 import { PORTRAIT, tripPhotos } from '@/lib/uber-photos';
-import { CHANGES, LINES, SAFETY, STAGE, VEHICLES, lineOf, type LineId, type PlaceId } from '@/lib/rapido';
+import { CHANGES, LINES, SAFETY, STAGE, STATIONS, VEHICLES, lineOf, type LineId, type PlaceId, type Station, type StationId } from '@/lib/rapido';
 import Corridor from '@/components/uber/Corridor';
 import Mark from '@/components/uber/Mark';
 import MeetPicker from '@/components/uber/MeetPicker';
@@ -23,7 +23,7 @@ const W = 900;
 const GAP = { x: 146, y: 162 };
 const PAD = { x: 85, y: 34 };
 const RADIUS = 34;
-/** Stations run left to right, then back: the line turns at the end of every row, and both changes fall on a turn. */
+/** Stations run left to right, then back: the line turns at the end of every row. */
 const spot = (i: number) => {
   const row = Math.floor(i / COLS);
   const col = i % COLS;
@@ -46,22 +46,21 @@ function track(from: number, to: number): string {
   }
   return d;
 }
-/** The two places where the career changed lines: the turns the career file names. */
-const index = (id: StopId) => STOPS.findIndex((s) => s.id === id);
-const date = (s: Stop) => (s.type === 'you' ? 'Today' : s.monthAssumed ? s.when.slice(0, 4) : monthLabel(s.when, true));
+const index = (id: StationId) => STATIONS.findIndex((s) => s.id === id);
+const date = (s: Station) => (s.type === 'you' ? 'Today' : s.monthAssumed ? s.when.slice(0, 4) : monthLabel(s.when, true));
 
 function MetroMap({ hot }: { hot: PlaceId | null }) {
   // a place with no station of its own (a project inside another place) lights the station its ride ends at
-  const lit = hot ? STOPS.filter((s) => s.trip === hot).map((s) => s.id) : [];
-  const on = new Set<StopId>(hot ? (lit.length ? lit : [trip(hot).to]) : []);
+  const lit = hot ? STATIONS.filter((s) => s.trip === hot).map((s) => s.id) : [];
+  const on = new Set<StationId>(hot ? (lit.length ? lit : [trip(hot).to]) : []);
   return (
-    <div className={`rd-map ${hot ? 'pointing' : ''}`} style={{ width: W, height: H }} role="img" aria-label={`Ram’s career as a metro map, from Mathura to today, with ${STOPS.length} stations. Two changes: ${Object.values(CHANGES).join(', then ')}. The Travel tab in the phone lists every station.`}>
+    <div className={`rd-map ${hot ? 'pointing' : ''}`} style={{ width: W, height: H }} role="img" aria-label={`Ram’s career as a metro map, from Mathura to today, with ${STATIONS.length} stations. ${Object.keys(CHANGES).length} changes: ${Object.values(CHANGES).join(', then ')}. The Travel tab in the phone lists every station.`}>
       <svg width={W} height={H} aria-hidden="true">
         {(['bed', 'tk'] as const).map((layer) =>
           (Object.keys(LINES) as LineId[]).map((id) => <path key={layer + id} className={`${layer} ${id}`} d={track(index(LINES[id].from), index(LINES[id].to))} pathLength={1} />),
         )}
       </svg>
-      {STOPS.map((s, i) => {
+      {STATIONS.map((s, i) => {
         const p = spot(i);
         return (
           <span key={s.id} className={`st ${lineOf(s)} ${s.type} ${CHANGES[s.id] ? 'change' : ''} ${on.has(s.id) ? 'on' : ''}`} style={{ left: p.x, top: p.y }} aria-hidden="true">

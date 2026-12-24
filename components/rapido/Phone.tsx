@@ -3,12 +3,12 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import { PROFILE } from '@/lib/data';
-import { STOPS, STOP_LINE, STOP_TITLE, monthLabel, rideEvents, stop, stopsOf, type Stop, type StopId } from '@/lib/career';
+import { STOPS, STOP_LINE, STOP_TITLE, monthLabel, rideEvents, stop, stopsOf, type StopId } from '@/lib/career';
 import { CASE_BOARD, getCase } from '@/lib/uber-cases';
 import { GEO_HOME } from '@/lib/uber-geo';
 import { PORTRAIT, stopPhoto, stopStory, tripPhotos, type Photo } from '@/lib/uber-photos';
 import { ABOUT, ACCOUNT, EXPERIENCE, INBOX_SOURCE, LOST_PARTS, LOST_READY, PERSONAS, PROJECT_SITE, RECOMMENDATIONS, RESERVE, SERVICES, SKILLS, trip } from '@/lib/uber';
-import { BADGE, CAPTAIN_BADGES, CHANGES, GRID, GUIDE, HOME, LINES, METRO, PARCEL, PLACES, PROFILE_TAB, RIDE, SAFETY, STUDIES, TABS, WORK, caseAt, lineOf, vehiclesFor, type PlaceId, type Vehicle } from '@/lib/rapido';
+import { BADGE, CAPTAIN_BADGES, CHANGES, GRID, GUIDE, HOME, LINES, METRO, PARCEL, PLACES, PROFILE_TAB, RIDE, SAFETY, STATIONS, STUDIES, TABS, WORK, caseAt, lineOf, vehiclesFor, type PlaceId, type Station, type Vehicle } from '@/lib/rapido';
 import { rideMs } from '@/components/uber/Corridor';
 import { Pict } from '@/components/uber/icons';
 import Mark from '@/components/uber/Mark';
@@ -17,7 +17,7 @@ import { PinArt, Radar, ReadArt, RingPin, Sign, VehicleIcon } from './icons';
 import { booked, type Rapido, type Screen, type TabId } from './useRapido';
 
 const fill = (s: string, x: string | number) => s.replace(/\{(name|v|n)\}/, String(x));
-const when = (s: Stop) => (s.type === 'you' ? 'Now' : s.monthAssumed ? s.when.slice(0, 4) : monthLabel(s.when, true));
+const when = (s: Station) => (s.type === 'you' ? 'Now' : s.monthAssumed ? s.when.slice(0, 4) : monthLabel(s.when, true));
 /** The year a place belongs to: where a ride app shows how far away it is. */
 const yearOf = (id: PlaceId) => {
   const t = trip(id);
@@ -1226,21 +1226,22 @@ function Metro({ app }: { app: Rapido }) {
         <TabBack app={app} />
         <h2 tabIndex={-1}>{METRO.title}</h2>
         <p>{STORY.blurb}</p>
-        <Rows rows={STORY.receipt ?? []} />
+        <Rows rows={(STORY.receipt ?? []).map((r) => (r.value === String(STOPS.length) ? { ...r, value: String(STATIONS.length) } : r))} />
       </div>
       <ol className="rd-metro">
-        {STOPS.map((s, i) => {
+        {STATIONS.map((s, i) => {
           const line = lineOf(s);
           const change = CHANGES[s.id];
           // the rail below a station already runs in the next line's colour
-          const after = STOPS[i + 1];
-          const next = !after ? null : after.id === LINES.product.from ? line : lineOf(after);
+          const after = STATIONS[i + 1];
+          const next = !after ? null : LINES[lineOf(after)].from === after.id ? line : lineOf(after);
           const on = open === s.id;
-          const tell = on ? stopStory(s.id) : null;
-          const photo = on ? stopPhoto(s.id) : null;
+          // the school and the result are one entry in the career files: the photo stays with the school, the story goes to the result
+          const tell = !on || s.id === 'st-dominics' ? null : stopStory(s.id === 'class-12' ? 'st-dominics' : s.id);
+          const photo = on && s.id !== 'class-12' ? stopPhoto(s.id) : null;
           return (
             <li key={s.id} className={`${line} next-${next} ${s.type} ${change ? 'change' : ''}`}>
-              {(i === 0 || (i > 0 && lineOf(STOPS[i - 1]) !== line)) && <em className="rd-linename">{LINES[line].name}</em>}
+              {(i === 0 || (i > 0 && lineOf(STATIONS[i - 1]) !== line)) && <em className="rd-linename">{LINES[line].name}</em>}
               <button type="button" aria-expanded={on} onClick={() => setOpen(on ? null : s.id)}>
                 <b>{s.name}</b>
                 <small>{when(s)}</small>
@@ -1254,7 +1255,7 @@ function Metro({ app }: { app: Rapido }) {
                 <div className="rd-station">
                   {photo && <Shot photo={photo} className="rd-photo" />}
                   <p>
-                    <b>{STOP_TITLE[s.id]}.</b> {STOP_LINE[s.id]}
+                    <b>{s.id === 'class-12' ? s.name : STOP_TITLE[s.id]}.</b> {s.id === 'class-12' ? '' : s.id === 'st-dominics' ? METRO.school : STOP_LINE[s.id]}
                   </p>
                   {tell?.body && <p>{tell.body}</p>}
                   {tell && tell.points.length > 0 && <Points items={tell.points} />}

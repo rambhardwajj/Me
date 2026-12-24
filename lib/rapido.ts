@@ -178,18 +178,29 @@ export const GUIDE = {
 
 /* ------------------------------------------------------------------ Travel: the journey as a metro line */
 
-export type LineId = 'stage' | 'code' | 'product';
-export const LINES: Record<LineId, { name: string; from: StopId; to: StopId }> = {
-  stage: { name: 'Stage Line', from: 'st-dominics', to: 'amity' },
-  code: { name: 'Engineer Line', from: 'amity', to: 'newral' },
+/** A station: a stop of the road, or the one this map adds. */
+export type StationId = StopId | 'class-12';
+export type Station = Omit<Stop, 'id'> & { id: StationId };
+/** Ram asked for his Class 12 result as a station of its own (24 Dec 2026). It is on this map only: /uber keeps it inside St. Dominic's. */
+const CLASS_12: Station = { ...STOPS[0], id: 'class-12', type: 'dot', name: 'Scored 91% in Class\u00a012' };
+export const STATIONS: Station[] = STOPS.flatMap((s): Station[] => (s.id === 'st-dominics' ? [s, CLASS_12] : [s]));
+
+export type LineId = 'merit' | 'stage' | 'code' | 'product';
+export const LINES: Record<LineId, { name: string; from: StationId; to: StationId }> = {
+  merit: { name: 'Merit Line', from: 'st-dominics', to: 'ramjas' },
+  stage: { name: 'Stage Line', from: 'ramjas', to: 'amity' },
+  code: { name: 'Code Line', from: 'amity', to: 'newral' },
   product: { name: 'Strategy & Growth Line', from: 'newral', to: 'you' },
 };
-export const METRO = { title: 'Travel', change: 'Change here', ride: 'Ride there' };
-const at = (id: StopId) => STOPS.findIndex((s) => s.id === id);
+export const METRO = { title: 'Travel', change: 'Change here', ride: 'Ride there', school: 'In Mathura.' };
+const at = (id: StationId) => STATIONS.findIndex((s) => s.id === id);
 /** Where the line changes, and what the road did there. Ram counts all of Newral as Strategy & Growth (24 Dec 2026), so on this map the second change is at Newral. */
-export const CHANGES: Partial<Record<StopId, string>> = Object.fromEntries(REROUTES.map((r) => [r.before === 'product-manager' ? 'newral' : r.before, r.text]));
+export const CHANGES: Partial<Record<StationId, string>> = {
+  ramjas: 'Change here: from the classroom to the stage',
+  ...Object.fromEntries(REROUTES.map((r) => [r.before === 'product-manager' ? 'newral' : r.before, r.text])),
+};
 /** The line a station is listed under. */
-export const lineOf = (s: Stop): LineId => (at(s.id) <= at('amity') ? 'stage' : at(s.id) < at('newral') ? 'code' : 'product');
+export const lineOf = (s: Station): LineId => (at(s.id) < at('ramjas') ? 'merit' : at(s.id) <= at('amity') ? 'stage' : at(s.id) < at('newral') ? 'code' : 'product');
 
 /* ------------------------------------------------------------------ Safety, Parcel, Profile */
 
