@@ -30,7 +30,8 @@
   --rd-stage: #c01f5b;
   --rd-code: #1c50c8;
   --rd-engineer: #b23c08;
-  --rd-product: var(--rd-ink);
+  --rd-product: #6a2bd0;
+  --rd-growth: var(--rd-ink);
 
   --u-display: var(--font-anek), system-ui, sans-serif;
   --u-ui: var(--font-anek), system-ui, sans-serif;
@@ -75,35 +76,37 @@ html:has(.rd) { background: #ffc31d; }
 
 /* beside the phone, before a ride: the line and the metro */
 .rd-front { position: absolute; inset: 0 0 40px; display: flex; flex-direction: column; justify-content: space-between; }
-.rd-front-copy { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; padding-top: 16px; }
+.rd-front-copy { display: flex; align-items: flex-start; justify-content: space-between; gap: 32px; padding-top: 16px; }
 .rd-front h1 { font-size: 76px; line-height: 0.95; font-weight: 800; letter-spacing: -0.035em; }
 .rd-front h1 span { display: block; white-space: nowrap; }
 .rd-front-copy > div { width: 300px; padding-bottom: 6px; }
 .rd-front-copy p { font-size: 18px; line-height: 1.35; }
-.rd-legend { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-top: 16px; list-style: none; font-size: 14px; font-weight: 650; white-space: nowrap; }
+.rd-legend { display: flex; flex-wrap: wrap; gap: 13px 20px; margin-top: 14px; list-style: none; font-size: 14px; font-weight: 650; white-space: nowrap; }
 .rd-legend li::before { content: ''; display: inline-block; width: 14px; height: 6px; margin-right: 6px; border-radius: 3px; vertical-align: 2px; background: var(--c); }
 .rd .merit { --c: var(--rd-merit); }
 .rd .stage { --c: var(--rd-stage); }
 .rd .code { --c: var(--rd-code); }
 .rd .engineer { --c: var(--rd-engineer); }
 .rd .product { --c: var(--rd-product); }
+.rd .growth { --c: var(--rd-growth); }
 
 .rd-map { position: relative; }
 .rd-map svg { position: absolute; inset: 0; overflow: visible; }
 .rd-map path { fill: none; stroke: var(--c); stroke-width: 11; stroke-linecap: round; }
 /* the way ahead, always there, so the map reads while the line is still on its way */
 .rd-map .bed { opacity: 0.2; }
-/* The road is travelled again and again: one 12s round, shared with the legend above so the two never drift apart.
+/* The road is travelled again and again: one 13s round, shared with the legend above so the two never drift apart.
    Each line has its share of the round, then it rests at "You are here" and clears. */
-.rd-front { --round: 12s; }
+.rd-front { --round: 13s; }
 .rd-map .tk { stroke-dasharray: 1; animation: rd-line-merit var(--round) linear infinite both; }
 .rd-map .tk.stage { animation-name: rd-line-stage; }
 .rd-map .tk.code { animation-name: rd-line-code; }
 .rd-map .tk.engineer { animation-name: rd-line-engineer; }
 .rd-map .tk.product { animation-name: rd-line-product; }
+.rd-map .tk.growth { animation-name: rd-line-growth; }
 /* the line being travelled lifts its name off the page */
 .rd-legend li { position: relative; isolation: isolate; animation: rd-lift-merit var(--round) ease-out infinite both; }
-.rd-legend li::after { content: ''; position: absolute; z-index: -1; inset: -5px -9px; border-radius: 999px; background: #fff; box-shadow: 0 8px 16px rgba(60, 40, 0, 0.24); animation: rd-card-merit var(--round) ease-out infinite both; }
+.rd-legend li::after { content: ''; position: absolute; z-index: -1; inset: -4px -9px; border-radius: 999px; background: #fff; box-shadow: 0 8px 16px rgba(60, 40, 0, 0.24); animation: rd-card-merit var(--round) ease-out infinite both; }
 .rd-legend .stage { animation-name: rd-lift-stage; }
 .rd-legend .stage::after { animation-name: rd-card-stage; }
 .rd-legend .code { animation-name: rd-lift-code; }
@@ -112,21 +115,26 @@ html:has(.rd) { background: #ffc31d; }
 .rd-legend .engineer::after { animation-name: rd-card-engineer; }
 .rd-legend .product { animation-name: rd-lift-product; }
 .rd-legend .product::after { animation-name: rd-card-product; }
-@keyframes rd-line-merit { 0%, 2% { stroke-dashoffset: 1; opacity: 0; } 2.1% { stroke-dashoffset: 1; opacity: 1; } 11%, 94% { stroke-dashoffset: 0; opacity: 1; } 99%, 100% { stroke-dashoffset: 0; opacity: 0; } }
-@keyframes rd-line-stage { 0%, 11% { stroke-dashoffset: 1; opacity: 0; } 11.1% { stroke-dashoffset: 1; opacity: 1; } 23%, 94% { stroke-dashoffset: 0; opacity: 1; } 99%, 100% { stroke-dashoffset: 0; opacity: 0; } }
-@keyframes rd-line-code { 0%, 23% { stroke-dashoffset: 1; opacity: 0; } 23.1% { stroke-dashoffset: 1; opacity: 1; } 34%, 94% { stroke-dashoffset: 0; opacity: 1; } 99%, 100% { stroke-dashoffset: 0; opacity: 0; } }
-@keyframes rd-line-engineer { 0%, 34% { stroke-dashoffset: 1; opacity: 0; } 34.1% { stroke-dashoffset: 1; opacity: 1; } 49%, 94% { stroke-dashoffset: 0; opacity: 1; } 99%, 100% { stroke-dashoffset: 0; opacity: 0; } }
-@keyframes rd-line-product { 0%, 49% { stroke-dashoffset: 1; opacity: 0; } 49.1% { stroke-dashoffset: 1; opacity: 1; } 66%, 94% { stroke-dashoffset: 0; opacity: 1; } 99%, 100% { stroke-dashoffset: 0; opacity: 0; } }
-@keyframes rd-lift-merit { 0%, 1% { transform: none; } 4%, 10% { transform: translateY(-6px); } 13%, 100% { transform: none; } }
-@keyframes rd-card-merit { 0%, 1% { opacity: 0; } 4%, 10% { opacity: 1; } 13%, 100% { opacity: 0; } }
-@keyframes rd-lift-stage { 0%, 10% { transform: none; } 13%, 22% { transform: translateY(-6px); } 25%, 100% { transform: none; } }
-@keyframes rd-card-stage { 0%, 10% { opacity: 0; } 13%, 22% { opacity: 1; } 25%, 100% { opacity: 0; } }
-@keyframes rd-lift-code { 0%, 22% { transform: none; } 25%, 33% { transform: translateY(-6px); } 36%, 100% { transform: none; } }
-@keyframes rd-card-code { 0%, 22% { opacity: 0; } 25%, 33% { opacity: 1; } 36%, 100% { opacity: 0; } }
-@keyframes rd-lift-engineer { 0%, 33% { transform: none; } 36%, 48% { transform: translateY(-6px); } 51%, 100% { transform: none; } }
-@keyframes rd-card-engineer { 0%, 33% { opacity: 0; } 36%, 48% { opacity: 1; } 51%, 100% { opacity: 0; } }
-@keyframes rd-lift-product { 0%, 48% { transform: none; } 51%, 68% { transform: translateY(-6px); } 71%, 100% { transform: none; } }
-@keyframes rd-card-product { 0%, 48% { opacity: 0; } 51%, 68% { opacity: 1; } 71%, 100% { opacity: 0; } }
+.rd-legend .growth { animation-name: rd-lift-growth; }
+.rd-legend .growth::after { animation-name: rd-card-growth; }
+@keyframes rd-line-merit { 0%, 2% { stroke-dashoffset: 1; opacity: 0; } 2.1% { stroke-dashoffset: 1; opacity: 1; } 9%, 94% { stroke-dashoffset: 0; opacity: 1; } 99%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes rd-line-stage { 0%, 9% { stroke-dashoffset: 1; opacity: 0; } 9.1% { stroke-dashoffset: 1; opacity: 1; } 19%, 94% { stroke-dashoffset: 0; opacity: 1; } 99%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes rd-line-code { 0%, 19% { stroke-dashoffset: 1; opacity: 0; } 19.1% { stroke-dashoffset: 1; opacity: 1; } 29%, 94% { stroke-dashoffset: 0; opacity: 1; } 99%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes rd-line-engineer { 0%, 29% { stroke-dashoffset: 1; opacity: 0; } 29.1% { stroke-dashoffset: 1; opacity: 1; } 43%, 94% { stroke-dashoffset: 0; opacity: 1; } 99%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes rd-line-product { 0%, 43% { stroke-dashoffset: 1; opacity: 0; } 43.1% { stroke-dashoffset: 1; opacity: 1; } 54%, 94% { stroke-dashoffset: 0; opacity: 1; } 99%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes rd-line-growth { 0%, 54% { stroke-dashoffset: 1; opacity: 0; } 54.1% { stroke-dashoffset: 1; opacity: 1; } 70%, 94% { stroke-dashoffset: 0; opacity: 1; } 99%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes rd-lift-merit { 0%, 1% { transform: none; } 4%, 8% { transform: translateY(-6px); } 11%, 100% { transform: none; } }
+@keyframes rd-card-merit { 0%, 1% { opacity: 0; } 4%, 8% { opacity: 1; } 11%, 100% { opacity: 0; } }
+@keyframes rd-lift-stage { 0%, 8% { transform: none; } 11%, 18% { transform: translateY(-6px); } 21%, 100% { transform: none; } }
+@keyframes rd-card-stage { 0%, 8% { opacity: 0; } 11%, 18% { opacity: 1; } 21%, 100% { opacity: 0; } }
+@keyframes rd-lift-code { 0%, 18% { transform: none; } 21%, 28% { transform: translateY(-6px); } 31%, 100% { transform: none; } }
+@keyframes rd-card-code { 0%, 18% { opacity: 0; } 21%, 28% { opacity: 1; } 31%, 100% { opacity: 0; } }
+@keyframes rd-lift-engineer { 0%, 28% { transform: none; } 31%, 42% { transform: translateY(-6px); } 45%, 100% { transform: none; } }
+@keyframes rd-card-engineer { 0%, 28% { opacity: 0; } 31%, 42% { opacity: 1; } 45%, 100% { opacity: 0; } }
+@keyframes rd-lift-product { 0%, 42% { transform: none; } 45%, 53% { transform: translateY(-6px); } 56%, 100% { transform: none; } }
+@keyframes rd-card-product { 0%, 42% { opacity: 0; } 45%, 53% { opacity: 1; } 56%, 100% { opacity: 0; } }
+@keyframes rd-lift-growth { 0%, 53% { transform: none; } 56%, 72% { transform: translateY(-6px); } 75%, 100% { transform: none; } }
+@keyframes rd-card-growth { 0%, 53% { opacity: 0; } 56%, 72% { opacity: 1; } 75%, 100% { opacity: 0; } }
 .rd-map .st { position: absolute; width: 132px; margin-left: -66px; padding-top: 28px; display: flex; flex-direction: column; align-items: center; text-align: center; }
 .rd-map .st :is(b, small) { transition: opacity 0.2s; }
 .rd-map .st i { position: absolute; top: 0; width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 4px solid var(--c); transform: translateY(-50%); display: grid; place-items: center; transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -624,11 +632,13 @@ i.rd-grab { cursor: default; }
 .rd .code { --c: var(--rd-code); }
 .rd .engineer { --c: var(--rd-engineer); }
 .rd .product { --c: var(--rd-product); }
+.rd .growth { --c: var(--rd-growth); }
 .rd-metro li { position: relative; padding: 0 0 18px 38px; --n: var(--c); }
 .rd-metro .next-stage { --n: var(--rd-stage); }
 .rd-metro .next-code { --n: var(--rd-code); }
 .rd-metro .next-engineer { --n: var(--rd-engineer); }
 .rd-metro .next-product { --n: var(--rd-product); }
+.rd-metro .next-growth { --n: var(--rd-growth); }
 .rd-metro li::before { content: ''; position: absolute; left: 9px; top: 12px; bottom: -12px; width: 6px; background: var(--n); }
 .rd-metro li:last-child::before { display: none; }
 .rd-metro li::after { content: ''; position: absolute; left: 5px; top: 12px; width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; background: #fff; border: 3.5px solid var(--c); transform: translateY(-50%); }

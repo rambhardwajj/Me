@@ -193,20 +193,22 @@ const PROJECT_STATIONS: Station[] = [
 const OFF_MAP: StopId[] = ['choreography'];
 export const STATIONS: Station[] = STOPS.filter((s) => !OFF_MAP.includes(s.id)).flatMap((s): Station[] => (s.id === 'st-dominics' ? [s, CLASS_12] : s.id === 'leetcase' ? [s, ...PROJECT_STATIONS] : [s]));
 
-export type LineId = 'merit' | 'stage' | 'code' | 'engineer' | 'product';
+export type LineId = 'merit' | 'stage' | 'code' | 'engineer' | 'product' | 'growth';
 export const LINES: Record<LineId, { name: string; from: StationId; to: StationId }> = {
   merit: { name: 'Merit Line', from: 'st-dominics', to: 'ramjas' },
   stage: { name: 'Stage Line', from: 'ramjas', to: 'amity' },
   code: { name: 'Code Line', from: 'amity', to: 'ciena' },
   engineer: { name: 'Engineer Line', from: 'ciena', to: 'newral' },
-  product: { name: 'Strategy & Growth Line', from: 'newral', to: 'you' },
+  product: { name: 'Product Line', from: 'newral', to: 'trucost' },
+  growth: { name: 'Strategy & Growth Line', from: 'trucost', to: 'you' },
 };
 export const METRO = { title: 'Travel', change: 'Change here', ride: 'Ride there', school: 'In Mathura.' };
 const at = (id: StationId) => STATIONS.findIndex((s) => s.id === id);
-/** Where the line changes, and what the road did there. Ram counts all of Newral as Strategy & Growth (24 Dec 2026), so on this map the second change is at Newral. */
+/** Where the line changes, and what the road did there. Ram counts all of Newral as product (24 Dec 2026), so on this map that turn is at Newral. */
 export const CHANGES: Partial<Record<StationId, string>> = {
   ramjas: 'Change here: from the classroom to the stage',
   ciena: 'Change here: from college to engineering',
+  trucost: 'Change here: from product to growth',
   ...Object.fromEntries(REROUTES.map((r) => [r.before === 'product-manager' ? 'newral' : r.before, r.text])),
 };
 /** The line a station is listed under. A station where the line changes heads the new one. */
