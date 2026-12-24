@@ -163,7 +163,7 @@ export const GUIDE = {
     { at: 'drops', title: 'Tap any place to start', text: 'Try TruCost. I ride you there and show my work.' },
     { at: 'where', title: 'Or search for a place', text: 'Every company, project and college, in one list.' },
     { at: 'explore', title: 'What you can book me for', text: 'Each one opens the work behind it.' },
-    { at: 'tabs', title: 'Want to talk? Tap Parcel', text: 'Travel is my journey. Profile is about me.' },
+    { at: 'tabs', title: 'Want to talk? Tap Meet', text: 'Travel is my journey. Profile is about me.' },
   ],
   /** It keeps going through a ride: one card for each moment. `{name}` is the place. */
   ride: {
@@ -214,7 +214,7 @@ export const CHANGES: Partial<Record<StationId, string>> = {
 /** The line a station is listed under. A station where the line changes heads the new one. */
 export const lineOf = (s: Station): LineId => (Object.keys(LINES) as LineId[]).findLast((id) => at(LINES[id].from) <= at(s.id))!;
 
-/* ------------------------------------------------------------------ Safety, Parcel, Profile */
+/* ------------------------------------------------------------------ Safety, Meet, Profile */
 
 export const SAFETY = {
   title: 'Safety',
@@ -224,9 +224,9 @@ export const SAFETY = {
   open: 'Who vouches for me',
 };
 
-export const PARCEL = {
-  title: 'Parcel',
-  subject: 'Parcel for Captain Ram: Product Manager role',
+export const MEET = {
+  title: 'Meet',
+  subject: 'Meet Captain Ram: Product Manager role',
   copy: 'Copy email address',
 };
 
@@ -239,7 +239,7 @@ export const PROFILE_TAB = {
 
 export const TABS = [
   { id: 'home', name: 'Ride' },
-  { id: 'parcel', name: 'Parcel' },
+  { id: 'meet', name: 'Meet' },
   { id: 'metro', name: 'Travel' },
   { id: 'profile', name: 'Profile' },
 ] as const;

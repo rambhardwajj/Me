@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PLACES, RIDE, vehiclesFor, type PlaceId, type Vehicle } from '@/lib/rapido';
 
-export type TabId = 'home' | 'parcel' | 'metro' | 'profile';
+export type TabId = 'home' | 'meet' | 'metro' | 'profile';
 export type Screen =
   | { s: TabId | 'safety' | 'services' }
   /** `v`: a vehicle picked before the place, carried into the choice of ride. */
@@ -15,7 +15,7 @@ export type Screen =
   | { s: 'riding'; id: PlaceId; v: Vehicle }
   | { s: 'arrived'; id: PlaceId; v: Vehicle };
 
-const PAGES = ['metro', 'safety', 'profile', 'parcel', 'search', 'services'] as const;
+const PAGES = ['metro', 'safety', 'profile', 'meet', 'search', 'services'] as const;
 /** A ride that has been booked and has not arrived. */
 export const booked = (x: Screen): x is Extract<Screen, { s: 'pickup' | 'finding' | 'captain' | 'riding' }> => x.s === 'pickup' || x.s === 'finding' || x.s === 'captain' || x.s === 'riding';
 
@@ -30,7 +30,8 @@ function keyOf(x: Screen): string | null {
 /** #ciena opens the choice of ride to Ciena, #ciena/cab its full case study. Anything unknown is Home. */
 function read(hash: string): Screen {
   const [a, b] = decodeURIComponent(hash.replace(/^#/, '')).split('/');
-  const page = PAGES.find((p) => p === a);
+  // the tab was called Parcel at first, and links to #parcel are out there
+  const page = PAGES.find((p) => p === (a === 'parcel' ? 'meet' : a));
   if (page) return { s: page };
   const id = PLACES.find((p) => p === a);
   if (!id) return { s: 'home' };
@@ -60,7 +61,7 @@ export function useRapido(reduced: boolean) {
     moved.current = true;
     setHot(null);
     setScreen((was) => {
-      if (was.s === 'home' || was.s === 'parcel' || was.s === 'metro' || was.s === 'profile' || was.s === 'choose' || was.s === 'captain' || was.s === 'riding') under.current = was;
+      if (was.s === 'home' || was.s === 'meet' || was.s === 'metro' || was.s === 'profile' || was.s === 'choose' || was.s === 'captain' || was.s === 'riding') under.current = was;
       return next;
     });
     const key = keyOf(next);

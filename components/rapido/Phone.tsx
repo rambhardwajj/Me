@@ -8,7 +8,7 @@ import { CASE_BOARD, getCase } from '@/lib/uber-cases';
 import { GEO_HOME } from '@/lib/uber-geo';
 import { PORTRAIT, stopPhoto, stopStory, tripPhotos, type Photo } from '@/lib/uber-photos';
 import { ABOUT, ACCOUNT, EXPERIENCE, INBOX_SOURCE, LOST_PARTS, LOST_READY, PERSONAS, PROJECT_SITE, RECOMMENDATIONS, RESERVE, SERVICES, SKILLS, trip } from '@/lib/uber';
-import { BADGE, CAPTAIN_BADGES, CHANGES, GRID, GUIDE, HOME, LINES, METRO, PARCEL, PLACES, PROFILE_TAB, RIDE, SAFETY, STATIONS, STUDIES, TABS, WORK, caseAt, lineOf, vehiclesFor, type PlaceId, type Station, type Vehicle } from '@/lib/rapido';
+import { BADGE, CAPTAIN_BADGES, CHANGES, GRID, GUIDE, HOME, LINES, MEET, METRO, PLACES, PROFILE_TAB, RIDE, SAFETY, STATIONS, STUDIES, TABS, WORK, caseAt, lineOf, vehiclesFor, type PlaceId, type Station, type Vehicle } from '@/lib/rapido';
 import { rideMs } from '@/components/uber/Corridor';
 import { Pict } from '@/components/uber/icons';
 import Mark from '@/components/uber/Mark';
@@ -454,7 +454,7 @@ function Choose({ id, pick, setPick, app, reduced }: { id: PlaceId; pick: Vehicl
               <small>{RIDE.choose.pay.line}</small>
             </span>
           </p>
-          <button type="button" onClick={() => app.go({ s: 'parcel' })}>
+          <button type="button" onClick={() => app.go({ s: 'meet' })}>
             <Sign name="percent" size={22} />
             <b>{RIDE.choose.offers}</b>
             <Sign name="chev" size={14} w={2} />
@@ -643,7 +643,7 @@ function Captain({ at, app, onDetails, reduced }: { at: Extract<Screen, { s: 'ca
           </p>
           <CaptainFace reduced={reduced} />
           <div>
-            <a className="rd-circle line" href={mailto(PARCEL.subject)} aria-label={RIDE.captain.mail}>
+            <a className="rd-circle line" href={mailto(MEET.subject)} aria-label={RIDE.captain.mail}>
               <Sign name="mail" size={18} />
             </a>
             <button type="button" className="rd-msg" onClick={askMini}>
@@ -1201,7 +1201,7 @@ function Arrived({ at, app }: { at: Extract<Screen, { s: 'arrived' }>; app: Rapi
           <p>{RIDE.tip.line}</p>
           <div className="rd-two">
             <Share label={RIDE.tip.share} />
-            <button type="button" className="rd-line" onClick={() => app.go({ s: 'parcel' })}>
+            <button type="button" className="rd-line" onClick={() => app.go({ s: 'meet' })}>
               <Sign name="calendar" size={18} />
               {RIDE.tip.call}
             </button>
@@ -1308,7 +1308,7 @@ function Safety({ app }: { app: Rapido }) {
   );
 }
 
-function Parcel({ app }: { app: Rapido }) {
+function Meet({ app }: { app: Rapido }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {
@@ -1321,16 +1321,16 @@ function Parcel({ app }: { app: Rapido }) {
     <div className="rd-scroll">
       <div className="rd-title">
         <TabBack app={app} />
-        <h2 tabIndex={-1}>{PARCEL.title}</h2>
+        <h2 tabIndex={-1}>{MEET.title}</h2>
         <p>{RESERVE.line}</p>
       </div>
       <div className="rd-body rd-stack">
-        <a className="rd-book" href={mailto(PARCEL.subject)}>
+        <a className="rd-book" href={mailto(MEET.subject)}>
           {RESERVE.email}
         </a>
         <button type="button" className="rd-line" onClick={copy} aria-live="polite">
           <Sign name={copied ? 'check' : 'copy'} size={18} />
-          {copied ? RESERVE.copied : PARCEL.copy}
+          {copied ? RESERVE.copied : MEET.copy}
         </button>
         <h3>{RESERVE.quickTitle}</h3>
         <div className="rd-quick">
@@ -1610,7 +1610,7 @@ export default function Phone({ app, reduced }: { app: Rapido; reduced: boolean 
     if (at.s === 'services') return <Services app={app} />;
     if (at.s === 'metro') return <Metro app={app} />;
     if (at.s === 'safety') return <Safety app={app} />;
-    if (at.s === 'parcel') return <Parcel app={app} />;
+    if (at.s === 'meet') return <Meet app={app} />;
     if (at.s === 'profile') return <Captaincy app={app} />;
     return <Home app={app} reduced={reduced} />;
   };
@@ -1624,7 +1624,7 @@ export default function Phone({ app, reduced }: { app: Rapido; reduced: boolean 
         <nav className="rd-tabs" aria-label="App">
           {TABS.map((t) => (
             <button key={t.id} type="button" className={at.s === t.id ? 'on' : ''} aria-current={at.s === t.id ? 'page' : undefined} onClick={() => app.go({ s: t.id as TabId })}>
-              <Sign name={t.id === 'home' ? (at.s === 'home' ? 'home' : 'home2') : t.id === 'metro' ? 'travel' : t.id} size={24} w={1.6} />
+              <Sign name={t.id === 'home' ? (at.s === 'home' ? 'home' : 'home2') : t.id === 'metro' ? 'travel' : t.id === 'meet' ? 'calendar' : t.id} size={24} w={1.6} />
               {t.name}
             </button>
           ))}

@@ -178,7 +178,7 @@ html:has(.rd) { background: #ffc31d; }
 .rd-shots.owed { place-items: center; background: var(--rd-wash); font-size: 22px; font-weight: 650; color: var(--rd-soft); }
 .rd-ticket-foot { padding: 16px 36px 20px; font-size: 17px; font-weight: 600; }
 
-/* parcel, safety, profile */
+/* meet, safety, profile */
 .rd-meet { position: absolute; inset: 0 0 48px; display: grid; }
 .rd-meet .ub-meet-head h4 { font-stretch: 112%; font-weight: 750; }
 .rd-meet .ub-meet { border: 0; border-radius: 36px; box-shadow: none; }

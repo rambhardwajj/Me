@@ -69,12 +69,6 @@ export function VehicleIcon({ name, size = 40 }: { name: VIcon; size?: number })
 /** One-weight outlines on a 24 grid. `home` is the one filled sign, as in the app. */
 const S: Record<string, ReactNode> = {
   home: <path d="M4.500 10.600 12 4l7.500 6.600V19a1.500 1.500 0 0 1-1.500 1.500h-3.500v-5.500h-5v5.500H6A1.500 1.500 0 0 1 4.500 19z" fill="currentColor" stroke="none" />,
-  parcel: (
-    <>
-      <path d="M4 5h16v4H4zM5.500 9v10h13V9" />
-      <path d="M9.500 13h5" />
-    </>
-  ),
   travel: (
     <>
       <rect x="6" y="7" width="12" height="13" rx="2" />

@@ -13,7 +13,7 @@ import type { Rapido } from './useRapido';
 
 /*
  * The panel beside the phone. It mirrors what the phone is doing and holds nothing to press (Ram's rule for /uber),
- * with his one exception: his booking calendar, on Parcel.
+ * with his one exception: his booking calendar, on Meet.
  */
 
 /* ------------------------------------------------------------------ the metro map */
@@ -148,7 +148,7 @@ export default function Stage({ app, reduced }: { app: Rapido; reduced: boolean 
     );
   }
 
-  if (at.s === 'parcel') {
+  if (at.s === 'meet') {
     return (
       <div className="rd-meet">
         <MeetPicker />

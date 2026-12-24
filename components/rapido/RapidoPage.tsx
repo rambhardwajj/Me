@@ -59,7 +59,7 @@ export default function RapidoPage({ fonts, children }: { fonts: string; childre
             <Stage app={app} reduced={reduced} />
             <p className="rd-foot">
               {/* the booking calendar is the one thing on this side that is pressed */}
-              <span>{app.screen.s === 'parcel' ? '' : STAGE.hint}</span>
+              <span>{app.screen.s === 'meet' ? '' : STAGE.hint}</span>
             </p>
           </div>
         )}
