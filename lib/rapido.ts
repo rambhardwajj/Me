@@ -183,12 +183,15 @@ export type StationId = StopId | 'class-12';
 export type Station = Omit<Stop, 'id'> & { id: StationId };
 /** Ram asked for his Class 12 result as a station of its own (24 Dec 2026). It is on this map only: /uber keeps it inside St. Dominic's. */
 const CLASS_12: Station = { ...STOPS[0], id: 'class-12', type: 'dot', name: 'Scored 91% in Class\u00a012' };
-/** Also his ask (24 Dec 2026): after LeetCase, Cameo and then Greenr. On /uber both are stops of Cameo's own ride. */
-const CAMEO: Station[] = [
+/** Also his ask (24 Dec 2026): after LeetCase, unBothrrd, Cameo and then Greenr. On /uber these are stops of the projects' own rides. */
+const PROJECT_STATIONS: Station[] = [
+  { ...stop('unbothrrd-stalls'), name: 'unBothrrd' },
   { ...stop('cameo-shelf'), name: 'Cameo' },
   { ...stop('cameo-greenr'), name: 'Onboarded Greenr' },
 ];
-export const STATIONS: Station[] = STOPS.flatMap((s): Station[] => (s.id === 'st-dominics' ? [s, CLASS_12] : s.id === 'leetcase' ? [s, ...CAMEO] : [s]));
+/** Taken off this map at his word (24 Dec 2026); it stays in the career file for the other pages. */
+const OFF_MAP: StopId[] = ['choreography'];
+export const STATIONS: Station[] = STOPS.filter((s) => !OFF_MAP.includes(s.id)).flatMap((s): Station[] => (s.id === 'st-dominics' ? [s, CLASS_12] : s.id === 'leetcase' ? [s, ...PROJECT_STATIONS] : [s]));
 
 export type LineId = 'merit' | 'stage' | 'code' | 'engineer' | 'product';
 export const LINES: Record<LineId, { name: string; from: StationId; to: StationId }> = {
