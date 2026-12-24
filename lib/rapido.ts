@@ -185,11 +185,12 @@ export type Station = Omit<Stop, 'id'> & { id: StationId };
 const CLASS_12: Station = { ...STOPS[0], id: 'class-12', type: 'dot', name: 'Scored 91% in Class\u00a012' };
 export const STATIONS: Station[] = STOPS.flatMap((s): Station[] => (s.id === 'st-dominics' ? [s, CLASS_12] : [s]));
 
-export type LineId = 'merit' | 'stage' | 'code' | 'product';
+export type LineId = 'merit' | 'stage' | 'code' | 'engineer' | 'product';
 export const LINES: Record<LineId, { name: string; from: StationId; to: StationId }> = {
   merit: { name: 'Merit Line', from: 'st-dominics', to: 'ramjas' },
   stage: { name: 'Stage Line', from: 'ramjas', to: 'amity' },
-  code: { name: 'Code Line', from: 'amity', to: 'newral' },
+  code: { name: 'Code Line', from: 'amity', to: 'ciena' },
+  engineer: { name: 'Engineer Line', from: 'ciena', to: 'newral' },
   product: { name: 'Strategy & Growth Line', from: 'newral', to: 'you' },
 };
 export const METRO = { title: 'Travel', change: 'Change here', ride: 'Ride there', school: 'In Mathura.' };
@@ -197,10 +198,11 @@ const at = (id: StationId) => STATIONS.findIndex((s) => s.id === id);
 /** Where the line changes, and what the road did there. Ram counts all of Newral as Strategy & Growth (24 Dec 2026), so on this map the second change is at Newral. */
 export const CHANGES: Partial<Record<StationId, string>> = {
   ramjas: 'Change here: from the classroom to the stage',
+  ciena: 'Change here: from college to engineering',
   ...Object.fromEntries(REROUTES.map((r) => [r.before === 'product-manager' ? 'newral' : r.before, r.text])),
 };
-/** The line a station is listed under. */
-export const lineOf = (s: Station): LineId => (at(s.id) < at('ramjas') ? 'merit' : at(s.id) <= at('amity') ? 'stage' : at(s.id) < at('newral') ? 'code' : 'product');
+/** The line a station is listed under. A station where the line changes heads the new one. */
+export const lineOf = (s: Station): LineId => (Object.keys(LINES) as LineId[]).findLast((id) => at(LINES[id].from) <= at(s.id))!;
 
 /* ------------------------------------------------------------------ Safety, Parcel, Profile */
 
