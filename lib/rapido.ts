@@ -43,7 +43,6 @@ export const HOME = {
   explore: 'Explore',
   all: 'View All',
   projects: SHARED_HOME.tabs.shipped,
-  proofs: 'Three proofs',
   places: 'Go places with Ram',
   hashtag: '#goRam',
   skills: 'What Ram is good at',

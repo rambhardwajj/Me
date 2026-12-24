@@ -7,7 +7,7 @@ import { STOPS, STOP_LINE, STOP_TITLE, monthLabel, rideEvents, stop, stopsOf, ty
 import { CASE_BOARD, getCase } from '@/lib/uber-cases';
 import { GEO_HOME } from '@/lib/uber-geo';
 import { PORTRAIT, stopPhoto, stopStory, tripPhotos, type Photo } from '@/lib/uber-photos';
-import { ABOUT, ACCOUNT, EXPERIENCE, HERO_FACTS, INBOX_SOURCE, LOST_PARTS, LOST_READY, PERSONAS, PROJECT_SITE, RECOMMENDATIONS, RESERVE, SERVICES, SKILLS, trip } from '@/lib/uber';
+import { ABOUT, ACCOUNT, EXPERIENCE, INBOX_SOURCE, LOST_PARTS, LOST_READY, PERSONAS, PROJECT_SITE, RECOMMENDATIONS, RESERVE, SERVICES, SKILLS, trip } from '@/lib/uber';
 import { BADGE, CAPTAIN_BADGES, CHANGES, GRID, GUIDE, HOME, LINES, METRO, PARCEL, PLACES, PROFILE_TAB, RIDE, SAFETY, STUDIES, TABS, TRIBUTE, WORK, caseAt, lineOf, vehiclesFor, type PlaceId, type Vehicle } from '@/lib/rapido';
 import { rideMs } from '@/components/uber/Corridor';
 import { Pict } from '@/components/uber/icons';
@@ -199,15 +199,6 @@ function Home({ app, reduced }: { app: Rapido; reduced: boolean }) {
                 <Pict name={x.icon} size={36} />
               </span>
               <b>{x.name}</b>
-            </button>
-          ))}
-        </div>
-        <div className="rd-proofs" aria-label={HOME.proofs} role="group">
-          {HERO_FACTS.map((f) => (
-            <button key={f.label} type="button" onClick={() => open(f.trip as PlaceId)}>
-              <strong>{f.value}</strong>
-              <span>{f.label}</span>
-              <Mark id={f.trip} size={40} />
             </button>
           ))}
         </div>
