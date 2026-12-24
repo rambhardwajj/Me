@@ -183,7 +183,7 @@ export const GUIDE = {
 export type LineId = 'stage' | 'code' | 'product';
 export const LINES: Record<LineId, { name: string; from: StopId; to: StopId }> = {
   stage: { name: 'Stage Line', from: 'st-dominics', to: 'amity' },
-  code: { name: 'Code Line', from: 'amity', to: 'product-manager' },
+  code: { name: 'Engineer Line', from: 'amity', to: 'product-manager' },
   product: { name: 'Product Line', from: 'product-manager', to: 'you' },
 };
 export const METRO = { title: 'Travel', change: 'Change here', ride: 'Ride there' };
