@@ -14,7 +14,7 @@
  *  3. The promo code and the hidden story it unlocks (the Chicago dance battle). Not built until both exist.
  *  4. unBothrrd: the months it ran, so it can become its own stop on the map (it hangs on Masters' Union for now).
  *  5. Synappses: settled by the resume in this folder (4 Dec 2026), which Ram named the source of truth. A project inside
- *     Newral; the resume lists him as its Co-Founder, leading a 20-member team. Newral's figure is $0 to $6K MRR.
+ *     Newral; the resume lists him as its Co-Founder, leading a 20-member team (Ram, 23 Dec 2026: the team was 12, and the page says 12). Newral's figure is $0 to $6K MRR.
  *     The earlier "5K to 70K users" and "$3K to $10K in 4 months" are not on this resume and are no longer shown.
  *  6. Netflix Fraternity: the month, so it can become its own stop (shown inside the Masters' Union trip for now).
  *  7. Exact months for stops placed by year only: 10+ dance wins, the world dance battle, President of the dance society,
@@ -353,11 +353,13 @@ export const HOME = {
 /** The Shipped tab: products Ram built or led, newest first. */
 /** Synappses is not a row of its own: it was a project inside Newral, and is told there. */
 // Ram's list (5 Dec 2026): the projects he founded. TruCost and Newral are jobs, and live on the home screen.
-export const SHIPPED: TripId[] = ['leetcase', 'unbothrrd', 'synappses', 'sortifystays'];
+// SortifyStays was taken off this list, and off the story road, at Ram's word (23 Dec 2026)
+export const SHIPPED: TripId[] = ['leetcase', 'unbothrrd', 'cameo', 'synappses'];
 /** The live site of a project, as on the main portfolio (lib/data.ts). SortifyStays has no public link yet. */
 export const PROJECT_SITE: Partial<Record<TripId, { label: string; href: string }>> = {
   leetcase: { label: 'leetcase.rambhardwaj.in', href: 'https://leetcase.rambhardwaj.in/' },
   unbothrrd: { label: 'unbothrrd.shop', href: 'https://unbothrrd.shop/' },
+  cameo: { label: 'cameo-mu.vercel.app', href: 'https://cameo-mu.vercel.app/' },
   synappses: { label: 'synappses.in', href: 'https://synappses.in/' },
 };
 
@@ -455,13 +457,34 @@ export const RIDE = {
 
 /* ------------------------------------------------------------------ Services */
 
+/**
+ * What Ram is good at, shown beside the phone on Services: his seven words (23 Dec 2026), each with one proof.
+ * Every proof is a line of the resume; UI has no number there, so it points at the LeetCase flow he shipped.
+ */
+export const SKILLS: { name: string; value: string; line: string }[] = [
+  { name: 'Product', value: FIG.mrr, line: 'MRR at Newral, as Product Lead' },
+  { name: 'UI', value: 'LeetCase', line: 'Hints and a guided solve flow, shaped by A/B tests and surveys' },
+  { name: 'Strategy', value: 'GTM and pricing', line: 'Structured at Newral, and fares and offers designed at TruCost' },
+  { name: 'Growth', value: '2x engagement', line: 'and 25% more platform traffic at Newral' },
+  { name: 'AI', value: '90+ hours', line: 'of manual work saved a month with custom AI agents' },
+  { name: 'Tech', value: 'Rank 1 of 400+', line: 'coders in the MCA batch at Amity' },
+  { name: 'Monetisation', value: 'In-cab tablet ads', line: 'and pricing strategy at TruCost' },
+  { name: 'Leadership', value: `${FIG.team}-member team`, line: 'led across functions at Newral' },
+  { name: '0 to 1', value: 'TruCost, LeetCase', line: 'Taken from a first PRD to a live product' },
+  { name: 'Data', value: '3 tool decisions', line: 'guided by Power BI dashboards on app usage at Ciena' },
+  { name: 'D2C', value: FIG.sales, line: 'revenue in 2 months at unBothrrd, on a ₹50K budget' },
+  { name: 'Operations', value: '$30K+ a year', line: 'of software spend cut at Ciena, with 35% fewer SLA breaches' },
+  { name: 'Customers', value: 'CSAT up 21%', line: 'with an automated customer feedback system at Newral' },
+  { name: 'Collaboration', value: '4 of 14,000', line: 'Customer’s First award at Ciena' },
+];
+
 export const SERVICES = {
   title: 'Services',
   book: 'Book Ram for',
   main: [
     { name: '0 to 1 launches', line: 'TruCost, LeetCase', icon: 'car', trip: 'trucost' },
-    { name: 'Go to market', line: `Newral, ${FIG.mrr} MRR`, icon: 'chart', trip: 'newral' },
-    { name: 'Pricing', line: 'Fares and offers at TruCost', icon: 'bag', trip: 'trucost' },
+    { name: 'GTM and Growth', line: `Newral, ${FIG.mrr} MRR`, icon: 'chart', trip: 'newral' },
+    { name: 'Pricing and Monetisation', line: 'Fares and offers at TruCost', icon: 'bag', trip: 'trucost' },
     { name: 'Growth', line: 'Engagement doubled, traffic up 25% at Newral', icon: 'doc', trip: 'newral' },
   ] as { name: string; line: string; icon: Pictogram; trip: TripId }[],
   also: 'Also on board',
@@ -558,15 +581,15 @@ export const ACCOUNT = {
   /**
    * OWED 2: three short parts, in Ram's own words. A part with no text is not shown, and with none written
    * the whole card stays off the page (see LOST_READY).
-   * TODO(Ram): what did not work, why, and what you learned. Fill `text` below; nothing else needs to change.
+   * Written from Ram's own account (23 Dec 2026). He gave no lesson, only what he did next, so the third part says that.
    */
   lost: {
     title: 'Lost and found',
-    line: 'What did not work, and what I learned',
+    line: 'What did not work, and what I did next',
     parts: [
-      { heading: 'What did not work', text: '' },
-      { heading: 'Why', text: '' },
-      { heading: 'What I learned', text: '' },
+      { heading: 'What did not work', text: 'Dance as a career. I went all in: I trained hard, won 13 inter-college competitions, and represented India at Footworkology in Chicago as a World Top 16 finalist.' },
+      { heading: 'Why', text: 'Making money from dance was tough, and it was never my end goal.' },
+      { heading: 'What I did next', text: 'I shifted to engineering.' },
     ],
   },
   appearance: 'Appearance',
@@ -620,6 +643,7 @@ export const ACCENT: Record<TripId, string> = {
   ciena: '#7DE2A0',
   leetcase: '#0E8345',
   unbothrrd: '#FF7A45',
+  cameo: '#3B6FD4',
   synappses: '#276EF1',
   sortifystays: '#F59E0B',
   'super-30': '#7DE2A0',
@@ -663,13 +687,13 @@ export const EXPLAIN: Record<ScreenKey, { title: string; uber: string; here: str
   choose: { title: 'Choose a trip', uber: 'Choose a ride', here: 'How to get there: the headline numbers in a quick ride and, for most rides, the full story too.' },
   finding: { title: 'Ride requested', uber: 'Finding your ride', here: 'Finding your experience. Ram is already on the way.' },
   details: { title: 'Trip details', uber: 'Fare breakdown and receipt', here: 'What the work was, and what it returned.' },
-  services: { title: 'Services', uber: 'The services grid', here: 'What Ram can be booked for: 0 to 1 launches, go to market, pricing and growth.' },
+  services: { title: 'Services', uber: 'The services grid', here: 'What Ram is good at: product, UI, strategy, growth, AI, tech and collaboration.' },
   activity: { title: 'Experience', uber: 'Activity: past and upcoming trips', here: 'Every place Ram has worked, newest first, with the dates. The upcoming trip is what he would build at Uber.' },
   account: { title: 'About Ram', uber: 'Account: your profile', here: 'The person behind the app, in three sides: engineering, dance and management.' },
   inbox: { title: 'LinkedIn reviews', uber: 'Messages and compliments', here: 'What people Ram worked with wrote about him on LinkedIn.' },
   switch: { title: 'Riding with', uber: 'Switching the rider profile', here: 'Same person, a different vehicle. Each one comes with its own proof.' },
   reserve: { title: 'Reserve Ram', uber: 'Reserve a ride for later', here: 'The one action that counts: send Ram a message.' },
-  lost: { title: 'Lost and found', uber: 'Lost and found', here: 'What did not work, and what he learned.' },
+  lost: { title: 'Lost and found', uber: 'Lost and found', here: 'What did not work, and what he did next.' },
   idea: { title: 'The 20 idle minutes', uber: 'Nothing yet. This is a proposal', here: 'Ram’s idea for Uber. Try the back-seat tablet, and watch what it does to the driver’s trip.' },
 };
 
@@ -695,6 +719,8 @@ export type Job = {
   roles: { title: string; when: string }[];
   /** The headline result, where there is a sourced one. */
   result?: string;
+  /** Not a full-time role: drawn as a branch off the line, not a stop on it. */
+  branch?: boolean;
 };
 
 /**
@@ -702,7 +728,7 @@ export type Job = {
  * Synappses is not listed here: it was a product inside Newral, and Ram wants it shown under Shipped only.
  */
 export const EXPERIENCE: Job[] = [
-  { company: 'TruCost', what: 'Ride-hailing app with an in-cab tablet', icon: 'car', logo: '/images/logos/trucost.webp', trip: 'trucost', roles: [{ title: 'Product Manager, on contract', when: 'Jun 2026 to Sep 2026' }], result: `${FIG.drivers} drivers onboarded, sold for ${FIG.sold}` },
+  { company: 'TruCost', what: 'Ride-hailing app with an in-cab tablet', icon: 'car', logo: '/images/logos/trucost.webp', trip: 'trucost', roles: [{ title: 'Product Owner, on contract', when: 'Jun 2026 to Sep 2026' }], result: `${FIG.drivers} drivers onboarded, sold for ${FIG.sold}` },
   {
     company: 'Newral',
     what: 'Product studio behind Synappses, Noida',
@@ -711,11 +737,11 @@ export const EXPERIENCE: Job[] = [
     trip: 'newral',
     roles: [
       // the resume gives one span for Newral, not a date for each role
-      { title: 'Software Engineer, then Tech Lead, then Product Lead', when: 'Oct 2025 to May 2026' },
+      { title: 'Software Engineer, Tech Lead, Product Lead', when: 'Oct 2025 to May 2026' },
     ],
     result: `${FIG.mrr} MRR, cloud costs down 50%`,
   },
-  { company: '100xSchool, Super 30', what: 'Hacker House funded by YC', icon: 'code', logo: '/images/logos/100xschool.webp', trip: 'super-30', roles: [{ title: 'Students Affairs Head', when: '2026' }, { title: 'Hacker House builder', when: 'Jul 2025 to Feb 2026' }], result: '1 of 30 builders nationwide' },
+  { company: '100xSchool, Super 30', what: 'Hacker House funded by YC', icon: 'code', logo: '/images/logos/100xschool.webp', trip: 'super-30', branch: true, roles: [{ title: 'Hacker House builder', when: 'Jul 2025 to Feb 2026' }], result: '1 of 30 builders nationwide' },
   {
     company: 'Ciena',
     what: 'NYSE-listed networking company, Gurugram',
@@ -723,7 +749,7 @@ export const EXPERIENCE: Job[] = [
     logo: '/images/logos/ciena.webp',
     trip: 'ciena',
     roles: [
-      { title: 'IT Applications Analyst, Communications and Collaborations', when: 'Jul 2024 to Oct 2025' },
+      { title: 'IT Applications Analyst', when: 'Jul 2024 to Oct 2025' },
       { title: 'IT/Ops Intern', when: 'Jan 2024 to Jun 2024' },
     ],
     result: '4 of 14,000 won the annual award',
@@ -739,49 +765,87 @@ export type FacetId = 'engineering' | 'dance' | 'management';
  * Who Ram is, in three sides: engineering, dance, management (his choice of three, 5 Dec 2026; there were five).
  * Every fact is from his resume. Each side has a strip of reels beside the phone: photos for now, and his own videos
  * (Instagram for dance, posts and the Hacker House for engineering, Newral and the D2C brand for management) once he sends them.
- * TODO(Ram): `lede` is a stand-in until he sends his own introduction.
+ * `lede` is written from Ram's brief (23 Dec 2026): "dancer turned engineer turned manager kind of thing".
  */
-export type Reel = { stop: StopId; /** A video file of Ram's own, shown in place of the photo. */ video?: string };
+/**
+ * One picture in a side's strip. Most are a stop of the journey, shown with that stop's photo and title; `title` replaces
+ * the title where the strip needs to say more. An event that is not a stop (it is not in the resume, so it is not on the
+ * road or any ride) carries `id` and Ram's own words as its title, and shows a card until he sends its photo.
+ */
+export type Reel = {
+  stop?: StopId;
+  id?: string;
+  title?: string;
+  /** The year, for an event that is not a stop. */
+  year?: string;
+  /** A picture for this strip only, in place of the stop's own. */
+  photo?: string;
+  /** A wide picture is shown whole in the tall tile, over a blurred copy of itself, instead of being cut to fit. */
+  whole?: boolean;
+  /** A video file of Ram's own, shown in place of the photo. */
+  video?: string;
+};
 export const ABOUT = {
   title: 'About Ram',
-  lede: 'Engineer, dancer, and now a product manager.',
+  lede: 'Dancer turned engineer turned product manager.',
   hello: 'Hi, I’m Ram.',
   /**
    * Ram's own introduction (sent 5 Dec 2026), cut down for the page. Every figure is the resume's: his spoken version
    * also had a user count and "in four months" / "in two months", which the resume does not carry, so they are left out.
    */
+  // Ram's own three lines (23 Dec 2026): the longer intro was too much text
   intro: [
-    'I started as a software engineer and moved into product management.',
-    'At Ciena I cut SLA breaches by 35%, saved over $30K a year, and won the Customer’s First award: 4 people out of 14,000.',
-    `At Newral I joined as an engineer, went on to lead product with a team of ${FIG.team}, and took the business from ${FIG.mrr} in MRR.`,
-    `At Masters’ Union I built a D2C brand to ${FIG.sales} in sales.`,
-    'Away from work I dance. I represented India at Footworkology in Chicago and finished in the world Top 16.',
-    'Next, I want to own a product where the user experience and the business numbers both matter.',
+    'I love being on stage.',
+    'I can build anything in tech.',
+    'Right now, I’m in love with growth and strategy.',
   ],
   facets: [
     {
       id: 'engineering',
       label: 'Engineering',
-      title: 'Engineer first',
+      title: 'Build anything in Tech & AI',
       text: 'Rank 1 coder of 400+ in my MCA. A Day-0 placement at Ciena, then its company-wide award as a new grad: 4 of 14,000.',
       trip: 'ciena',
-      reels: [{ stop: 'edst' }, { stop: 'rank-1' }, { stop: 'cienagpt' }, { stop: 'super-30' }, { stop: 'wingathon' }, { stop: 'ciena' }],
+      // Ram's order (23 Dec 2026): the whole road from the MCA to joining Newral as an engineer
+      reels: [
+        { stop: 'amity', title: 'Started my MCA at Amity' },
+        { stop: 'rank-1' },
+        { stop: 'ingenious', title: 'Research intern, Ingenious' },
+        { stop: 'ciena' },
+        { stop: 'full-time' },
+        { stop: 'edst' },
+        { stop: 'cienagpt' },
+        { stop: 'super-30' },
+        { stop: 'super30-ships', title: 'Shipping on nights and weekends' },
+        { stop: 'newral', title: 'Joined Newral as a software engineer' },
+        { stop: 'wingathon' },
+      ],
     },
     {
       id: 'dance',
       label: 'Dance',
-      title: 'The stage came first',
+      title: 'Own the stage',
       text: 'Won 10 college dance competitions, choreographed for the Ramjas Dance Society, and reached the World Top 16 in Chicago.',
       trip: 'dance',
-      reels: [{ stop: 'world-battle' }, { stop: 'dance-wins' }, { stop: 'choreography' }],
+      // Ram's order (23 Dec 2026). The last one is not in the resume: its name is read from the banner in the photo he sent (MUvelt, an inter-fraternity dance competition)
+      reels: [{ stop: 'ramjas', title: 'Joined Ramjas College' }, { stop: 'dance-wins' }, { stop: 'world-battle' }, { stop: 'choreography' }, { id: 'mu-velt', year: '2026', title: 'Won MUvelt, the dance battle at Masters’ Union', photo: '/images/mu-velt.webp' }],
     },
     {
       id: 'management',
       label: 'Management',
-      title: 'From engineer to product',
+      title: 'Growth & Strategy',
       text: `Product Lead at Newral: ${FIG.mrr} MRR. Built and sold a ride-hailing app. Now running a ${FIG.sales} D2C brand at Masters’ Union.`,
       trip: 'newral',
-      reels: [{ stop: 'product-manager' }, { stop: 'tech-lead' }, { stop: 'trucost' }, { stop: 'masters-union' }, { stop: 'leetcase' }],
+      // Ram's order (23 Dec 2026). The last one is not in the resume; it is from his own account: Greenr, a chain of 12 cafes, took up the inventory management tool and was onboarded with its 180 brands. TODO(Ram): year
+      reels: [
+        { stop: 'tech-lead' },
+        { stop: 'synappses-team', title: `Led a ${FIG.team}-member team`, whole: true },
+        { stop: 'product-manager', title: `Product Lead, ${FIG.mrr} MRR`, whole: true },
+        { stop: 'unbothrrd-stalls', title: `unBothrrd, a ${FIG.sales} business` },
+        { stop: 'trucost', title: 'TruCost, built for a client and sold', whole: true },
+        { stop: 'leetcase', title: `LeetCase launched, ${FIG.leetUsers} users onboarded`, whole: true },
+        { id: 'greenr', title: 'Onboarded Greenr, a chain of 12 cafes, with its 180 brands', photo: '/images/greenr.webp' },
+      ],
     },
   ] as { id: FacetId; label: string; title: string; text: string; trip: TripId; reels: Reel[] }[],
 };
@@ -805,5 +869,6 @@ export const LOGO: Partial<Record<TripId, string>> = {
   leetcase: '/images/logos/leetcase.webp',
   sortifystays: '/images/logos/sortifystays.webp',
   unbothrrd: '/images/logos/unbothrrd.webp',
+  cameo: '/images/logos/cameo.webp',
   synappses: '/images/logos/synappses.webp',
 };

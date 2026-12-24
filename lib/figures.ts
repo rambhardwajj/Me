@@ -9,7 +9,8 @@ export const FIG = {
   mrrFrom: '$0',
   mrrTo: '$6K',
   /** Synappses, a project inside Newral: the cross-functional team Ram led */
-  team: '20',
+  // 12 by Ram's own word (23 Dec 2026); the resume PDF still says 20
+  team: '12',
   /** unBothrrd */
   sales: '₹7.2L',
   /** TruCost */

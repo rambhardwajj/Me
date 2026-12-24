@@ -8,7 +8,6 @@ import {
   ACCOUNT,
   EXPERIENCE,
   ACTIVITY,
-  CHAPTERS,
   HOME,
   IDEA,
   GUIDE,
@@ -304,7 +303,7 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
   /** Plan your ride with its two ends swapped: the ride then ends at Ram today. */
   const [flipped, setFlipped] = useState(false);
   const [shortcut, setShortcut] = useState<null | 'experience' | 'wins'>(null);
-  const [seen, setSeen] = useState<TripId[]>([]);
+  const [, setSeen] = useState<TripId[]>([]);
   /** The Inbox has been opened: the unread badge on Account goes. */
   const [inboxRead, setInboxRead] = useState(false);
   const [strip, setStrip] = useState(true);
@@ -1423,9 +1422,6 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
     </>
   );
 
-  const explored = CHAPTERS.filter((id) => seen.includes(id)).length;
-  const NUM = ['None', 'One', 'Two', 'Three', 'Four', 'Five'];
-  const ring = 2 * Math.PI * 23;
 
   const account = (
     <>
@@ -1485,19 +1481,6 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
             {!inboxRead && <i className="rp-dot" aria-hidden="true" />}
           </button>
         </div>
-        <button type="button" className="rp-acard" onClick={() => goTab('activity')}>
-          <span>
-            <b>{ACCOUNT.chapters.title}</b>
-            <small>{explored === CHAPTERS.length ? 'All five opened. Reserve Ram next' : `${NUM[explored]} of five opened. ${NUM[CHAPTERS.length - explored]} to go`}</small>
-          </span>
-          <svg aria-hidden="true" width="60" height="60" viewBox="0 0 60 60">
-            <circle className="rp-ring-bg" cx="30" cy="30" r="23" fill="none" strokeWidth="6" />
-            {explored > 0 && <circle className="rp-ring" cx="30" cy="30" r="23" fill="none" strokeWidth="6" strokeLinecap="round" strokeDasharray={`${(ring * explored) / CHAPTERS.length} ${ring}`} transform="rotate(-90 30 30)" />}
-            <text className="rp-ring-t" x="30" y="35" textAnchor="middle">
-              {explored}/{CHAPTERS.length}
-            </text>
-          </svg>
-        </button>
         <button type="button" className="rp-acard" onClick={() => app.driveTo(ACCOUNT.dance.trip)}>
           <span>
             <b>{ACCOUNT.dance.title}</b>
@@ -1536,10 +1519,6 @@ const PhoneApp = forwardRef<PhoneHandle, Props>(function PhoneApp({ persona, onP
           <Icon name="map" size={22} w={1.8} />
           <span>{GUIDE.again.title}</span>
           <small>Guide</small>
-        </button>
-        <button type="button" className="rp-arow" onClick={share}>
-          <Icon name="share" size={22} w={1.8} />
-          <span>{ACCOUNT.share.title}</span>
         </button>
         <Link className="rp-arow" href="/" prefetch={false}>
           <Icon name="out" size={22} w={1.8} />

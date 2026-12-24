@@ -7,7 +7,7 @@ import { REROUTES, STOPS, STOP_LINE, STOP_TITLE, monthLabel, rideEvents, stop, s
 import { CASE_BOARD, getCase } from '@/lib/uber-cases';
 import { GEO_HOME } from '@/lib/uber-geo';
 import { PORTRAIT, stopPhoto, stopStory, tripPhotos, type Photo } from '@/lib/uber-photos';
-import { ABOUT, ACCOUNT, EXPERIENCE, HERO_FACTS, INBOX_SOURCE, LOST_PARTS, LOST_READY, PERSONAS, PROJECT_SITE, RECOMMENDATIONS, RESERVE, SERVICES, trip } from '@/lib/uber';
+import { ABOUT, ACCOUNT, EXPERIENCE, HERO_FACTS, INBOX_SOURCE, LOST_PARTS, LOST_READY, PERSONAS, PROJECT_SITE, RECOMMENDATIONS, RESERVE, SERVICES, SKILLS, trip } from '@/lib/uber';
 import { BADGE, CAPTAIN_BADGES, GRID, GUIDE, HOME, LINES, METRO, PARCEL, PLACES, PROFILE_TAB, RIDE, SAFETY, STUDIES, TABS, TRIBUTE, WORK, caseAt, lineOf, vehiclesFor, type PlaceId, type Vehicle } from '@/lib/rapido';
 import { rideMs } from '@/components/uber/Corridor';
 import { Pict } from '@/components/uber/icons';
@@ -311,6 +311,17 @@ function Services({ app }: { app: Rapido }) {
             <Sign name="chev" size={16} w={2} />
           </button>
         ))}
+        <h3 className="rd-h3">{HOME.skills}</h3>
+        <dl className="rd-skills">
+          {SKILLS.map((k) => (
+            <div key={k.name}>
+              <dt>{k.name}</dt>
+              <dd>
+                <b>{k.value}</b> {k.line}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </>
   );
@@ -320,6 +331,8 @@ function Services({ app }: { app: Rapido }) {
 
 type RideScreen = Exclude<Extract<Screen, { id: PlaceId }>, { s: 'arrived' }>;
 type Over = null | 'details' | 'reasons' | 'sure' | 'done';
+
+const stopCount = (n: number) => (n === 0 ? RIDE.choose.stops.none : n === 1 ? RIDE.choose.stops.one : fill(RIDE.choose.stops.many, n));
 
 /** The list of a ride's ends and the stops between them. */
 function Way({ id, passed, big, onChange }: { id: PlaceId; passed?: Set<StopId>; big?: boolean; onChange?: () => void }) {
@@ -362,7 +375,7 @@ function Choose({ id, pick, setPick, app, reduced }: { id: PlaceId; pick: Vehicl
     return () => window.clearTimeout(x);
   }, [reduced]);
   const n = rideEvents(trip(id)).length;
-  const stops = n === 1 ? RIDE.choose.stops.one : fill(RIDE.choose.stops.many, n);
+  const stops = stopCount(n);
   if (!ready)
     return (
       <>
@@ -913,7 +926,7 @@ function RideFlow({ at, app, reduced }: { at: RideScreen; app: Rapido; reduced: 
         {at.s === 'choose' && (
           <button type="button" className="rd-stops" onClick={() => setOver('details')}>
             <Sign name="stop" size={18} />
-            {rideEvents(t).length === 1 ? RIDE.choose.stops.one : fill(RIDE.choose.stops.many, rideEvents(t).length)}
+            {stopCount(rideEvents(t).length)}
           </button>
         )}
         {(at.s === 'captain' || at.s === 'riding') && (
@@ -1364,17 +1377,27 @@ function Captaincy({ app }: { app: Rapido }) {
           </p>
         ))}
         {ABOUT.facets.map((f) => (
-          <button key={f.id} type="button" className="rd-facet" onClick={() => open(f.trip)}>
-            <small>{f.label}</small>
-            <b>{f.title}</b>
-            <span>{f.text}</span>
-            <span className="rd-reels" aria-hidden="true">
+          <section key={f.id} className="rd-facet">
+            <button type="button" onClick={() => open(f.trip)}>
+              <small>{f.label}</small>
+              <b>{f.title}</b>
+              <span>{f.text}</span>
+            </button>
+            <ul className="rd-reels" aria-label={`${f.label}, in pictures`} tabIndex={0}>
               {f.reels.map((r) => {
-                const p = stopPhoto(r.stop);
-                return p ? <Shot key={r.stop} photo={p} /> : null;
+                const s = r.stop ? stop(r.stop) : null;
+                const title = r.title ?? ((r.stop && stopStory(r.stop).title) || s?.name) ?? '';
+                const p = r.photo ? { src: r.photo, alt: title, caption: title } : r.stop ? stopPhoto(r.stop) : null;
+                return p ? (
+                  <li key={r.id ?? r.stop}>
+                    <Shot photo={p} />
+                    <b>{title}</b>
+                    <small>{r.year ?? s?.when.slice(0, 4)}</small>
+                  </li>
+                ) : null;
               })}
-            </span>
-          </button>
+            </ul>
+          </section>
         ))}
         <h3>{PROFILE_TAB.sides}</h3>
         {PERSONAS.map((p) => (

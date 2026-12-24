@@ -4,7 +4,6 @@ import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import { PROFILE } from '@/lib/data';
 import {
   ABOUT,
-  ACTIVITY,
   EXPERIENCE,
   EXPLAIN,
   LOGO,
@@ -14,7 +13,6 @@ import {
   REROUTES,
   RESERVE,
   RIDE,
-  SERVICES,
   SHIPPED,
   PROJECT_SITE,
   STAGE,
@@ -41,6 +39,7 @@ import Mark from './Mark';
 import StreetMap from './StreetMap';
 import { useRideStep } from './useRideStep';
 import IdeaFilm from './IdeaFilm';
+import Skills from './Skills';
 import MeetPicker from './MeetPicker';
 import Corridor, { Walk } from './Corridor';
 import { GEO_HOME, PLACE_GEO, rideTo } from '@/lib/uber-geo';
@@ -211,7 +210,7 @@ export function HomeMap({ reducedMotion, hush }: { reducedMotion: boolean; hush?
 }
 
 export default function StagePanel({ app, persona, reducedMotion }: Props) {
-  const { where, onTrip, route, screen, hot, setHot, tripMode, facet } = app;
+  const { where, onTrip, route, screen, hot, setHot, tripMode, facet, setFacet } = app;
   /** The stop the car is passing on a ride. */
   const [pass, setPass] = useState<{ key: string; stop: StopId }>({ key: '', stop: 'you' });
   const ex = EXPLAIN[where];
@@ -416,26 +415,39 @@ export default function StagePanel({ app, persona, reducedMotion }: Props) {
         </div>
         <ul className="ub-tabs" aria-label="The sides of Ram">
           {ABOUT.facets.map((x) => (
-            <li key={x.id} aria-current={x.id === f.id ? 'true' : undefined} className={`it ${x.id === f.id ? 'on' : ''}`}>
-              {x.label}
+            <li key={x.id}>
+              {/* Ram asked for these three to switch from here too (23 Dec 2026), as the phone's own tabs do */}
+              <button type="button" aria-pressed={x.id === f.id} className={`it ${x.id === f.id ? 'on' : ''}`} onClick={() => setFacet(x.id)}>
+                {x.label}
+              </button>
             </li>
           ))}
         </ul>
         {/* the side in pictures, tall like reels: scroll sideways through them. A reel plays Ram's own video when he has sent one */}
         <ul className="ub-reels" key={f.id} aria-label={`${f.label}, in pictures`} tabIndex={0}>
           {f.reels.map((r, i) => {
-            const s = stop(r.stop);
-            const ph = stopPhoto(r.stop);
+            const s = r.stop ? stop(r.stop) : null;
+            const own = r.stop ? stopPhoto(r.stop) : null;
+            const title = r.title ?? (r.stop ? stopStory(r.stop).title : '') ?? '';
+            const ph: Photo | null = r.photo ? { src: r.photo, alt: title, caption: title } : own;
             return (
-              <li key={r.stop} style={{ ['--n' as string]: i }}>
+              <li key={r.id ?? r.stop} className={r.whole && ph ? 'whole' : undefined} style={{ ['--n' as string]: i }}>
+                {/* a wide picture is shown whole: the same picture, blurred, fills the rest of the tall tile */}
+                {r.whole && ph && !r.video && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img className="ub-reel-back" src={ph.src} alt="" aria-hidden="true" decoding="async" />
+                )}
                 {r.video ? (
                   <video src={r.video} poster={ph?.src} muted loop playsInline autoPlay={!reducedMotion} preload="metadata" />
+                ) : ph ? (
+                  <Shot photo={ph} eager />
                 ) : (
-                  ph && <Shot photo={ph} eager />
+                  // no photo yet: the tile says so, as the ride's wall does
+                  <i className="ub-reel-owed">{RIDE.owedPhoto}</i>
                 )}
                 <span>
-                  <small>{s.when.slice(0, 4)}</small>
-                  <b>{stopStory(r.stop).title || s.name}</b>
+                  {(s || r.year) && <small>{r.year ?? s?.when.slice(0, 4)}</small>}
+                  <b>{title || s?.name}</b>
                 </span>
               </li>
             );
@@ -456,8 +468,7 @@ export default function StagePanel({ app, persona, reducedMotion }: Props) {
       </ul>
     );
   } else if (where === 'activity') {
-    /* ---------------------------------------------------------------- Experience: a timeline, newest first, with what comes next on top */
-    const next = getTrip(ACTIVITY.upcomingTrip);
+    /* ---------------------------------------------------------------- Experience: a timeline, newest first; a side engagement hangs off the line as a branch */
     // the whole time at a place, from its oldest role's start to its newest role's end
     const span = (j: (typeof EXPERIENCE)[number]) => {
       const first = j.roles[j.roles.length - 1].when.split(' to ')[0];
@@ -466,20 +477,8 @@ export default function StagePanel({ app, persona, reducedMotion }: Props) {
     };
     body = (
       <ol className="ub-tl">
-        <li className="next" style={{ ['--i' as string]: 0 }}>
-          <span className="ub-tl-when">{ACTIVITY.upcoming}</span>
-          <span className="ub-tl-node" aria-hidden="true">
-            <Icon name="arrow" size={16} w={2.6} />
-          </span>
-          <div className="ub-tl-card">
-            <span className="ub-tl-main">
-              <b>{next.name}</b>
-              <small>{next.sub}</small>
-            </span>
-          </div>
-        </li>
         {EXPERIENCE.map((j, i) => (
-          <li key={j.company} style={{ ['--i' as string]: i + 1 }}>
+          <li key={j.company} className={j.branch ? 'branch' : undefined} style={{ ['--i' as string]: i }}>
             <span className="ub-tl-when">{span(j)}</span>
             <span className="ub-tl-node" aria-hidden="true">
               {j.logo ? (
@@ -511,11 +510,13 @@ export default function StagePanel({ app, persona, reducedMotion }: Props) {
         ))}
       </ol>
     );
+  } else if (where === 'services') {
+    /* ---------------------------------------------------------------- Services: Ram, with his skills arced over him */
+    body = <Skills reducedMotion={reducedMotion} />;
   } else {
     /* ---------------------------------------------------------------- a grid of trips for this screen */
     const lists: Partial<Record<typeof where, TripId[]>> = {
       shipped: SHIPPED,
-      services: [...new Set([...SERVICES.main, ...SERVICES.more].map((x) => x.trip))],
     };
     const ids = lists[where] ?? [];
     body = (
@@ -607,14 +608,14 @@ export default function StagePanel({ app, persona, reducedMotion }: Props) {
         <>
       <header className="ub-cap">
         <div className="ub-cap-top">
-          {where !== 'inbox' && <p className="ub-kicker">{STAGE.nowShowing}</p>}
+          {where !== 'inbox' && where !== 'services' && <p className="ub-kicker">{STAGE.nowShowing}</p>}
         </div>
         <div className="ub-cap-row" key={where}>
           <h2 aria-live="polite">
             {ex.title}
             {onTrip && !app.sheet && <span> · {onTrip.name}</span>}
           </h2>
-          {where !== 'inbox' && (
+          {where !== 'inbox' && where !== 'services' && where !== 'activity' && where !== 'account' && (
             <p className="ub-cap-say">
               <b>In Uber:</b> {ex.uber}. <b>Here:</b> {ex.here}
             </p>

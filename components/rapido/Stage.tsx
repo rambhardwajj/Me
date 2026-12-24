@@ -7,6 +7,7 @@ import { LINES, SAFETY, STAGE, VEHICLES, lineOf, type LineId, type PlaceId } fro
 import Corridor from '@/components/uber/Corridor';
 import Mark from '@/components/uber/Mark';
 import MeetPicker from '@/components/uber/MeetPicker';
+import Skills from '@/components/uber/Skills';
 import { VehicleIcon } from './icons';
 import type { Rapido } from './useRapido';
 
@@ -137,6 +138,14 @@ export default function Stage({ app, reduced }: { app: Rapido; reduced: boolean 
         <p className="rd-ticket-foot">
           {VEHICLES.find((v) => v.id === at.v)!.name} ride. {VEHICLES.find((v) => v.id === at.v)!.line}, in the phone.
         </p>
+      </div>
+    );
+  }
+
+  if (at.s === 'services') {
+    return (
+      <div className="rd-skillwall">
+        <Skills reducedMotion={reduced} />
       </div>
     );
   }

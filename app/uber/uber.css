@@ -2767,3 +2767,46 @@ body:has(.ub-filmframe) nextjs-portal { display: none !important; }
 /* ---------- "Click" beside the mouse, over anything in the phone that can be pressed ---------- */
 .ub-click { position: absolute; left: 0; top: 0; z-index: 9; padding: 4px 10px; border-radius: 999px; background: var(--u-text); color: var(--u-bg); font-size: 13px; line-height: 18px; font-weight: 700; letter-spacing: 0; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.12s ease-out; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28); }
 .ub-click[data-on='true'] { opacity: 1; }
+
+/* ---------- a reel whose photo Ram has not sent yet ---------- */
+.ub-reel-owed { position: absolute; inset: 0; display: grid; place-items: center; padding: 0 22px 90px; text-align: center; font-style: normal; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--u-text-2); background: repeating-linear-gradient(135deg, transparent 0 14px, color-mix(in srgb, var(--u-text) 5%, transparent) 14px 28px), var(--u-surface); }
+/* a wide picture in a tall reel: shown whole in the middle, over a blurred copy of itself */
+.ub-reels .ub-reel-back { position: absolute; inset: -24px; width: calc(100% + 48px); height: calc(100% + 48px); object-fit: cover; filter: blur(22px) brightness(0.62) saturate(1.1); }
+.ub-reels li.whole .ub-shot, .ub-reels li.whole .ub-shot.contain { object-fit: contain; top: -6%; }
+.ub-reels li.whole:hover .ub-shot { transform: none; }
+
+/* ---------- Services beside the phone: Ram's portrait at the bottom centre, his skills floating around him ---------- */
+.ub-skills { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.ub-skill-me { position: absolute; left: 50%; bottom: -34px; height: 330px; width: auto; transform: translateX(-50%) rotate(-2deg); pointer-events: none; filter: drop-shadow(0 22px 34px rgba(0, 0, 0, 0.4)); }
+.ub-skill-field { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+.ub-skill-field li { position: absolute; transform: translate(-50%, -50%); cursor: default; animation: ub-skill-float 6s calc(var(--n) * -0.9s) ease-in-out infinite; }
+.ub-skill-field li span { display: block; padding: 10px 20px; border-radius: 999px; background: var(--u-surface); border: 1px solid var(--u-line); color: var(--u-text-2); font-size: 19px; line-height: 24px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; transform: rotate(var(--tilt)); transition: transform 0.45s var(--u-ease), background-color 0.3s, color 0.3s, box-shadow 0.3s; }
+.ub-skill-field li.on { z-index: 1; }
+.ub-skill-field li.on span { transform: rotate(0deg) scale(1.24); background: var(--u-text); border-color: var(--u-text); color: var(--u-bg); box-shadow: 0 10px 30px color-mix(in srgb, var(--u-accent) 45%, transparent); }
+.ub-skill-proof { position: absolute; left: 0; right: 0; top: 0; margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; animation: ub-skill-in 0.45s var(--u-ease); }
+.ub-skill-proof small { font-size: 15px; line-height: 20px; font-weight: 700; color: var(--u-accent); }
+.ub-skill-proof b { font-family: var(--u-display, inherit); font-size: 68px; line-height: 72px; font-weight: 800; letter-spacing: -0.03em; color: var(--u-text); }
+.ub-skill-proof span { max-width: 560px; font-size: 18px; line-height: 24px; color: var(--u-text-2); }
+@keyframes ub-skill-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes ub-skill-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+@media (prefers-reduced-motion: reduce) { .ub-skill-field li, .ub-skill-proof { animation: none; } .ub-skill-field li span { transition: none; } }
+/* ---------- Experience: a side engagement (not a full-time role) hangs off the line as a branch ---------- */
+.ub-tl > li.branch::before { top: 0; }
+.ub-tl > li.branch::after { content: ''; position: absolute; left: 186px; top: -4px; width: 46px; height: 28px; border-left: 2px solid var(--u-line); border-bottom: 2px solid var(--u-line); border-bottom-left-radius: 18px; }
+.ub-tl > li.branch .ub-tl-node { width: 38px; height: 38px; margin: 4px 0 0 50px; border-radius: 11px; }
+.ub-tl > li.branch .ub-tl-card { width: auto; margin-left: 54px; }
+.ub-tabs button.it { padding: 0; background: none; border-left: 0; border-right: 0; border-top: 0; font-family: inherit; cursor: pointer; }
+.ub-tabs button.it:hover:not(.on) { color: var(--u-text); }
+.ub-tabs button.it:focus-visible { outline: 2px solid var(--u-accent); outline-offset: 4px; border-radius: 4px; }
+/* About: three short lines beside the hello, in place of the long intro */
+.ub-abt-intro { align-items: center; }
+.ub-abt-intro > div { columns: 1; max-width: none; }
+.ub-abt-intro p { margin-bottom: 2px; font-size: 22px; line-height: 31px; font-weight: 500; letter-spacing: -0.01em; color: var(--u-text); }
+.ub-abt-intro p:last-child { margin-bottom: 0; }
+/* the three lines come up one after another, then take the light in turn */
+.ub-abt-intro p { animation: ub-intro-in 0.7s var(--u-ease) backwards, ub-intro-lit 6s 1.2s ease-in-out infinite backwards; }
+.ub-abt-intro p:nth-child(2) { animation-delay: 0.22s, 3.2s; }
+.ub-abt-intro p:nth-child(3) { animation-delay: 0.44s, 5.2s; }
+@keyframes ub-intro-in { from { opacity: 0; transform: translateY(18px); filter: blur(6px); } }
+@keyframes ub-intro-lit { 0%, 34%, 100% { color: var(--u-text-2); transform: none; } 6%, 28% { color: var(--u-text); transform: translateX(8px); } }
+@media (prefers-reduced-motion: reduce) { .ub-abt-intro p { animation: none; } }

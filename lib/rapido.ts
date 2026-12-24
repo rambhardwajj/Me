@@ -46,6 +46,7 @@ export const HOME = {
   proofs: 'Three proofs',
   places: 'Go places with Ram',
   hashtag: '#goRam',
+  skills: 'What Ram is good at',
   save: 'Save {name}',
   unsave: 'Remove {name} from saved',
 };
@@ -70,7 +71,7 @@ export const RIDE = {
     title: 'Choose a ride',
     fare: '₹0',
     book: 'Book {v}',
-    stops: { one: '1 stop', many: '{n} stops' },
+    stops: { none: 'Direct ride', one: '1 stop', many: '{n} stops' },
     pay: { name: 'Free ride', line: 'Nothing to pay: ₹0' },
     offers: 'Offers',
     premium: { name: 'Cab Premium', line: 'My proposal for Rapido. Still being written', badge: 'COMING SOON' },

@@ -58,9 +58,9 @@ export type StopId =
   | 'dance-wins' | 'world-battle' | 'choreography' | 'rank-1' | 'full-time' | 'edst' | 'cienagpt'
   | 'super-30' | 'tech-lead' | 'wingathon' | 'product-manager' | 'leetcase' | 'ingenious' | 'sortifystays'
   // stops that are on their own place's ride only (see `detail` below)
-  | 'house-captain' | 'badminton-gold' | 'isro-project' | 'super30-ships' | 'gsoc-mentor' | 'synappses-lms' | 'synappses-team' | 'synappses-deck'
-  | 'sortify-listings' | 'sortify-models' | 'trucost-sold' | 'trucost-launch' | 'trucost-ads' | 'netflix-fraternity'
-  | 'unbothrrd-stalls' | 'unbothrrd-store' | 'unbothrrd-revenue' | 'leetcase-hints' | 'leetcase-users';
+  | 'super30-ships' | 'synappses-lms' | 'synappses-team'
+  | 'trucost-launch' | 'trucost-ads'
+  | 'unbothrrd-stalls' | 'unbothrrd-store' | 'leetcase-hints' | 'cameo-shelf' | 'cameo-greenr';
 
 export type Stop = {
   id: StopId;
@@ -91,8 +91,6 @@ export type Stop = {
 /** Every stop, in road order from Mathura to today. */
 const ALL_STOPS: Stop[] = [
   { id: 'st-dominics', type: 'place', name: 'St. Dominic’s School', note: 'Mathura. Class 12, 91%', when: '2019-04', monthAssumed: true, at: { x: 150, y: 220 }, tag: { x: 240, y: 150 }, trip: 'st-dominics' },
-  { id: 'house-captain', type: 'dot', name: 'House Captain', when: '2019-04', monthAssumed: true, at: { x: 150, y: 220 }, trip: 'st-dominics', detail: true },
-  { id: 'badminton-gold', type: 'dot', name: 'Badminton gold medal', when: '2019-04', monthAssumed: true, at: { x: 150, y: 220 }, trip: 'st-dominics', detail: true },
   { id: 'ramjas', type: 'place', name: 'Ramjas College', note: 'Delhi. BSc Physical Sciences', when: '2019-08', at: { x: 343, y: 220 }, tag: { x: 447, y: 300 }, trip: 'ramjas' },
   { id: 'dance-wins', type: 'dot', name: '10 college dance wins', when: '2020-06', monthAssumed: true, at: { x: 700, y: 344 }, trip: 'dance', win: true },
   { id: 'world-battle', type: 'dot', name: 'World dance battle, Top 16', when: '2021-06', monthAssumed: true, at: { x: 330, y: 551 }, trip: 'dance', win: true },
@@ -100,7 +98,6 @@ const ALL_STOPS: Stop[] = [
   { id: 'amity', type: 'place', name: 'Amity University', note: 'Noida. MCA', when: '2022-08', at: { x: 855, y: 700 }, tag: { x: 737, y: 776 }, trip: 'amity' },
   { id: 'rank-1', type: 'dot', name: 'Rank 1 coder of 400+', when: '2023-05', monthAssumed: true, at: { x: 918, y: 330 }, trip: 'amity', win: true },
   { id: 'ingenious', type: 'place', name: 'Ingenious Research Solutions', note: 'Noida. Research intern', when: '2023-06', at: { x: 1100, y: 330 }, tag: { x: 1000, y: 400 }, trip: 'ingenious' },
-  { id: 'isro-project', type: 'dot', name: 'ISRO blockchain project', when: '2023-07', monthAssumed: true, at: { x: 1100, y: 330 }, trip: 'ingenious', detail: true },
   { id: 'ciena', type: 'place', name: 'Ciena', note: 'Gurugram. Intern, then engineer', when: '2024-01', at: { x: 1300, y: 334 }, tag: { x: 1326, y: 258 }, trip: 'ciena' },
   { id: 'full-time', type: 'dot', name: 'Full-time engineer', when: '2024-07', at: { x: 1302, y: 620 }, trip: 'ciena' },
   { id: 'edst', type: 'dot', name: 'EDST award, 4 of 14,000', when: '2024-10', monthAssumed: true, at: { x: 1447, y: 620 }, trip: 'ciena', win: true },
@@ -110,26 +107,20 @@ const ALL_STOPS: Stop[] = [
   { id: 'newral', type: 'place', name: 'Newral', note: 'Noida. Engineer, then product', when: '2025-10', at: { x: 1556, y: 960 }, tag: { x: 1658, y: 1040 }, trip: 'newral' },
   { id: 'synappses-lms', type: 'dot', name: 'Synappses, an AI LMS for coaching centres', when: '2025-11', monthAssumed: true, at: { x: 1556, y: 960 }, trip: 'synappses', detail: true },
   { id: 'tech-lead', type: 'dot', name: 'Tech Lead and Employee of the Year', when: '2025-12', at: { x: 1459, y: 960 }, trip: 'newral', win: true },
-  { id: 'sortifystays', type: 'dot', name: 'SortifyStays, Product Lead', note: 'Gurugram. PG and hostel discovery', when: '2025-12', at: { x: 1363, y: 960 }, trip: 'sortifystays' },
-  { id: 'gsoc-mentor', type: 'dot', name: 'Students Affairs Head, Super 30', when: '2026-01', monthAssumed: true, at: { x: 1363, y: 960 }, trip: 'super-30', detail: true },
-  { id: 'sortify-listings', type: 'dot', name: '110 unique listings', when: '2026-02', monthAssumed: true, at: { x: 1363, y: 960 }, trip: 'sortifystays', detail: true },
-  { id: 'synappses-team', type: 'dot', name: 'A 20-member team', when: '2026-02', monthAssumed: true, at: { x: 1363, y: 960 }, trip: 'synappses', detail: true },
-  { id: 'sortify-models', type: 'dot', name: '2 revenue models', when: '2026-03', monthAssumed: true, at: { x: 1363, y: 960 }, trip: 'sortifystays', detail: true },
-  { id: 'synappses-deck', type: 'dot', name: 'Investor pitch deck', when: '2026-03', monthAssumed: true, at: { x: 1363, y: 960 }, trip: 'synappses', detail: true },
+  { id: 'sortifystays', type: 'dot', name: 'SortifyStays, Product Lead', note: 'Gurugram. PG and hostel discovery', when: '2025-12', at: { x: 1363, y: 960 }, trip: 'sortifystays', detail: true }, // off the story road at Ram's word (23 Dec 2026); kept for its own ride
+  { id: 'synappses-team', type: 'dot', name: 'A 12-member team', when: '2026-02', monthAssumed: true, at: { x: 1363, y: 960 }, trip: 'synappses', detail: true },
   { id: 'wingathon', type: 'dot', name: 'YC VibeCon Wingathon winner', when: '2026-04', at: { x: 1267, y: 960 }, trip: 'newral', win: true },
   { id: 'product-manager', type: 'dot', name: 'Product Lead', when: '2026-05', at: { x: 1219, y: 960 }, trip: 'newral' },
   { id: 'trucost', type: 'place', name: 'TruCost', note: 'Ride-hailing app, built and sold', when: '2026-06', at: { x: 1171, y: 960 }, tag: { x: 1312, y: 1076 }, trip: 'trucost' },
-  { id: 'trucost-sold', type: 'dot', name: `App sold for ${FIG.sold}`, when: '2026-06', monthAssumed: true, at: { x: 1171, y: 960 }, trip: 'trucost', detail: true },
   { id: 'trucost-launch', type: 'dot', name: `${FIG.drivers} drivers at launch`, when: '2026-07', monthAssumed: true, at: { x: 1171, y: 960 }, trip: 'trucost', detail: true },
   { id: 'trucost-ads', type: 'dot', name: 'In-cab tablet ads', when: '2026-08', monthAssumed: true, at: { x: 1171, y: 960 }, trip: 'trucost', detail: true },
   { id: 'masters-union', type: 'place', name: 'Masters’ Union', note: 'Gurugram. PGP, now', when: '2026-07', at: { x: 1123, y: 960 }, tag: { x: 880, y: 1060 }, trip: 'masters-union' },
-  { id: 'netflix-fraternity', type: 'dot', name: 'Netflix Fraternity, 4 of 430', when: '2026-08', monthAssumed: true, at: { x: 1123, y: 960 }, trip: 'masters-union', detail: true },
   { id: 'leetcase', type: 'dot', name: 'LeetCase launched', when: '2026-08', at: { x: 1100, y: 886 }, trip: 'leetcase' },
   { id: 'unbothrrd-stalls', type: 'dot', name: 'Pop-up stalls', when: '2026-08', monthAssumed: true, at: { x: 1100, y: 886 }, trip: 'unbothrrd', detail: true },
   { id: 'unbothrrd-store', type: 'dot', name: 'Online storefront', when: '2026-09', monthAssumed: true, at: { x: 1100, y: 886 }, trip: 'unbothrrd', detail: true },
+  { id: 'cameo-shelf', type: 'dot', name: 'Cafe shelf space for D2C brands', when: '2026-10', monthAssumed: true, at: { x: 1100, y: 886 }, trip: 'cameo', detail: true },
+  { id: 'cameo-greenr', type: 'dot', name: 'Greenr onboarded: 12 cafes, 180 brands', when: '2026-11', monthAssumed: true, at: { x: 1100, y: 886 }, trip: 'cameo', detail: true },
   { id: 'leetcase-hints', type: 'dot', name: 'Hints and a guided solve flow', when: '2026-09', monthAssumed: true, at: { x: 1100, y: 886 }, trip: 'leetcase', detail: true },
-  { id: 'unbothrrd-revenue', type: 'dot', name: `${FIG.sales} revenue`, when: '2026-10', monthAssumed: true, at: { x: 1100, y: 886 }, trip: 'unbothrrd', detail: true },
-  { id: 'leetcase-users', type: 'dot', name: `${FIG.leetUsers} users, 70% activation`, when: '2026-10', monthAssumed: true, at: { x: 1100, y: 886 }, trip: 'leetcase', detail: true },
   { id: 'you', type: 'you', name: 'You are here', note: `Ram, ${NOW_LABEL}`, when: NOW, at: { x: 1100, y: 790 }, trip: 'story' },
 ];
 
@@ -166,25 +157,16 @@ export const STOP_TITLE: Record<StopId, string> = {
   'masters-union': 'Joined Masters’ Union',
   leetcase: 'Launched LeetCase',
   you: 'Today',
-  'house-captain': 'Served as House Captain',
-  'badminton-gold': 'Won a badminton gold',
-  'isro-project': 'Worked on an ISRO project',
   'super30-ships': 'Shipped products after work',
-  'gsoc-mentor': 'Became Students Affairs Head',
   'synappses-lms': 'Product Manager, Synappses',
-  'synappses-team': 'Led a 20-member team',
-  'synappses-deck': 'Designed the investor deck',
-  'sortify-listings': 'Grew to 110 listings',
-  'sortify-models': 'Designed 2 revenue models',
-  'trucost-sold': 'Sold the app to the founder',
+  'synappses-team': 'Led a 12-member team',
   'trucost-launch': 'Launched on both app stores',
   'trucost-ads': 'Monetised with in-cab ads',
-  'netflix-fraternity': 'Joined the Netflix Fraternity',
   'unbothrrd-stalls': 'Sold at pop-up stalls',
   'unbothrrd-store': 'Ran the online storefront',
-  'unbothrrd-revenue': `Reached ${FIG.sales} in revenue`,
+  'cameo-shelf': 'Built Cameo, shelf space in cafes',
+  'cameo-greenr': 'Onboarded Greenr',
   'leetcase-hints': 'Shipped a guided solve flow',
-  'leetcase-users': `Onboarded ${FIG.leetUsers} users`,
 };
 /**
  * What Ram did at each stop, in one line. It hangs under that stop's picture on the gallery walls, below the title above.
@@ -209,29 +191,20 @@ export const STOP_LINE: Record<StopId, string> = {
   sortifystays: 'Led product for PG and hostel discovery.',
   wingathon: 'Built and pitched the best product in 24 hours.',
   'product-manager': `Grew the business from ${FIG.mrr} MRR with the Founder.`,
-  trucost: 'Product Manager on contract, for a ride-hailing app.',
+  trucost: 'Product Owner on contract, for a ride-hailing app.',
   'masters-union': `Built unBothrrd to ${FIG.sales} revenue on a ₹50K budget.`,
   leetcase: 'Took it from a PRD to a live MVP.',
   you: 'Studying at Masters’ Union and building LeetCase.',
-  'house-captain': 'House Captain at St. Dominic’s.',
-  'badminton-gold': 'Gold medallist in badminton at school.',
-  'isro-project': 'Supported a blockchain prototype for data security.',
   'super30-ships': 'Built on nights and weekends, beside a full-time job.',
-  'gsoc-mentor': 'Guided 30+ students for Google Summer of Code 2026.',
   'synappses-lms': 'An AI LMS that takes coaching centres online.',
   'synappses-team': 'Across product, operations and GTM.',
-  'synappses-deck': 'Product vision, market and growth strategy.',
-  'sortify-listings': 'Onboarded 187 PG and hostel properties.',
-  'sortify-models': 'Flatmate and co-sharing, after weighing subscriptions.',
-  'trucost-sold': `Built it, sold it for ${FIG.sold}, then stayed to scale it.`,
   'trucost-launch': `Hired and led the dev team. ${FIG.drivers} drivers onboarded.`,
   'trucost-ads': 'Ran advertiser outreach and deals for the tablet.',
-  'netflix-fraternity': 'Core member, one of 4 picked from 430.',
   'unbothrrd-stalls': 'Tested products and pricing face to face.',
   'unbothrrd-store': 'Iterated creatives on conversion data.',
-  'unbothrrd-revenue': 'On a ₹50K ads and stalls budget.',
+  'cameo-shelf': 'Brands rent a slot in a cafe; guests try and tap to buy.',
+  'cameo-greenr': 'A chain of 12 cafes, with its 180 brands.',
   'leetcase-hints': 'Hints, tested with A/B tests and surveys.',
-  'leetcase-users': 'At 70% activation.',
 };
 /** The eight places with square pins, plus "You are here". */
 export const PLACES = STOPS.filter((s) => s.type !== 'dot');
@@ -240,7 +213,7 @@ export const PLACES = STOPS.filter((s) => s.type !== 'dot');
 
 /** A trip to somewhere on Ram's road. A brand page adds its own (its idea ride) in its own file. */
 export type CareerTripId =
-  | 'trucost' | 'newral' | 'ciena' | 'leetcase' | 'unbothrrd' | 'synappses' | 'sortifystays' | 'super-30' | 'dance'
+  | 'trucost' | 'newral' | 'ciena' | 'leetcase' | 'unbothrrd' | 'cameo' | 'synappses' | 'sortifystays' | 'super-30' | 'dance'
   | 'st-dominics' | 'ramjas' | 'amity' | 'masters-union' | 'ingenious'
   | 'story';
 
@@ -296,7 +269,7 @@ export const CAREER_TRIPS: Trip[] = [
     pickup: 'Product Manager, 2026',
     blurb: 'A ride-hailing app with an in-cab tablet that earns from advertisers during the ride.',
     leg: [
-      { title: 'Took the contract as Product Manager', when: 'June 2026' },
+      { title: 'Took the contract as Product Owner', when: 'June 2026' },
       { title: 'Both apps live on the App Store and Play Store', when: 'By September 2026' }, // the contract's last month on the resume
     ],
     result: { sub: 'Sold to the founder', value: `${FIG.sold}` },
@@ -416,6 +389,25 @@ export const CAREER_TRIPS: Trip[] = [
     receipt: [
       { label: 'Revenue', value: `${FIG.sales}` },
       { label: 'Ads and stalls budget', value: '₹50K' },
+    ],
+  },
+  {
+    // Not in the resume: written from Ram's own account and his screenshot of the Cameo site (23 Dec 2026). He is its Co-Founder.
+    id: 'cameo',
+    name: 'Cameo',
+    sub: 'Cafe shelf space for D2C brands',
+    icon: 'bag',
+    from: 'you',
+    to: 'masters-union', // it has no stop of its own on the map; it starts in Gurugram
+    noMinutes: true,
+    pickup: 'Co-Founder, 2026',
+    blurb: 'Brands rent a shelf slot in a cafe. Guests try the product and tap to buy, and every tap is counted.',
+    result: { sub: 'Brands onboarded with Greenr, a chain of 12 cafes', value: '180' },
+    proof: { title: 'Greenr, a chain of 12 cafes, onboarded', note: 'They came in for the inventory management tool' },
+    did: ['Onboarded Greenr, a chain of 12 cafes, with its 180 brands', 'Greenr came in for the inventory management tool, then collaborated'],
+    receipt: [
+      { label: 'Cafes', value: '12' },
+      { label: 'Brands onboarded', value: '180' },
     ],
   },
   {
@@ -621,7 +613,7 @@ export function stopsOf(id: string): Stop[] {
  */
 const ROUTE_ALSO: Partial<Record<string, StopId[]>> = {
   ramjas: ['dance-wins', 'world-battle', 'choreography'],
-  'masters-union': ['leetcase', 'unbothrrd-revenue'],
+  'masters-union': ['leetcase'],
 };
 export function routeOf(t: Trip<string>): { pickup: Stop | null; stops: Stop[] } {
   const ids = new Set<StopId>(ROUTE_ALSO[t.id] ?? []);

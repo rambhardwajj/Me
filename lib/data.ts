@@ -27,7 +27,7 @@ export const PROFILE = {
   github: 'https://github.com/bhardwajram',
   x: 'https://x.com/ram_101001',
   instagram: 'https://www.instagram.com/likwid_z/',
-  resume: '', // set to '/Ram_Bhardwaj_Resume.pdf' once that file is in public/; the hero, nav and menu buttons appear automatically
+  resume: '/Ram_Bhardwaj_Resume.pdf', // set to '/Ram_Bhardwaj_Resume.pdf' once that file is in public/; the hero, nav and menu buttons appear automatically
 };
 
 export type Metric = { prefix?: string; value: number; suffix?: string; decimals?: number; label: string; note: string };
@@ -218,7 +218,7 @@ export const EXPERIENCE: Job[] = [
             heading: 'Process improvement & leadership',
             points: [
               'Cut cloud infrastructure costs 30% by leading the AWS and GCP migration to ACE Cloud with zero business downtime',
-              'Led a 20-member cross-functional team and shipped 20% more story points per sprint through structured Jira planning',
+              'Led a 12-member cross-functional team and shipped 20% more story points per sprint through structured Jira planning',
               'Designed the company’s first KPI-driven performance framework to establish measurable recognition and accountability',
               'Ran sprint planning for an 11-member team by breaking projects into epics, user stories and tasks with clear owners',
             ],
@@ -512,7 +512,7 @@ export const JOURNEY: Moment[] = [
     title: 'Promoted to Product Tech Lead',
     org: 'Newral',
     body: 'Two months in, moved from engineering into owning the platform: architecture, sprints and delivery.',
-    points: ['Cut cloud costs 30% by migrating AWS and GCP to ACE Cloud with zero downtime', 'Built the company’s first KPI-driven performance framework', 'Led a 20-member team and shipped 20% more story points per sprint'],
+    points: ['Cut cloud costs 30% by migrating AWS and GCP to ACE Cloud with zero downtime', 'Built the company’s first KPI-driven performance framework', 'Led a 12-member team and shipped 20% more story points per sprint'],
     image: 'https://res.cloudinary.com/ewpg7mfj/image/upload/c_fill,g_auto,ar_16:9,w_1200/f_auto,q_auto/v1792314234/Tech_Lead_Presenting_Product_Vision_xwaod8.png',
     imageHint: 'You presenting / whiteboard',
   },
@@ -668,10 +668,10 @@ export const PROJECTS: Project[] = [
     period: 'Oct 2025 – May 2026',
     pitch: 'An AI-powered SaaS LMS.',
     problem: '',
-    did: ['Led a 20-member cross-functional team across product, operations and GTM', 'Designed the investor pitch deck: product vision, market opportunity and growth strategy', `Part of Newral, which grew from ${FIG.mrr} MRR`],
+    did: ['Led a 12-member cross-functional team across product, operations and GTM', 'Designed the investor pitch deck: product vision, market opportunity and growth strategy', `Part of Newral, which grew from ${FIG.mrr} MRR`],
     metrics: [
       { value: `${FIG.mrrFrom} → ${FIG.mrrTo}`, label: 'MRR at Newral' },
-      { value: '20', label: 'person team led' },
+      { value: '12', label: 'person team led' },
     ],
     stack: ['B2B SaaS', 'AI', 'EdTech', 'Pricing'],
   },

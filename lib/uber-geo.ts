@@ -68,6 +68,7 @@ const INSTITUTE: Partial<Record<TripId, PlaceId>> = {
   'masters-union': 'masters-union',
   leetcase: 'masters-union',
   unbothrrd: 'masters-union',
+  cameo: 'masters-union',
 };
 
 export const merc = (p: GeoPoint): XY => ({ x: (p.lng + 180) / 360, y: (1 - Math.log(Math.tan((p.lat * Math.PI) / 180) + 1 / Math.cos((p.lat * Math.PI) / 180)) / Math.PI) / 2 });
