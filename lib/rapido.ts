@@ -85,7 +85,7 @@ export const RIDE = {
     hurry: 'In a hurry?',
     skip: 'Skip the search',
     more: { title: 'Want a longer read?', line: 'Change it before the captain accepts', again: 'New Search with {v}', foot: 'Every ride is free' },
-    ms: 4200,
+    ms: 1600,
   },
   /** Rapido riders have one PIN that stays the same on every ride. This one is the year the road starts. */
   pin: { value: '2019', label: 'Start ride with PIN', start: 'Share PIN, start ride' },

@@ -104,7 +104,7 @@ export function useRapido(reduced: boolean) {
   useEffect(() => {
     if (!fid || !fv || hold) return;
     const a = window.setTimeout(() => setFound(true), searchMs);
-    const b = window.setTimeout(() => go({ s: 'captain', id: fid, v: fv }), searchMs + (reduced ? 0 : 700));
+    const b = window.setTimeout(() => go({ s: 'captain', id: fid, v: fv }), searchMs + (reduced ? 0 : 400));
     return () => {
       window.clearTimeout(a);
       window.clearTimeout(b);

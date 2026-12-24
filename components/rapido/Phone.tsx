@@ -506,7 +506,7 @@ function Searching({ at, app, onDetails, reduced }: { at: Extract<Screen, { s: '
   const [cards, setCards] = useState(reduced);
   const [small, setSmall] = useState(false);
   useEffect(() => {
-    const a = window.setTimeout(() => setCards(true), reduced ? 0 : 1100);
+    const a = window.setTimeout(() => setCards(true), reduced ? 0 : 350);
     const b = window.setTimeout(() => setSmall(true), 3000);
     return () => {
       window.clearTimeout(a);
