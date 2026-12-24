@@ -8,7 +8,7 @@ import { CASE_BOARD, getCase } from '@/lib/uber-cases';
 import { GEO_HOME } from '@/lib/uber-geo';
 import { PORTRAIT, stopPhoto, stopStory, tripPhotos, type Photo } from '@/lib/uber-photos';
 import { ABOUT, ACCOUNT, EXPERIENCE, INBOX_SOURCE, LOST_PARTS, LOST_READY, PERSONAS, PROJECT_SITE, RECOMMENDATIONS, RESERVE, SERVICES, SKILLS, trip } from '@/lib/uber';
-import { BADGE, CAPTAIN_BADGES, CHANGES, GRID, GUIDE, HOME, LINES, METRO, PARCEL, PLACES, PROFILE_TAB, RIDE, SAFETY, STUDIES, TABS, TRIBUTE, WORK, caseAt, lineOf, vehiclesFor, type PlaceId, type Vehicle } from '@/lib/rapido';
+import { BADGE, CAPTAIN_BADGES, CHANGES, GRID, GUIDE, HOME, LINES, METRO, PARCEL, PLACES, PROFILE_TAB, RIDE, SAFETY, STUDIES, TABS, WORK, caseAt, lineOf, vehiclesFor, type PlaceId, type Vehicle } from '@/lib/rapido';
 import { rideMs } from '@/components/uber/Corridor';
 import { Pict } from '@/components/uber/icons';
 import Mark from '@/components/uber/Mark';
@@ -184,7 +184,6 @@ function Home({ app, reduced }: { app: Rapido; reduced: boolean }) {
             <b>{HOME.other}</b>
           </button>
         </div>
-        <p className="rd-fan">{TRIBUTE}</p>
         <header className="rd-head">
           <h3>{HOME.explore}</h3>
           <button type="button" onClick={() => app.go({ s: 'services' })}>
@@ -232,7 +231,6 @@ function Home({ app, reduced }: { app: Rapido; reduced: boolean }) {
             <VehicleIcon name="cab" size={96} />
           </div>
           <strong>{HOME.hashtag}</strong>
-          <p>{TRIBUTE}</p>
         </footer>
       </div>
     </div>
@@ -1520,7 +1518,6 @@ function Captaincy({ app }: { app: Rapido }) {
             {GUIDE.again}
           </button>
         </div>
-        <p className="rd-tribute">{TRIBUTE}</p>
       </div>
     </div>
   );

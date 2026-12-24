@@ -5,7 +5,7 @@ import './rapido.css';
 import RapidoPage from '@/components/rapido/RapidoPage';
 import LazyMiniRam from '@/components/uber/LazyMiniRam';
 import { PROFILE } from '@/lib/data';
-import { STAGE, TRIBUTE } from '@/lib/rapido';
+import { STAGE } from '@/lib/rapido';
 
 /** Beside the phone: one family at two widths, wide for signs and headlines, normal for reading. */
 const anek = Anek_Latin({ subsets: ['latin'], axes: ['wdth'], variable: '--font-anek', display: 'swap' });
@@ -13,7 +13,7 @@ const anek = Anek_Latin({ subsets: ['latin'], axes: ['wdth'], variable: '--font-
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
 
 const title = `${PROFILE.name}, product manager · Ram for Rapido`;
-const description = `${STAGE.headline.join(' ')} ${STAGE.line} ${TRIBUTE}`;
+const description = `${STAGE.headline.join(' ')} ${STAGE.line}`;
 
 export const metadata: Metadata = {
   title,

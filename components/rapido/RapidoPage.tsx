@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
-import { LAUNCH, STAGE, TRIBUTE } from '@/lib/rapido';
+import { LAUNCH, STAGE } from '@/lib/rapido';
 import Phone from './Phone';
 import Stage from './Stage';
 import { VehicleIcon } from './icons';
@@ -60,7 +60,6 @@ export default function RapidoPage({ fonts, children }: { fonts: string; childre
             <p className="rd-foot">
               {/* the booking calendar is the one thing on this side that is pressed */}
               <span>{app.screen.s === 'parcel' ? '' : STAGE.hint}</span>
-              <small>{TRIBUTE}</small>
             </p>
           </div>
         )}

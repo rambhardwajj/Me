@@ -18,7 +18,6 @@ import { CASE_DETAIL, CASE_MOVED } from './uber-cases';
 
 export type PlaceId = Exclude<CareerTripId, 'story'>;
 
-export const TRIBUTE = 'A fan-made portfolio by Ram Bhardwaj. Not affiliated with Rapido.';
 
 export const LAUNCH = { mark: 'ram', line: 'Aapka captain aa raha hai' };
 
